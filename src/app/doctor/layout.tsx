@@ -4,7 +4,8 @@ import { motion } from "framer-motion";
 import { Ambulance, CalendarDays, Hospital, Inbox, Monitor, RotateCcw, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Logo, cn, useHydrated } from "@/components/ui";
+import { GlassTabBar } from "@/components/GlassTabBar";
+import { Logo, useHydrated } from "@/components/ui";
 import { toast } from "@/components/Toaster";
 import { useStore } from "@/lib/store";
 
@@ -53,7 +54,7 @@ export default function DoctorLayout({ children }: { children: React.ReactNode }
       <div className="relative mx-auto h-dvh w-full overflow-hidden bg-[#f6f7f7] lg:my-6 lg:h-[860px] lg:max-h-[calc(100dvh-48px)] lg:w-[400px] lg:rounded-[56px] lg:border-[12px] lg:border-deep lg:shadow-[0_50px_100px_-30px_rgba(10,46,44,.55)]">
         <div className="pointer-events-none absolute top-2.5 left-1/2 z-[60] hidden h-[30px] w-[110px] -translate-x-1/2 rounded-full bg-deep lg:block" />
         <div id="phone" className="relative flex h-full flex-col">
-          <div className="thin-scroll no-scroll min-h-0 flex-1 overflow-y-auto pb-24">
+          <div className="thin-scroll no-scroll min-h-0 flex-1 overflow-y-auto pb-32">
             {hydrated ? (
               <motion.div key={path} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
                 {children}
@@ -67,24 +68,13 @@ export default function DoctorLayout({ children }: { children: React.ReactNode }
             )}
           </div>
           {!hideTabs && (
-            <nav className="absolute inset-x-0 bottom-0 z-30 border-t border-black/5 bg-white/85 pb-[max(env(safe-area-inset-bottom),10px)] backdrop-blur-xl lg:pb-4" aria-label="Doctor app">
-              <ul className="grid grid-cols-5">
-                {TABS.map((t) => {
-                  const active = t.href === "/doctor" ? path === "/doctor" || path.startsWith("/doctor/documents") : path.startsWith(t.href);
-                  return (
-                    <li key={t.href}>
-                      <Link href={t.href} className={cn("relative flex flex-col items-center gap-1 pt-2.5 pb-1 text-[11px] font-semibold transition-colors", active ? "text-teal-brand" : "text-slate-400 hover:text-slate-600")}>
-                        <span className="relative">
-                          <t.Icon className="size-[22px]" strokeWidth={active ? 2.4 : 2} />
-                          {t.label === "Shifts" && hydrated && pending > 0 && <span className="absolute -top-1 -right-2 flex size-4 items-center justify-center rounded-full bg-red-500 text-[9px] text-white">{pending}</span>}
-                        </span>
-                        {t.label}
-                        {active && <motion.span layoutId="tab-dot" className="absolute top-0 h-[3px] w-8 rounded-b-full bg-teal-brand" />}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
+            <nav className="pointer-events-none absolute inset-x-0 bottom-0 z-30 px-3 pb-[max(env(safe-area-inset-bottom),12px)] lg:pb-4" aria-label="Doctor app">
+              <div className="pointer-events-auto">
+                <GlassTabBar
+                  tabs={TABS.map((t) => ({ ...t, badge: t.label === "Shifts" && hydrated ? pending : 0 }))}
+                  active={TABS.findIndex((t) => (t.href === "/doctor" ? path === "/doctor" || path.startsWith("/doctor/documents") : path.startsWith(t.href)))}
+                />
+              </div>
             </nav>
           )}
         </div>
