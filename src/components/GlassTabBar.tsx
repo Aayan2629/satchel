@@ -6,31 +6,40 @@ import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/components/ui";
 
-// glass tab bar where the active tab rises in a circle out of a bump that slides along the bar
+// glass tab bar where the active tab sits in a circle cradled by a cut-out that slides along the bar
 // inspired by the "Glassy Navigation Tabs V5" bar by code.xr
 
-const H = 64; // bar height
-const T = 22; // how far the bump rises above the bar
-const R = 30; // corner radius
-const BUMP = 42; // half width of the bump
+const H = 60; // bar height
 const DOT = 52; // active circle size
-const PAD = R + BUMP - 6;
+const T = DOT / 2 + 4; // top edge of the bar sits through the circle's centre
+const R = 30; // corner radius
+const GAP = 6; // space between circle and cradle
+const K = 12; // softness where the bar dips into the cradle
+const NR = DOT / 2 + GAP; // cradle radius
+const A = Math.sqrt((NR + K) ** 2 - K ** 2); // half width of the cradle opening
+const LIP = 10; // little lip when the circle is at either end
+const PAD = A + LIP;
 
+// bar outline with a round cradle cut into the top edge under the active circle
 function barPath(w: number, cx: number) {
   const b = T + H;
+  const px = (A * NR) / (NR + K);
+  const py = T + (K * NR) / (NR + K);
+  const rl = Math.max(LIP, Math.min(R, cx - A));
+  const rr = Math.max(LIP, Math.min(R, w - cx - A));
   return [
-    `M ${R} ${T}`,
-    `L ${cx - BUMP} ${T}`,
-    `C ${cx - BUMP * 0.55} ${T} ${cx - BUMP * 0.62} 0 ${cx} 0`,
-    `C ${cx + BUMP * 0.62} 0 ${cx + BUMP * 0.55} ${T} ${cx + BUMP} ${T}`,
-    `L ${w - R} ${T}`,
-    `A ${R} ${R} 0 0 1 ${w} ${T + R}`,
+    `M 0 ${T + rl}`,
+    `A ${rl} ${rl} 0 0 1 ${rl} ${T}`,
+    `L ${cx - A} ${T}`,
+    `A ${K} ${K} 0 0 1 ${cx - px} ${py}`,
+    `A ${NR} ${NR} 0 0 0 ${cx + px} ${py}`,
+    `A ${K} ${K} 0 0 1 ${cx + A} ${T}`,
+    `L ${w - rr} ${T}`,
+    `A ${rr} ${rr} 0 0 1 ${w} ${T + rr}`,
     `L ${w} ${b - R}`,
     `A ${R} ${R} 0 0 1 ${w - R} ${b}`,
     `L ${R} ${b}`,
     `A ${R} ${R} 0 0 1 0 ${b - R}`,
-    `L 0 ${T + R}`,
-    `A ${R} ${R} 0 0 1 ${R} ${T}`,
     "Z",
   ].join(" ");
 }
@@ -42,7 +51,7 @@ export function GlassTabBar({ tabs, active }: { tabs: GlassTab[]; active: number
   const [w, setW] = useState(360);
   const centre = (i: number, width = w) => PAD + ((width - PAD * 2) / Math.max(1, tabs.length - 1)) * i;
 
-  const x = useSpring(centre(Math.max(0, active)), { stiffness: 260, damping: 26, mass: 1 });
+  const x = useSpring(centre(Math.max(0, active)), { stiffness: 300, damping: 28, mass: 1 });
   const v = useVelocity(x);
   const stretch = useTransform(v, [-2400, 0, 2400], [1.22, 1, 1.22]);
   const squash = useTransform(v, [-2400, 0, 2400], [0.86, 1, 0.86]);
@@ -69,8 +78,10 @@ export function GlassTabBar({ tabs, active }: { tabs: GlassTab[]; active: number
 
   return (
     <div ref={ref} className="relative" style={{ height: H + T }}>
-      {/* soft shadow under the glass */}
-      <div className="pointer-events-none absolute inset-x-3 bottom-0 h-10 rounded-full bg-[#0a2e2c]/25 blur-2xl" aria-hidden />
+      {/* shadow that follows the bar's real shape */}
+      <svg className="pointer-events-none absolute inset-0 overflow-visible" width={w} height={H + T} aria-hidden style={{ filter: "blur(14px)", opacity: 0.28 }}>
+        <path d={d} fill="#0a2e2c" transform="translate(0 10)" />
+      </svg>
 
       {/* frosted glass, clipped to the bar shape */}
       <div
@@ -91,7 +102,7 @@ export function GlassTabBar({ tabs, active }: { tabs: GlassTab[]; active: number
 
       {/* active circle */}
       {current && (
-        <motion.div className="pointer-events-none absolute z-10" style={{ left: dotLeft, top: -DOT / 2 + T - 5, width: DOT, height: DOT, scaleX: stretch, scaleY: squash }} aria-hidden>
+        <motion.div className="pointer-events-none absolute z-10" style={{ left: dotLeft, top: T - DOT / 2, width: DOT, height: DOT, scaleX: stretch, scaleY: squash }} aria-hidden>
           <span className="absolute inset-[-10px] rounded-full bg-[#14b8a6]/35 blur-xl" />
           <span className="absolute inset-0 rounded-full bg-[radial-gradient(120%_120%_at_30%_20%,#5eead4_0%,#14b8a6_38%,#0f766e_72%,#0b4f49_100%)] shadow-[inset_0_1px_1px_rgba(255,255,255,.7),inset_0_-6px_12px_rgba(0,0,0,.18),0_10px_22px_-8px_rgba(15,118,110,.8)]" />
           <span className="absolute inset-[3px] rounded-full ring-1 ring-white/35" />
@@ -119,7 +130,7 @@ export function GlassTabBar({ tabs, active }: { tabs: GlassTab[]; active: number
           const on = i === active;
           return (
             <li key={t.href} className="absolute top-0 h-full" style={{ left: centre(i) - 28, width: 56 }}>
-              <Link href={t.href} aria-label={t.label} aria-current={on ? "page" : undefined} title={t.label} className="group relative flex h-full w-full flex-col items-center justify-center">
+              <Link href={t.href} aria-label={t.label} aria-current={on ? "page" : undefined} title={t.label} className="group relative flex h-full w-full flex-col items-center justify-center pb-1">
                 <motion.span
                   animate={{ opacity: on ? 0 : 1, y: on ? -10 : 0, scale: on ? 0.6 : 1 }}
                   transition={{ type: "spring", stiffness: 420, damping: 28 }}
@@ -128,7 +139,7 @@ export function GlassTabBar({ tabs, active }: { tabs: GlassTab[]; active: number
                   <t.Icon className="size-[23px]" strokeWidth={1.9} />
                 </motion.span>
                 {!!t.badge && (
-                  <span className={cn("absolute flex size-[18px] items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white ring-2 ring-white", on ? "-top-[30px] right-0.5 z-20" : "top-3 right-2")}>{t.badge}</span>
+                  <span className={cn("absolute flex size-[18px] items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white ring-2 ring-white", on ? "-top-[22px] right-0 z-20" : "top-2.5 right-2")}>{t.badge}</span>
                 )}
               </Link>
             </li>
