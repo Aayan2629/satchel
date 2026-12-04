@@ -1,0 +1,151 @@
+"use client";
+
+import clsx from "clsx";
+import { motion } from "framer-motion";
+import { AlertCircle, Check, Clock, X } from "lucide-react";
+import { useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import type { DocStatus } from "@/lib/types";
+
+export const cn = clsx;
+
+export function useHydrated() {
+  const [h, setH] = useState(false);
+  useEffect(() => setH(true), []);
+  return h;
+}
+
+export function Mark({ className = "size-8", fg = "#0f766e", acc = "#f6f4ef" }: { className?: string; fg?: string; acc?: string }) {
+  return (
+    <svg viewBox="0 0 120 120" className={className} aria-hidden>
+      <path d="M60 112 C60 112 22 74 22 48 a38 38 0 0 1 76 0 C98 74 60 112 60 112 Z" fill={fg} />
+      <path d="M51 36 v-3 a5 5 0 0 1 5 -5 h8 a5 5 0 0 1 5 5 v3" fill="none" stroke={acc} strokeWidth="5" strokeLinecap="round" />
+      <rect x="38" y="36" width="44" height="30" rx="8" fill={acc} />
+      <rect x="56" y="44" width="8" height="14" rx="2" fill={fg} />
+      <rect x="53" y="47" width="14" height="8" rx="2" fill={fg} />
+    </svg>
+  );
+}
+
+export function Logo({ dark = false, size = "md" }: { dark?: boolean; size?: "sm" | "md" | "lg" }) {
+  const s = size === "lg" ? "text-3xl" : size === "sm" ? "text-lg" : "text-[22px]";
+  const m = size === "lg" ? "size-10" : size === "sm" ? "size-6" : "size-8";
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <Mark className={m} fg={dark ? "#14b8a6" : "#0f766e"} acc={dark ? "#0a2e2c" : "#f6f4ef"} />
+      <span className={cn(s, "font-bold tracking-tightest", dark ? "text-white" : "text-deep")}>satchel</span>
+    </span>
+  );
+}
+
+export function Avatar({ name, initials, hue, size = 44, ring = false, online }: { name: string; initials: string; hue: number; size?: number; ring?: boolean; online?: boolean }) {
+  return (
+    <span className="relative inline-flex shrink-0" style={{ width: size, height: size }}>
+      <span
+        role="img"
+        aria-label={name}
+        className={cn("flex size-full items-center justify-center rounded-full font-semibold text-white", ring && "ring-4 ring-white")}
+        style={{
+          background: `radial-gradient(120% 120% at 20% 10%, hsl(${hue} 70% 62%), hsl(${(hue + 30) % 360} 55% 36%))`,
+          fontSize: size * 0.36,
+        }}
+      >
+        {initials}
+      </span>
+      {online !== undefined && (
+        <span className={cn("absolute right-0 bottom-0 rounded-full ring-2 ring-white", online ? "bg-emerald-500" : "bg-slate-300")} style={{ width: size * 0.26, height: size * 0.26 }} />
+      )}
+    </span>
+  );
+}
+
+const statusStyle: Record<DocStatus, { label: string; cls: string; Icon: typeof Check }> = {
+  verified: { label: "Verified", cls: "bg-emerald-50 text-emerald-700 ring-emerald-600/15", Icon: Check },
+  expiring: { label: "Expiring soon", cls: "bg-amber-50 text-amber-700 ring-amber-600/20", Icon: Clock },
+  expired: { label: "Expired", cls: "bg-red-50 text-red-700 ring-red-600/15", Icon: X },
+  missing: { label: "Missing", cls: "bg-slate-100 text-slate-500 ring-slate-400/20", Icon: AlertCircle },
+};
+
+export function StatusBadge({ status, label, small }: { status: DocStatus; label?: string; small?: boolean }) {
+  const s = statusStyle[status];
+  return (
+    <span className={cn("inline-flex items-center gap-1 rounded-full font-semibold ring-1 ring-inset", s.cls, small ? "px-2 py-0.5 text-[11px]" : "px-2.5 py-1 text-xs")}>
+      <s.Icon className={small ? "size-3" : "size-3.5"} aria-hidden strokeWidth={2.6} />
+      {label ?? s.label}
+    </span>
+  );
+}
+
+type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "dark" | "ghost" | "soft" | "danger"; size?: "sm" | "md" | "lg"; children: ReactNode };
+
+export function Button({ variant = "primary", size = "md", className, children, ...rest }: BtnProps) {
+  const v = {
+    primary: "btn-grad",
+    dark: "bg-deep text-white hover:bg-black",
+    ghost: "bg-transparent text-deep hover:bg-black/5",
+    soft: "bg-teal-mist text-teal-brand hover:bg-teal-soft",
+    danger: "bg-red-50 text-red-700 hover:bg-red-100",
+  }[variant];
+  const s = { sm: "h-9 px-3.5 text-sm", md: "h-11 px-5 text-[15px]", lg: "h-13 px-7 text-base" }[size];
+  return (
+    <button
+      className={cn("inline-flex cursor-pointer items-center justify-center gap-2 rounded-full font-semibold transition-all duration-150 active:scale-[.97] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-bright", v, s, className)}
+      {...rest}
+    >
+      {children}
+    </button>
+  );
+}
+
+export function Card({ className, children, ...rest }: { className?: string; children: ReactNode } & React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div className={cn("glass rounded-[24px]", className)} {...rest}>
+      {children}
+    </div>
+  );
+}
+
+export function Switch({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
+  return (
+    <button
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      onClick={() => onChange(!checked)}
+      className={cn("relative h-[31px] w-[51px] shrink-0 cursor-pointer rounded-full transition-colors duration-200", checked ? "bg-emerald-500" : "bg-slate-300")}
+    >
+      <motion.span layout transition={{ type: "spring", stiffness: 600, damping: 34 }} className={cn("absolute top-[2px] size-[27px] rounded-full bg-white shadow-md", checked ? "right-[2px]" : "left-[2px]")} />
+    </button>
+  );
+}
+
+export function Progress({ value, max, tone = "teal" }: { value: number; max: number; tone?: "teal" | "slate" }) {
+  return (
+    <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuenow={value} aria-valuemax={max}>
+      <motion.div
+        initial={{ width: 0 }}
+        animate={{ width: `${(value / Math.max(1, max)) * 100}%` }}
+        transition={{ type: "spring", stiffness: 120, damping: 20 }}
+        className={cn("h-full rounded-full", tone === "teal" ? "bg-gradient-to-r from-teal-bright to-teal-brand" : "bg-slate-400")}
+      />
+    </div>
+  );
+}
+
+export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
+  return (
+    <div className="mb-2.5 flex items-center justify-between px-1">
+      <h3 className="text-[13px] font-semibold tracking-wide text-muted uppercase">{children}</h3>
+      {action}
+    </div>
+  );
+}
+
+export function Empty({ icon, title, text }: { icon: ReactNode; title: string; text: string }) {
+  return (
+    <div className="flex flex-col items-center px-6 py-10 text-center">
+      <div className="mb-3 flex size-12 items-center justify-center rounded-2xl bg-teal-mist text-teal-brand">{icon}</div>
+      <p className="font-semibold">{title}</p>
+      <p className="mt-1 max-w-xs text-sm text-muted">{text}</p>
+    </div>
+  );
+}

@@ -1,0 +1,158 @@
+export type DocStatus = "verified" | "expiring" | "expired" | "missing";
+
+export type DocCategory = "Core credentials" | "Identity and right to work" | "Checks" | "Immunisations" | "Certificates and training" | "Practice" | "Admin";
+
+export interface DocType {
+  id: string;
+  name: string;
+  short: string;
+  category: DocCategory;
+  required: boolean; // required to work anywhere (the minimum)
+  hasExpiry: boolean;
+  fields: string[];
+}
+
+export interface DoctorDocument {
+  id: string;
+  doctorId: string;
+  typeId: string;
+  fields: Record<string, string>;
+  issuer?: string;
+  expiry?: string; // yyyy-mm-dd
+  uploadedAt: string;
+  fileName?: string;
+}
+
+export interface Doctor {
+  id: string;
+  name: string;
+  initials: string;
+  title: string; // e.g. Emergency physician
+  specialty: string; // primary specialty key
+  specialties: string[];
+  years: number;
+  town: string;
+  lat: number;
+  lng: number;
+  available: boolean;
+  bio: string;
+  ahpra: string;
+  hue: number; // avatar colour
+  workedAt: string[]; // hospital ids
+  trainingDone: string[]; // hospital ids whose mandatory training is done
+  minRate: number; // per hour
+  maxKm: number;
+  availability: Record<string, "free" | "busy">; // yyyy-mm-dd
+  busyHours: Record<string, string>; // yyyy-mm-dd -> "08:00-12:00"
+}
+
+export interface ProtocolPage {
+  page: number;
+  text: string;
+}
+
+export interface Protocol {
+  id: string;
+  title: string;
+  mustRead: boolean;
+  pages: ProtocolPage[];
+}
+
+export interface Hospital {
+  id: string;
+  name: string;
+  short: string;
+  town: string;
+  lat: number;
+  lng: number;
+  district: string;
+  type: string;
+  beds: number;
+  services: string[];
+  emergencyLevel: string;
+  contacts: { role: string; value: string }[];
+  requiredDocs: string[]; // doc type ids
+  training: string[];
+  protocols: Protocol[];
+  firstDay: { label: string; value: string }[];
+  referralId?: string;
+  retrieval: string;
+}
+
+export interface Ward {
+  id: string;
+  hospitalId: string;
+  name: string;
+  bedType: "ICU" | "HDU" | "Medical" | "Surgical" | "Paediatric" | "Coronary care" | "Emergency";
+  total: number;
+  free: number;
+}
+
+export interface Shift {
+  id: string;
+  hospitalId: string;
+  specialty: string;
+  date: string;
+  start: string;
+  end: string;
+  rate: number;
+  reason: string;
+  urgent: boolean;
+  status: "open" | "filled";
+  doctorId?: string;
+}
+
+export type RequestStatus = "pending" | "accepted" | "declined" | "filled";
+
+export interface ShiftRequest {
+  id: string;
+  shiftId: string;
+  doctorId: string;
+  status: RequestStatus;
+  createdAt: string;
+  score: number;
+  reason: string;
+}
+
+export interface Checklist {
+  id: string;
+  doctorId: string;
+  hospitalId: string;
+  shiftId?: string;
+  acknowledged: string[]; // protocol ids
+  submitted: boolean;
+  approved: boolean;
+  createdAt: string;
+}
+
+export const TICKET_STEPS = ["Requested", "Accepted", "Bed confirmed", "Transport booked", "On the way", "Arrived", "Closed"] as const;
+export type TicketStep = (typeof TICKET_STEPS)[number];
+
+export interface TransferTicket {
+  id: string;
+  ref: string;
+  fromHospitalId: string;
+  toHospitalId: string;
+  doctorId: string;
+  urgency: "Immediate" | "Urgent" | "Semi-urgent";
+  ageRange: string;
+  problem: string;
+  needs: string[];
+  bedType: Ward["bedType"];
+  transport: string;
+  step: number;
+  timeline: { step: number; at: string }[];
+  declinedBy: string[];
+  redactions: string[];
+  createdAt: string;
+  closed: boolean;
+}
+
+export interface AppNotification {
+  id: string;
+  to: string; // "doctor:<id>" | "hospital:<id>"
+  text: string;
+  at: string;
+  read: boolean;
+  href?: string;
+}
