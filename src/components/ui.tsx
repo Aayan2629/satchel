@@ -4,7 +4,10 @@ import clsx from "clsx";
 import { motion } from "framer-motion";
 import { AlertCircle, Check, Clock, X } from "lucide-react";
 import { useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { HOSPITALS } from "@/lib/data";
 import type { DocStatus } from "@/lib/types";
+
+const HOSPITAL_POS: Record<string, [number, number]> = Object.fromEntries(HOSPITALS.map((h) => [h.name, [h.lat, h.lng]]));
 
 export const cn = clsx;
 
@@ -87,17 +90,59 @@ function OpenRing({ size }: { size: number }) {
 }
 
 /* a crest for each hospital: our own design, not the hospital's real branding */
-// NSW public hospitals carry the NSW Government Waratah; the small badge tells them apart
-export function Crest({ name, short, hue, size = 44, className }: { name: string; short: string; hue: number; size?: number; className?: string }) {
-  const letter = short.replace(/[^A-Za-z]/g, "")[0]?.toUpperCase() ?? "H";
-  const badge = Math.round(size * 0.36);
+// map maths for a small town map under each hospital
+const TILE_Z = 12;
+export function tileOf(lat: number, lng: number, z = TILE_Z) {
+  const n = 2 ** z;
+  const x = ((lng + 180) / 360) * n;
+  const r = (lat * Math.PI) / 180;
+  const y = ((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * n;
+  return { x, y };
+}
+
+// real map of the town with a pin, so each hospital looks like its place
+export function TownMap({ lat, lng, width, height, z = TILE_Z, className, pin = true }: { lat: number; lng: number; width: number; height: number; z?: number; className?: string; pin?: boolean }) {
+  const T = 256 * (Math.max(width, height) > 120 ? 1 : 0.62);
+  const { x, y } = tileOf(lat, lng, z);
+  const tx = Math.floor(x);
+  const ty = Math.floor(y);
+  const left = width / 2 - (x - (tx - 1)) * T;
+  const top = height / 2 - (y - (ty - 1)) * T;
+  const tiles = [];
+  for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) tiles.push([tx + i, ty + j, i + 1, j + 1]);
   return (
-    <span role="img" aria-label={`${name} (NSW Health)`} className={cn("relative inline-flex shrink-0 items-center justify-center rounded-[28%] bg-white shadow-[0_6px_14px_-6px_rgba(10,46,44,.35)] ring-1 ring-black/[.06]", className)} style={{ width: size, height: size }}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/nsw-waratah.png" alt="" className="object-contain" style={{ width: size * 0.8, height: size * 0.8 }} />
-      {size >= 32 && (
-        <span className="absolute flex items-center justify-center rounded-full font-extrabold text-white ring-2 ring-white" style={{ width: badge, height: badge, right: -badge * 0.22, bottom: -badge * 0.22, fontSize: badge * 0.52, background: `linear-gradient(135deg, hsl(${hue} 70% 50%), hsl(${(hue + 25) % 360} 65% 30%))` }}>
-          {letter}
+    <span className={cn("relative block overflow-hidden bg-[#e9efe9]", className)} style={{ width, height }}>
+      <span className="absolute" style={{ left, top, width: T * 3, height: T * 3 }}>
+        {tiles.map(([X, Y, i, j]) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={`${X}-${Y}`} src={`https://a.basemaps.cartocdn.com/rastertiles/voyager/${z}/${X}/${Y}@2x.png`} alt="" draggable={false} className="absolute max-w-none select-none" style={{ left: i * T, top: j * T, width: T, height: T }} />
+        ))}
+      </span>
+      {pin && (
+        <span className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: width / 2, top: height / 2 }}>
+          <span className="absolute inset-0 -m-1.5 animate-ping rounded-full bg-teal-brand/30" />
+          <span className="relative block size-3 rounded-full bg-teal-brand ring-[3px] ring-white shadow" />
+        </span>
+      )}
+    </span>
+  );
+}
+
+// hospital mark: its town map, with the NSW Health Waratah in the corner
+export function Crest({ name, size = 44, className }: { name: string; short?: string; hue?: number; size?: number; className?: string }) {
+  const h = HOSPITAL_POS[name];
+  const badge = Math.max(14, Math.round(size * 0.38));
+  return (
+    <span role="img" aria-label={`${name}, NSW Health`} className={cn("relative inline-flex shrink-0", className)} style={{ width: size, height: size }}>
+      {h ? (
+        <TownMap lat={h[0]} lng={h[1]} width={size} height={size} className="rounded-[30%] ring-1 ring-black/[.08]" pin={size >= 28} />
+      ) : (
+        <span className="block rounded-[30%] bg-teal-mist" style={{ width: size, height: size }} />
+      )}
+      {size >= 30 && (
+        <span className="absolute flex items-center justify-center rounded-full bg-white shadow-[0_2px_6px_rgba(0,0,0,.18)]" style={{ width: badge, height: badge, right: -badge * 0.25, bottom: -badge * 0.25 }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/nsw-waratah.png" alt="" style={{ width: badge * 0.78, height: badge * 0.78 }} />
         </span>
       )}
     </span>

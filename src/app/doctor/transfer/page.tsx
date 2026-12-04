@@ -1,7 +1,8 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Activity, Ambulance, BedDouble, Car, Check, ChevronLeft, ChevronRight, Clock, Loader2, Mic, Plane, ShieldCheck, Sparkles, Square, Users, Wand2, Wrench } from "lucide-react";
+import { Activity, Ambulance, MessageCircle, BedDouble, Car, Check, ChevronLeft, ChevronRight, Clock, Loader2, Mic, Plane, ShieldCheck, Sparkles, Square, Users, Wand2, Wrench } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Button, Crest, Empty, cn } from "@/components/ui";
 import { toast } from "@/components/Toaster";
@@ -18,7 +19,8 @@ export default function TransferPage() {
   const doctor = doctors.find((d) => d.id === me.doctorId)!;
   const myHospitals = hospitals.filter((h) => PATIENTS.some((p) => p.hospitalId === h.id) || doctor.workedAt.includes(h.id) || checklists.some((c) => c.doctorId === doctor.id && c.hospitalId === h.id));
   const [fromId, setFromId] = useState(myHospitals.find((h) => h.id === "bourke")?.id ?? myHospitals[0]?.id ?? "bourke");
-  const [stage, setStage] = useState<"list" | "patient" | "record" | "thinking" | "review">("list");
+  const [stage, setStage] = useState<"list" | "patient" | "track" | "record" | "thinking" | "review">("list");
+  const [trackId, setTrackId] = useState<string | null>(null);
   const [patient, setPatient] = useState<Patient | null>(null);
   const [pickId, setPickId] = useState("");
   const [text, setText] = useState("");
@@ -92,9 +94,10 @@ export default function TransferPage() {
       {stage === "list" && (
         <>
           <div className="px-1">
-            <h1 className="text-[30px] font-bold tracking-tightest">Transfers</h1>
-            <p className="text-sm text-muted">Tap a patient. Satchel already knows them.</p>
+            <h1 className="text-[28px] font-semibold tracking-tight">Transfer a patient</h1>
+            <p className="text-[14px] text-muted">One tap instead of 5 to 8 phone calls.</p>
           </div>
+          <Steps at={0} />
           <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
             {myHospitals.map((h) => (
               <button key={h.id} onClick={() => setFromId(h.id)} className={cn("flex shrink-0 cursor-pointer items-center gap-2 rounded-full py-1.5 pr-3.5 pl-1.5 text-[13px] font-semibold ring-1 transition", h.id === fromId ? "bg-deep text-white ring-deep" : "bg-white ring-line")}>
@@ -145,7 +148,9 @@ export default function TransferPage() {
               </div>
             )}
             {mine.map((t) => (
-              <TicketCard key={t.id} t={t} />
+              <button key={t.id} onClick={() => { setTrackId(t.id); setStage("track"); }} className="block w-full cursor-pointer text-left">
+                <TicketCard t={t} />
+              </button>
             ))}
           </div>
         </>
@@ -159,7 +164,7 @@ export default function TransferPage() {
           setPickId={setPickId}
           onBack={() => setStage("list")}
           onSend={(plan) => {
-            createTicket({
+            const id = createTicket({
               fromHospitalId: fromId, toHospitalId: plan.h.id, doctorId: doctor.id, urgency: patient.urgency,
               ageRange: `${patient.age}${patient.sex}`, problem: patient.condition, needs: [patient.needService],
               bedType: patient.bedType, transport: plan.mode === "Plane" ? "Aeromedical retrieval" : "Road ambulance", redactions: ["Name", "MRN", "Date of birth", "Address"],
@@ -167,12 +172,15 @@ export default function TransferPage() {
               team: patient.team.map((role) => ({ role, ready: false })), mode: plan.mode, etaMins: plan.eta, windowMins: patient.windowMins,
             });
             toast(`Sent to ${plan.h.short}. ${patient.team.length} people notified at once`);
-            setStage("list");
+            setTrackId(id);
+            setStage("track");
           }}
         />
       )}
 
-      {stage !== "list" && stage !== "patient" && (
+      {stage === "track" && trackId && <Tracker id={trackId} onDone={() => setStage("list")} />}
+
+      {stage !== "list" && stage !== "patient" && stage !== "track" && (
         <button onClick={() => { rec.current?.stop(); setStage("list"); }} className="-ml-2 inline-flex cursor-pointer items-center gap-0.5 rounded-full px-2 py-1.5 text-[15px] font-semibold text-teal-brand">
           <ChevronLeft className="size-5" /> Transfers
         </button>
@@ -271,7 +279,7 @@ export default function TransferPage() {
             className="w-full"
             onClick={() => {
               const to = toId || from.referralId || "dubbo";
-              createTicket({ fromHospitalId: fromId, toHospitalId: to, doctorId: doctor.id, urgency: ticket.urgency, ageRange: ticket.ageRange, problem: ticket.problem, needs: ticket.needs, bedType: ticket.bedType, transport: ticket.transport, redactions: ticket.redactions });
+              const id = createTicket({ fromHospitalId: fromId, toHospitalId: to, doctorId: doctor.id, urgency: ticket.urgency, ageRange: ticket.ageRange, problem: ticket.problem, needs: ticket.needs, bedType: ticket.bedType, transport: ticket.transport, redactions: ticket.redactions });
               toast("Ticket sent. Everyone has it at once");
               setStage("list");
             }}
@@ -339,6 +347,7 @@ function PatientPlan({ p, fromId, pickId, setPickId, onBack, onSend }: { p: Pati
       <button onClick={onBack} className="-ml-2 inline-flex cursor-pointer items-center gap-0.5 rounded-full px-2 py-1.5 text-[15px] font-semibold text-teal-brand">
         <ChevronLeft className="size-5" /> Patients
       </button>
+      <Steps at={1} />
 
       {/* patient header */}
       <div className="overflow-hidden rounded-[28px] bg-white shadow-lift">
@@ -457,6 +466,115 @@ function PatientPlan({ p, fromId, pickId, setPickId, onBack, onSend }: { p: Pati
         </>
       ) : (
         <p className="rounded-3xl bg-amber-50 p-4 text-sm">No hospital nearby has {p.needService.toLowerCase()}. Call the state retrieval service.</p>
+      )}
+    </motion.div>
+  );
+}
+
+const STEP_LABELS = ["Pick patient", "Check plan", "Track"];
+
+function Steps({ at }: { at: number }) {
+  return (
+    <ol className="mt-4 mb-1 flex items-center gap-2" aria-label="Transfer steps">
+      {STEP_LABELS.map((l, i) => (
+        <li key={l} className="flex flex-1 flex-col gap-1.5">
+          <span className="relative h-1 overflow-hidden rounded-full bg-black/[.07]">
+            <motion.span className="absolute inset-y-0 left-0 rounded-full bg-teal-brand" initial={false} animate={{ width: i <= at ? "100%" : "0%" }} transition={{ duration: 0.5, delay: i * 0.08 }} />
+          </span>
+          <span className={cn("text-[11.5px] font-semibold", i === at ? "text-deep" : i < at ? "text-teal-brand" : "text-muted/70")}>{i + 1}. {l}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function Tracker({ id, onDone }: { id: string; onDone: () => void }) {
+  const { tickets, hospitals, threads } = useStore();
+  const t = tickets.find((x) => x.id === id);
+  if (!t) return null;
+  const from = hospitals.find((h) => h.id === t.fromHospitalId)!;
+  const to = hospitals.find((h) => h.id === t.toHospitalId)!;
+  const thread = threads.find((x) => x.ticketId === id);
+  const Mode = t.mode === "Plane" ? Plane : Ambulance;
+  const ready = t.team?.filter((m) => m.ready).length ?? 0;
+  const stepsShown = TICKET_STEPS.slice(0, 6);
+  const at = (i: number) => t.timeline.find((x) => x.step === i)?.at;
+
+  return (
+    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="space-y-4 pb-8">
+      <button onClick={onDone} className="-ml-2 inline-flex cursor-pointer items-center gap-0.5 rounded-full px-2 py-1.5 text-[15px] font-semibold text-teal-brand">
+        <ChevronLeft className="size-5" /> Transfers
+      </button>
+      <Steps at={2} />
+
+      {/* live card */}
+      <div className="overflow-hidden rounded-[26px] bg-[#0f2523] text-white shadow-[0_24px_50px_-24px_rgba(6,24,22,.8)]">
+        <div className="p-5">
+          <p className="flex items-center justify-between text-[12px] font-semibold text-white/60">
+            <span>{t.ref} · {t.problem}</span>
+            <span className="flex items-center gap-1.5 text-emerald-300"><span className="size-1.5 animate-pulse rounded-full bg-emerald-400" /> Live</span>
+          </p>
+          <p className="mt-3 text-[13px] text-white/60">{t.step >= 5 ? "Arrived" : "Arrives in about"}</p>
+          <p className="text-[40px] leading-none font-semibold tracking-tight">{t.step >= 5 ? to.short : fmtMins(t.etaMins ?? 90)}</p>
+          <p className="mt-1 text-[13px] text-white/70">{t.mode === "Plane" ? "Aeromedical retrieval" : "Road ambulance"} · {TICKET_STEPS[t.step]}</p>
+
+          {/* route */}
+          <div className="mt-5 flex items-center gap-3">
+            <Crest name={from.name} size={34} />
+            <div className="relative h-8 flex-1">
+              <span className="absolute inset-x-0 top-1/2 border-t-2 border-dashed border-white/25" />
+              <motion.span className="absolute top-1/2 h-[2px] bg-gradient-to-r from-teal-bright to-emerald-300" style={{ left: 0 }} initial={false} animate={{ width: `${Math.min(100, (t.step / 5) * 100)}%` }} transition={{ duration: 0.8 }} />
+              <motion.span className="absolute top-1/2 flex size-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-deep shadow-lg" initial={false} animate={{ left: `${Math.min(100, (t.step / 5) * 100)}%` }} transition={{ type: "spring", stiffness: 120, damping: 18 }}>
+                <Mode className="size-4" />
+              </motion.span>
+            </div>
+            <Crest name={to.name} size={34} />
+          </div>
+          <p className="mt-2 flex justify-between text-[12px] text-white/60"><span>{from.short}</span><span>{to.short}</span></p>
+        </div>
+        {t.team && (
+          <div className="border-t border-white/10 px-5 py-3.5">
+            <p className="flex items-center justify-between text-[12.5px] font-semibold"><span className="flex items-center gap-1.5"><Users className="size-4 text-teal-bright" /> {to.short} team</span><span className={ready === t.team.length ? "text-emerald-300" : "text-white/60"}>{ready} of {t.team.length} ready</span></p>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {t.team.map((m) => (
+                <motion.span key={m.role} layout className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11.5px] font-semibold", m.ready ? "bg-emerald-400 text-[#06231f]" : "bg-white/10 text-white/70")}>
+                  {m.ready && <Check className="size-3" strokeWidth={3} />} {m.role}
+                </motion.span>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* timeline */}
+      <ol className="rounded-[22px] bg-white p-4 ring-1 ring-black/[.05]">
+        {stepsShown.map((st, i) => {
+          const done = i <= t.step;
+          const time = at(i);
+          return (
+            <li key={st} className="relative flex gap-3 pb-4 last:pb-0">
+              {i < stepsShown.length - 1 && <span className={cn("absolute top-6 left-[11px] h-[calc(100%-16px)] w-[2px]", i < t.step ? "bg-teal-brand" : "bg-black/[.08]")} />}
+              <span className={cn("relative mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full", done ? "bg-teal-brand text-white" : "bg-black/[.06] text-muted")}>
+                {done ? <Check className="size-3.5" strokeWidth={3} /> : <span className="size-1.5 rounded-full bg-current" />}
+              </span>
+              <span className="flex flex-1 items-baseline justify-between gap-2">
+                <span className={cn("text-[14px]", done ? "font-semibold" : "text-muted")}>{st}</span>
+                <span className="text-[11.5px] text-muted">{time ? new Date(time).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" }) : i === t.step + 1 ? "Next" : ""}</span>
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+
+      {thread && (
+        <Link href={`/doctor/messages?t=${thread.id}`} className="flex items-center gap-3 rounded-[22px] bg-white p-4 ring-1 ring-black/[.05]">
+          <span className="flex size-10 items-center justify-center rounded-full bg-teal-mist text-teal-brand"><MessageCircle className="size-5" /></span>
+          <span className="flex-1">
+            <span className="block text-[14.5px] font-semibold">Message the {to.short} team</span>
+            <span className="block text-[12.5px] text-muted">Updates from them land here too</span>
+          </span>
+          <ChevronRight className="size-4 text-slate-300" />
+        </Link>
       )}
     </motion.div>
   );

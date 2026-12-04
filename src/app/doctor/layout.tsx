@@ -4,7 +4,8 @@ import { motion } from "framer-motion";
 import { Ambulance, BriefcaseMedical, Hospital, MessageCircle, Monitor, RotateCcw, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { GlassTabBar } from "@/components/GlassTabBar";
+import { useEffect, useRef, useState } from "react";
+import { FloatingTabBar } from "@/components/FloatingTabBar";
 import { Logo, useHydrated } from "@/components/ui";
 import { toast } from "@/components/Toaster";
 import { useStore } from "@/lib/store";
@@ -14,19 +15,23 @@ const TABS = [
   { href: "/doctor/shifts", label: "Shifts", Icon: BriefcaseMedical },
   { href: "/doctor/messages", label: "Messages", Icon: MessageCircle },
   { href: "/doctor/hospitals", label: "Hospitals", Icon: Hospital },
-  { href: "/doctor/transfer", label: "Transfer", Icon: Ambulance },
 ];
+const ACTION = { href: "/doctor/transfer", label: "Transfer a patient", Icon: Ambulance };
 
 export default function DoctorLayout({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const hydrated = useHydrated();
-  const { me, requests, threads, reset } = useStore();
+  const { me, requests, threads, tickets, reset } = useStore();
+  const activeTransfers = tickets.filter((t) => t.doctorId === me.doctorId && !t.closed).length;
+  const [compact, setCompact] = useState(false);
+  const lastY = useRef(0);
+  useEffect(() => setCompact(false), [path]);
   const unread = threads.filter((t) => t.doctorId === me.doctorId).reduce((a, t) => a + t.unreadDoctor, 0);
   const pending = requests.filter((r) => r.doctorId === me.doctorId && r.status === "pending").length;
   const hideTabs = path.startsWith("/doctor/onboarding");
 
   return (
-    <div className="min-h-dvh bg-[#eef1f0] lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-10 lg:px-8">
+    <div className="min-h-dvh bg-[#e9ece8] lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-10 lg:px-8">
       {/* desktop side panel */}
       <aside className="hidden flex-col items-end gap-5 lg:flex">
         <div className="max-w-xs text-right">
@@ -52,10 +57,19 @@ export default function DoctorLayout({ children }: { children: React.ReactNode }
       </aside>
 
       {/* phone */}
-      <div className="relative mx-auto h-dvh w-full overflow-hidden bg-[#f6f7f7] lg:my-6 lg:h-[860px] lg:max-h-[calc(100dvh-48px)] lg:w-[400px] lg:rounded-[56px] lg:border-[12px] lg:border-deep lg:shadow-[0_50px_100px_-30px_rgba(10,46,44,.55)]">
+      <div className="relative mx-auto h-dvh w-full overflow-hidden bg-[#f4f5f2] lg:my-6 lg:h-[860px] lg:max-h-[calc(100dvh-48px)] lg:w-[400px] lg:rounded-[56px] lg:border-[12px] lg:border-deep lg:shadow-[0_50px_100px_-30px_rgba(10,46,44,.55)]">
         <div className="pointer-events-none absolute top-2.5 left-1/2 z-[60] hidden h-[30px] w-[110px] -translate-x-1/2 rounded-full bg-deep lg:block" />
         <div id="phone" className="relative flex h-full flex-col">
-          <div className="thin-scroll no-scroll min-h-0 flex-1 overflow-y-auto pb-32">
+          <div
+            className="thin-scroll no-scroll min-h-0 flex-1 overflow-y-auto pb-32"
+            onScroll={(e) => {
+              const y = e.currentTarget.scrollTop;
+              if (Math.abs(y - lastY.current) > 8) {
+                setCompact(y > lastY.current && y > 80);
+                lastY.current = y;
+              }
+            }}
+          >
             {hydrated ? (
               <motion.div key={path} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
                 {children}
@@ -69,14 +83,17 @@ export default function DoctorLayout({ children }: { children: React.ReactNode }
             )}
           </div>
           {!hideTabs && (
-            <nav className="pointer-events-none absolute inset-x-0 bottom-0 z-30 px-3 pb-[max(env(safe-area-inset-bottom),12px)] lg:pb-4" aria-label="Doctor app">
-              <div className="pointer-events-auto">
-                <GlassTabBar
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 px-4 pb-[max(env(safe-area-inset-bottom),14px)] lg:pb-5">
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#f4f5f2] via-[#f4f5f2]/80 to-transparent" />
+              <div className="pointer-events-auto relative">
+                <FloatingTabBar
+                  compact={compact}
                   tabs={TABS.map((t) => ({ ...t, badge: !hydrated ? 0 : t.label === "Shifts" ? pending : t.label === "Messages" ? unread : 0 }))}
                   active={TABS.findIndex((t) => (t.href === "/doctor" ? path === "/doctor" || path.startsWith("/doctor/documents") : t.href === "/doctor/shifts" ? path.startsWith(t.href) || path.startsWith("/doctor/calendar") : path.startsWith(t.href)))}
+                  action={{ ...ACTION, on: path.startsWith(ACTION.href), badge: hydrated ? activeTransfers : 0 }}
                 />
               </div>
-            </nav>
+            </div>
           )}
         </div>
       </div>
