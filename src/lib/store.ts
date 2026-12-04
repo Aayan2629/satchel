@@ -39,6 +39,7 @@ interface State {
   createTicket: (t: Omit<TransferTicket, "id" | "ref" | "step" | "timeline" | "declinedBy" | "createdAt" | "closed">) => string;
   advanceTicket: (id: string) => void;
   noBed: (id: string) => void;
+  teamReady: (id: string, index: number) => void;
   adjustWard: (id: string, delta: number) => void;
   markRead: (to: string) => void;
   reset: () => void;
@@ -204,7 +205,7 @@ export const useStore = create<State>()(
                     step,
                     closed,
                     timeline: [...x.timeline, { step, at: now() }],
-                    ...(closed ? { problem: "Clinical details deleted after close", needs: [], ageRange: "Removed", redactions: [] } : {}),
+                    ...(closed ? { problem: "Clinical details deleted after close", needs: [], ageRange: "Removed", redactions: [], vitals: undefined, findings: undefined, reason: undefined, patientLabel: undefined } : {}),
                   }
                 : x,
             ),
@@ -212,6 +213,14 @@ export const useStore = create<State>()(
           const labels = ["Requested", "Accepted", "Bed confirmed", "Transport booked", "On the way", "Arrived", "Closed"];
           notify(`doctor:${t.doctorId}`, `Transfer ${t.ref}: ${labels[step]}.`, "/doctor/transfer");
           notify(`hospital:${t.fromHospitalId}`, `Transfer ${t.ref} to ${H(t.toHospitalId).short}: ${labels[step]}.`, "/hospital/transfers");
+        },
+        teamReady: (id, index) => {
+          const t = get().tickets.find((x) => x.id === id);
+          if (!t?.team) return;
+          const team = t.team.map((m, i) => (i === index ? { ...m, ready: !m.ready } : m));
+          set((s) => ({ tickets: s.tickets.map((x) => (x.id === id ? { ...x, team } : x)) }));
+          const ready = team.filter((m) => m.ready).length;
+          if (ready === team.length) notify(`doctor:${t.doctorId}`, `${H(t.toHospitalId).short} team is ready for ${t.ref}. Everyone is waiting.`, "/doctor/transfer");
         },
         noBed: (id) => {
           const t = get().tickets.find((x) => x.id === id)!;
@@ -233,6 +242,6 @@ export const useStore = create<State>()(
         reset: () => set(seed()),
       };
     },
-    { name: "satchel-demo-v4", version: 1 },
+    { name: "satchel-demo-v5", version: 1 },
   ),
 );

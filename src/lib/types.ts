@@ -153,6 +153,16 @@ export interface TransferTicket {
   redactions: string[];
   createdAt: string;
   closed: boolean;
+  // filled when the transfer starts from a patient already in the hospital's system
+  patientId?: string;
+  patientLabel?: string;
+  reason?: string;
+  vitals?: { label: string; value: string; flag?: boolean }[];
+  findings?: string[];
+  team?: { role: string; ready: boolean }[];
+  mode?: "Plane" | "Road";
+  etaMins?: number;
+  windowMins?: number;
 }
 
 export interface AppNotification {

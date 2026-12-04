@@ -28,13 +28,13 @@ CLAUDE_MODEL=claude-sonnet-5-5
 | `/doctor/calendar` | Tap days free, block busy hours |
 | `/doctor/shifts` | Shift requests with "why you" and a warning if a document expires before the shift |
 | `/doctor/hospitals/[id]` | Onboarding checklist, protocol search with source page, first-day guide |
-| `/doctor/transfer` | Voice note to de-identified transfer ticket, live tracker |
+| `/doctor/transfer` | Live patient list from the hospital's system. Tap a patient: why they can't stay, best hospital, road vs plane, team to get ready. Voice note for anyone not listed |
 | `/hospital` | Overview (glass dashboard, Ctrl K search) |
 | `/hospital/find` | Map + ranked doctors with reasons, shortlist, request, adjustable weights |
 | `/hospital/requests` | Shifts and pipeline, urgent send-to-top-3 |
 | `/hospital/onboarding` | Packs arrive checked, review only flags, approve |
 | `/hospital/beds` | Bed board, nearby free beds |
-| `/hospital/transfers` | Accept, confirm bed (count updates), transport, close (details deleted) |
+| `/hospital/transfers` | Full picture plus a 'Get the team ready' checklist the doctor sees live. Accept, confirm bed, transport, close (details deleted) |
 | `/hospital/match` | Gale-Shapley stable matching across all open shifts |
 | `/hospital/profile` | Requirements, protocols, first-day guide |
 
@@ -46,8 +46,8 @@ Open `/doctor` and `/hospital` in two tabs. They share state through localStorag
 2. Doctor → Shifts: amber warning, indemnity expires before the shift ends → Renew → sample document → save → Accept.
 3. Checklist fills itself in → read two protocols → Submit.
 4. Hospital → Onboarding → Review → Approve.
-5. Doctor → Transfer → Use the demo handover → Make the ticket (names and birth date removed) → Send.
-6. Hospital → switch to Dubbo → Transfers → Accept → Confirm bed (coronary care count drops).
+5. Doctor → Transfer → tap "Heart attack (STEMI)" at Bourke. Show: no cath lab at Bourke, Dubbo picked, road 5h too slow so plane 1h48m → Send to Dubbo now.
+6. Hospital → switch to Dubbo → Transfers → tick the cath lab team and cardiologist ready (doctor's phone updates live) → Accept → Confirm bed (coronary care count drops).
 7. Hospital → Match the week → Run matching.
 
 ## Stack

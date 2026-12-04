@@ -1,12 +1,13 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Ambulance, BedDouble, Check, ChevronLeft, Loader2, Mic, Plus, ShieldCheck, Sparkles, Square, Wand2 } from "lucide-react";
+import { Activity, Ambulance, BedDouble, Car, Check, ChevronLeft, ChevronRight, Clock, Loader2, Mic, Plane, ShieldCheck, Sparkles, Square, Users, Wand2, Wrench } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button, Crest, Empty, cn } from "@/components/ui";
 import { toast } from "@/components/Toaster";
 import { DEMO_TRANSCRIPT, type StructuredTicket } from "@/lib/ai-mock";
 import { km } from "@/lib/logic";
+import { PATIENTS, fmtMins, planTransfer, type Patient } from "@/lib/patients";
 import { useStore } from "@/lib/store";
 import { TICKET_STEPS, type TransferTicket } from "@/lib/types";
 
@@ -15,9 +16,11 @@ type SR = { start: () => void; stop: () => void; onresult: (e: { results: ArrayL
 export default function TransferPage() {
   const { me, doctors, hospitals, wards, tickets, checklists, createTicket } = useStore();
   const doctor = doctors.find((d) => d.id === me.doctorId)!;
-  const myHospitals = hospitals.filter((h) => doctor.workedAt.includes(h.id) || checklists.some((c) => c.doctorId === doctor.id && c.hospitalId === h.id));
+  const myHospitals = hospitals.filter((h) => PATIENTS.some((p) => p.hospitalId === h.id) || doctor.workedAt.includes(h.id) || checklists.some((c) => c.doctorId === doctor.id && c.hospitalId === h.id));
   const [fromId, setFromId] = useState(myHospitals.find((h) => h.id === "bourke")?.id ?? myHospitals[0]?.id ?? "bourke");
-  const [stage, setStage] = useState<"list" | "record" | "thinking" | "review">("list");
+  const [stage, setStage] = useState<"list" | "patient" | "record" | "thinking" | "review">("list");
+  const [patient, setPatient] = useState<Patient | null>(null);
+  const [pickId, setPickId] = useState("");
   const [text, setText] = useState("");
   const [listening, setListening] = useState(false);
   const [ticket, setTicket] = useState<StructuredTicket | null>(null);
@@ -88,19 +91,57 @@ export default function TransferPage() {
     <div className="px-4 pt-12 lg:pt-14">
       {stage === "list" && (
         <>
-          <div className="flex items-end justify-between px-1">
-            <div>
-              <h1 className="text-[30px] font-bold tracking-tightest">Transfers</h1>
-              <p className="text-sm text-muted">One voice note instead of 5 to 8 calls.</p>
-            </div>
+          <div className="px-1">
+            <h1 className="text-[30px] font-bold tracking-tightest">Transfers</h1>
+            <p className="text-sm text-muted">Tap a patient. Satchel already knows them.</p>
           </div>
-          <Button size="lg" className="mt-5 w-full" onClick={() => { setText(""); setStage("record"); }}>
-            <Plus className="size-5" /> Transfer a patient
-          </Button>
-          <div className="mt-5 space-y-3">
+          <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
+            {myHospitals.map((h) => (
+              <button key={h.id} onClick={() => setFromId(h.id)} className={cn("flex shrink-0 cursor-pointer items-center gap-2 rounded-full py-1.5 pr-3.5 pl-1.5 text-[13px] font-semibold ring-1 transition", h.id === fromId ? "bg-deep text-white ring-deep" : "bg-white ring-line")}>
+                <Crest name={h.name} short={h.short} hue={h.hue} size={24} /> {h.short}
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-4 rounded-[28px] bg-white p-2 shadow-soft">
+            <div className="flex items-center justify-between px-3 pt-2 pb-1">
+              <p className="text-[13px] font-bold tracking-wide text-muted uppercase">Patients at {from.short} now</p>
+              <span className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-600"><span className="size-1.5 animate-pulse rounded-full bg-emerald-500" /> Live from {from.short}&rsquo;s system</span>
+            </div>
+            {PATIENTS.filter((p) => p.hospitalId === fromId).length === 0 && <p className="px-3 py-6 text-center text-sm text-muted">No patients flagged for transfer here.</p>}
+            {PATIENTS.filter((p) => p.hospitalId === fromId).map((p) => {
+              const sent = tickets.find((t) => t.patientId === p.id && !t.closed);
+              return (
+                <motion.button
+                  whileTap={{ scale: 0.98 }}
+                  key={p.id}
+                  onClick={() => { setPatient(p); setPickId(""); setStage("patient"); }}
+                  className="flex w-full cursor-pointer items-center gap-3 rounded-[22px] p-3 text-left transition hover:bg-slate-50"
+                >
+                  <span className={cn("flex size-12 shrink-0 flex-col items-center justify-center rounded-2xl text-[11px] leading-tight font-bold", p.urgency === "Immediate" ? "bg-red-50 text-red-700" : p.urgency === "Urgent" ? "bg-amber-50 text-amber-700" : "bg-slate-100 text-slate-600")}>
+                    <span className="text-[15px]">{p.initials}</span>{p.age}{p.sex}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-bold">{p.condition}</span>
+                    <span className="block truncate text-[13px] text-muted">{p.bed} · since {p.arrived}</span>
+                    <span className={cn("mt-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold", sent ? "bg-teal-mist text-teal-brand" : "bg-red-50 text-red-700")}>
+                      {sent ? <><Check className="size-3" strokeWidth={3} /> Transfer {TICKET_STEPS[sent.step].toLowerCase()}</> : <><Wrench className="size-3" /> Needs {p.needService.toLowerCase()}</>}
+                    </span>
+                  </span>
+                  <ChevronRight className="size-5 text-slate-300" />
+                </motion.button>
+              );
+            })}
+          </div>
+          <button onClick={() => { setText(""); setStage("record"); }} className="mt-3 flex w-full cursor-pointer items-center justify-center gap-1.5 py-2 text-[13px] font-semibold text-teal-brand">
+            <Mic className="size-4" /> Patient not listed? Say the handover instead
+          </button>
+
+          {mine.length > 0 && <p className="mt-4 mb-2 px-1 text-[13px] font-bold tracking-wide text-muted uppercase">Your transfers</p>}
+          <div className="space-y-3 pb-6">
             {mine.length === 0 && (
-              <div className="rounded-[28px] bg-white shadow-soft">
-                <Empty icon={<Ambulance className="size-6" />} title="No transfers yet" text="When a patient needs a bigger hospital, record one summary and Satchel tells everyone at once." />
+              <div className="mt-2 rounded-[28px] bg-white shadow-soft">
+                <Empty icon={<Ambulance className="size-6" />} title="No transfers yet" text="Tap a patient above. One tap replaces 5 to 8 phone calls." />
               </div>
             )}
             {mine.map((t) => (
@@ -110,7 +151,28 @@ export default function TransferPage() {
         </>
       )}
 
-      {stage !== "list" && (
+      {stage === "patient" && patient && (
+        <PatientPlan
+          p={patient}
+          fromId={fromId}
+          pickId={pickId}
+          setPickId={setPickId}
+          onBack={() => setStage("list")}
+          onSend={(plan) => {
+            createTicket({
+              fromHospitalId: fromId, toHospitalId: plan.h.id, doctorId: doctor.id, urgency: patient.urgency,
+              ageRange: `${patient.age}${patient.sex}`, problem: patient.condition, needs: [patient.needService],
+              bedType: patient.bedType, transport: plan.mode === "Plane" ? "Aeromedical retrieval" : "Road ambulance", redactions: ["Name", "MRN", "Date of birth", "Address"],
+              patientId: patient.id, patientLabel: `${patient.age}${patient.sex} · ${patient.bed}`, reason: patient.reason, vitals: patient.vitals, findings: patient.findings,
+              team: patient.team.map((role) => ({ role, ready: false })), mode: plan.mode, etaMins: plan.eta, windowMins: patient.windowMins,
+            });
+            toast(`Sent to ${plan.h.short}. ${patient.team.length} people notified at once`);
+            setStage("list");
+          }}
+        />
+      )}
+
+      {stage !== "list" && stage !== "patient" && (
         <button onClick={() => { rec.current?.stop(); setStage("list"); }} className="-ml-2 inline-flex cursor-pointer items-center gap-0.5 rounded-full px-2 py-1.5 text-[15px] font-semibold text-teal-brand">
           <ChevronLeft className="size-5" /> Transfers
         </button>
@@ -232,7 +294,22 @@ function TicketCard({ t }: { t: TransferTicket }) {
         <span className={cn("rounded-full px-2.5 py-1 text-[11px] font-bold", t.closed ? "bg-slate-100 text-slate-500" : "bg-red-50 text-red-700")}>{t.closed ? "Closed" : t.urgency}</span>
       </div>
       <p className="mt-2 text-lg leading-tight font-bold tracking-tight">{t.problem}</p>
-      <p className="text-sm text-muted">To {to.name}{t.declinedBy.length > 0 && ` · moved on from ${t.declinedBy.length} full hospital${t.declinedBy.length > 1 ? "s" : ""}`}</p>
+      <p className="text-sm text-muted">{t.patientLabel ? `${t.patientLabel} · ` : ""}To {to.name}{t.mode && ` by ${t.mode === "Plane" ? "plane" : "road"}`}{t.declinedBy.length > 0 && ` · moved on from ${t.declinedBy.length} full hospital${t.declinedBy.length > 1 ? "s" : ""}`}</p>
+      {t.team && !t.closed && (
+        <div className="mt-3 rounded-2xl bg-slate-50 p-3">
+          <p className="flex items-center justify-between text-[12px] font-bold">
+            <span className="flex items-center gap-1.5"><Users className="size-3.5" /> {to.short} team</span>
+            <span className={t.team.every((m) => m.ready) ? "text-emerald-600" : "text-muted"}>{t.team.filter((m) => m.ready).length} of {t.team.length} ready</span>
+          </p>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {t.team.map((m) => (
+              <span key={m.role} className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold transition", m.ready ? "bg-emerald-500 text-white" : "bg-white text-muted ring-1 ring-line")}>
+                {m.ready && <Check className="size-3" strokeWidth={3} />} {m.role}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
       <div className="mt-4 flex gap-1">
         {TICKET_STEPS.slice(0, 6).map((s, i) => (
           <motion.span key={s} className={cn("h-1.5 flex-1 rounded-full", i <= t.step ? "bg-teal-brand" : "bg-slate-200")} initial={false} animate={{ opacity: 1 }} />
@@ -243,6 +320,144 @@ function TicketCard({ t }: { t: TransferTicket }) {
           <Check className="size-4" strokeWidth={3} /> {TICKET_STEPS[t.step]}
         </motion.p>
       </AnimatePresence>
+    </motion.div>
+  );
+}
+
+type Plan = ReturnType<typeof planTransfer>[number];
+
+function PatientPlan({ p, fromId, pickId, setPickId, onBack, onSend }: { p: Patient; fromId: string; pickId: string; setPickId: (v: string) => void; onBack: () => void; onSend: (plan: Plan) => void }) {
+  const { hospitals, wards, tickets } = useStore();
+  const from = hospitals.find((h) => h.id === fromId)!;
+  const plans = planTransfer(p, from, hospitals, wards);
+  const best = plans.find((x) => x.h.id === pickId) ?? plans[0];
+  const sent = tickets.find((t) => t.patientId === p.id && !t.closed);
+  const GapIcon = p.gap === "No beds" ? BedDouble : p.gap === "Specialist" ? Users : Wrench;
+
+  return (
+    <motion.div initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} className="space-y-4 pb-8">
+      <button onClick={onBack} className="-ml-2 inline-flex cursor-pointer items-center gap-0.5 rounded-full px-2 py-1.5 text-[15px] font-semibold text-teal-brand">
+        <ChevronLeft className="size-5" /> Patients
+      </button>
+
+      {/* patient header */}
+      <div className="overflow-hidden rounded-[28px] bg-white shadow-lift">
+        <div className={cn("bg-gradient-to-br p-5 text-white", p.urgency === "Immediate" ? "from-[#ef4444] to-[#9f1239]" : p.urgency === "Urgent" ? "from-[#f59e0b] to-[#c2410c]" : "from-[#14b8a6] to-[#0e7490]")}>
+          <div className="flex items-center gap-2 text-[12px] font-bold">
+            <span className="rounded-full bg-white/25 px-2.5 py-1">{p.urgency}</span>
+            <span className="opacity-90">{p.bed} · {from.short} · since {p.arrived}</span>
+          </div>
+          <div className="mt-3 flex items-center gap-3">
+            <span className="flex size-14 shrink-0 flex-col items-center justify-center rounded-2xl bg-white/20 text-[12px] leading-tight font-bold backdrop-blur"><span className="text-lg">{p.initials}</span>{p.age}{p.sex}</span>
+            <div>
+              <h1 className="text-[24px] leading-tight font-bold tracking-tightest">{p.condition}</h1>
+              <p className="text-[13.5px] text-white/90">{p.summary}</p>
+            </div>
+          </div>
+        </div>
+        <div className="grid grid-cols-4 divide-x divide-line border-b border-line">
+          {p.vitals.map((v) => (
+            <div key={v.label} className="py-3 text-center">
+              <p className="text-[11px] font-semibold text-muted">{v.label}</p>
+              <p className={cn("text-[16px] font-bold", v.flag && "text-red-600")}>{v.value}</p>
+            </div>
+          ))}
+        </div>
+        <ul className="space-y-1.5 p-4 text-[13.5px]">
+          {p.findings.map((f) => (
+            <li key={f} className="flex items-start gap-2"><Activity className="mt-0.5 size-4 shrink-0 text-teal-brand" /> {f}</li>
+          ))}
+        </ul>
+        <p className="flex items-center gap-1.5 border-t border-line px-4 py-2.5 text-[11.5px] text-muted"><Sparkles className="size-3.5 text-teal-brand" /> Pulled from {from.short}&rsquo;s patient record. Nothing typed.</p>
+      </div>
+
+      {/* why */}
+      <div className="flex items-start gap-3 rounded-[24px] bg-red-50 p-4 ring-1 ring-red-100">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-red-500 text-white"><GapIcon className="size-5" /></span>
+        <div>
+          <p className="text-[12px] font-bold tracking-wide text-red-700 uppercase">Why {from.short} can&rsquo;t treat this</p>
+          <p className="mt-0.5 text-[14.5px] font-semibold text-red-950">{p.reason}</p>
+        </div>
+      </div>
+
+      {/* best hospital */}
+      {best ? (
+        <>
+          <div>
+            <p className="mb-2 flex items-center justify-between px-1 text-[13px] font-bold tracking-wide text-muted uppercase">
+              Best place <span className="normal-case tracking-normal text-teal-brand">Picked by Satchel</span>
+            </p>
+            <div className="rounded-[28px] bg-white p-4 shadow-lift ring-2 ring-teal-brand">
+              <div className="flex items-center gap-3">
+                <Crest name={best.h.name} short={best.h.short} hue={best.h.hue} size={48} />
+                <div className="min-w-0 flex-1">
+                  <p className="text-[17px] font-bold">{best.h.name}</p>
+                  <p className="text-[12.5px] text-muted">{best.dist} km · {best.h.emergencyLevel}</p>
+                </div>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-1.5 text-[12px] font-semibold">
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-emerald-700"><Check className="size-3.5" strokeWidth={3} /> Has {p.needService.toLowerCase()}</span>
+                <span className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-1", best.free > 0 ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700")}><BedDouble className="size-3.5" /> {best.free} {p.bedType.toLowerCase()} bed{best.free === 1 ? "" : "s"} free</span>
+              </div>
+
+              {/* transport */}
+              <div className="mt-4 grid grid-cols-2 gap-2">
+                {([["Road", best.road, Car], ["Plane", best.air, Plane]] as const).map(([m, mins, Icon]) => {
+                  const on = best.mode === m;
+                  const late = p.windowMins ? mins > p.windowMins : false;
+                  return (
+                    <div key={m} className={cn("rounded-2xl p-3 ring-1", on ? "bg-teal-mist ring-teal-brand" : "bg-slate-50 ring-transparent")}>
+                      <p className={cn("flex items-center gap-1.5 text-[12px] font-bold", on ? "text-teal-brand" : "text-muted")}><Icon className="size-4" /> {m === "Plane" ? "Aeromedical" : "Road ambulance"}</p>
+                      <p className={cn("mt-1 text-[20px] font-bold", late && !on && "text-red-600 line-through decoration-2")}>{fmtMins(mins)}</p>
+                      <p className="text-[11px] text-muted">{on ? "Recommended" : late ? "Too slow for the window" : "Slower"}</p>
+                    </div>
+                  );
+                })}
+              </div>
+              {p.windowMins && (
+                <p className={cn("mt-3 flex items-center gap-1.5 text-[12.5px] font-semibold", best.inWindow ? "text-emerald-700" : "text-red-700")}>
+                  <Clock className="size-4" /> {best.inWindow ? `Arrives with ${fmtMins(p.windowMins - best.eta)} to spare in the ${fmtMins(p.windowMins)} window` : "Tight on time. Call the retrieval service as well."}
+                </p>
+              )}
+            </div>
+          </div>
+
+          {/* team */}
+          <div className="rounded-[24px] bg-white p-4 shadow-soft">
+            <p className="flex items-center gap-1.5 text-[13px] font-bold"><Users className="size-4 text-teal-brand" /> Gets ready at {best.h.short} the moment you send</p>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              {p.team.map((r) => (
+                <span key={r} className="rounded-xl bg-slate-50 px-3 py-2 text-[12.5px] font-semibold">{r}</span>
+              ))}
+            </div>
+          </div>
+
+          {plans.length > 1 && (
+            <div>
+              <p className="mb-2 px-1 text-[13px] font-bold tracking-wide text-muted uppercase">Other options</p>
+              <div className="space-y-2">
+                {plans.filter((x) => x.h.id !== best.h.id).map((x) => (
+                  <button key={x.h.id} onClick={() => setPickId(x.h.id)} className="flex w-full cursor-pointer items-center gap-3 rounded-[22px] bg-white p-3 text-left shadow-soft">
+                    <Crest name={x.h.name} short={x.h.short} hue={x.h.hue} size={36} />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[14.5px] font-semibold">{x.h.name}</p>
+                      <p className="text-[12px] text-muted">{fmtMins(x.eta)} by {x.mode === "Plane" ? "plane" : "road"}</p>
+                    </div>
+                    <span className={cn("text-[12px] font-bold", x.free > 0 ? "text-emerald-600" : "text-red-600")}>{x.free > 0 ? `${x.free} beds` : "Full"}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <Button size="lg" className="w-full" disabled={!!sent} onClick={() => onSend(best)}>
+            {sent ? <><Check className="size-5" /> Already sent</> : <><Ambulance className="size-5" /> Send to {best.h.short} now</>}
+          </Button>
+          <p className="flex items-start gap-2 px-1 text-[11.5px] text-muted"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-teal-brand" /> Name, MRN and address stay in {from.short}&rsquo;s system. Clinical details are deleted when the transfer closes.</p>
+        </>
+      ) : (
+        <p className="rounded-3xl bg-amber-50 p-4 text-sm">No hospital nearby has {p.needService.toLowerCase()}. Call the state retrieval service.</p>
+      )}
     </motion.div>
   );
 }
