@@ -173,3 +173,44 @@ export interface AppNotification {
   read: boolean;
   href?: string;
 }
+
+// messaging: every thread follows a shift from request to payment
+export type ChatCardKind = "request" | "accepted" | "declined" | "pack" | "submitted" | "approved" | "stay" | "firstday" | "location" | "checkin" | "timesheet" | "paid" | "transfer";
+export interface ChatCard {
+  kind: ChatCardKind;
+  shiftId?: string;
+  requestId?: string;
+  checklistId?: string;
+  ticketId?: string;
+  photo?: string;
+  title?: string;
+  caption?: string;
+  done?: boolean;
+  km?: number;
+  eta?: number;
+  live?: boolean;
+  amount?: number;
+  hours?: number;
+}
+export interface ChatMessage {
+  id: string;
+  threadId: string;
+  from: "doctor" | "hospital" | "system" | "peer";
+  author?: string; // doctor id for group or direct chats
+  text?: string;
+  card?: ChatCard;
+  at: string;
+  heart?: boolean;
+}
+export interface Thread {
+  id: string;
+  kind: "hospital" | "group" | "direct";
+  doctorId: string; // the doctor this thread belongs to
+  hospitalId?: string;
+  peerId?: string; // other doctor in a direct chat
+  title?: string;
+  members?: string[];
+  contact?: string; // who answers for the hospital
+  readDoctor: string;
+  readHospital: string;
+}

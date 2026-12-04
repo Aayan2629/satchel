@@ -19,7 +19,10 @@ export default function ShiftsPage() {
 
   return (
     <div className="px-4 pt-12 lg:pt-14">
-      <h1 className="px-1 text-[30px] font-bold tracking-tightest">Shifts</h1>
+      <div className="flex items-center justify-between px-1">
+        <h1 className="text-[30px] font-bold tracking-tightest">Shifts</h1>
+        <Link href="/doctor/calendar" className="flex h-10 items-center gap-1.5 rounded-full bg-white px-3.5 text-[13px] font-semibold text-teal-brand shadow-[0_6px_18px_-8px_rgba(10,46,44,.3)]"><CalendarDays className="size-4" /> My calendar</Link>
+      </div>
       <p className="px-1 text-sm text-muted">Requests from hospitals, with why they picked you.</p>
 
       {pending.length === 0 && (
@@ -88,9 +91,9 @@ export default function ShiftsPage() {
                         className="flex-[1.6]"
                         onClick={() => {
                           respond(r.id, true);
-                          toast(`Shift accepted. ${h.short} checklist started`);
-                          const c = useStore.getState().checklists.find((c) => c.doctorId === doctor.id && c.hospitalId === h.id && !c.approved);
-                          if (c) router.push(`/doctor/hospitals/${h.id}`);
+                          toast(`Shift accepted. ${h.short} is messaging you`);
+                          const th = useStore.getState().threads.find((t) => t.shiftId === r.shiftId);
+                          router.push(th ? `/doctor/messages?t=${th.id}` : `/doctor/hospitals/${h.id}`);
                         }}
                       >
                         <Check className="size-4" /> Accept shift

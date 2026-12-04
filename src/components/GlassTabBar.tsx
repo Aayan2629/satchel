@@ -79,13 +79,13 @@ export function GlassTabBar({ tabs, active }: { tabs: GlassTab[]; active: number
   return (
     <div ref={ref} className="relative" style={{ height: H + T }}>
       {/* shadow that follows the bar's real shape */}
-      <svg className="pointer-events-none absolute inset-0 overflow-visible" width={w} height={H + T} aria-hidden style={{ filter: "blur(14px)", opacity: 0.28 }}>
-        <path d={d} fill="#0a2e2c" transform="translate(0 10)" />
+      <svg className="pointer-events-none absolute" style={{ left: -40, top: -40, filter: "blur(14px)", opacity: 0.26 }} width={w + 80} height={H + T + 80} aria-hidden>
+        <path d={d} fill="#0a2e2c" transform="translate(40 50)" />
       </svg>
 
       {/* frosted glass, clipped to the bar shape */}
       <div
-        className="absolute inset-0 backdrop-blur-2xl backdrop-saturate-150"
+        className="absolute inset-0"
         style={{ clipPath: `path('${d}')`, background: "linear-gradient(180deg, rgba(255,255,255,.93) 0%, rgba(240,253,250,.88) 55%, rgba(226,240,238,.9) 100%)" }}
         aria-hidden
       />

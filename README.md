@@ -28,12 +28,14 @@ CLAUDE_MODEL=claude-sonnet-5-5
 | `/doctor/calendar` | Tap days free, block busy hours |
 | `/doctor/shifts` | Shift requests with "why you" and a warning if a document expires before the shift |
 | `/doctor/hospitals/[id]` | Onboarding checklist, protocol search with source page, first-day guide |
+| `/doctor/messages` | Chats with hospitals. Accepting a shift opens one with the welcome pack, flight and stay; quick replies get answers |
 | `/doctor/transfer` | Live patient list from the hospital's system. Tap a patient: why they can't stay, best hospital, road vs plane, team to get ready. Voice note for anyone not listed |
 | `/hospital` | Overview (glass dashboard, Ctrl K search) |
 | `/hospital/find` | Map + ranked doctors with reasons, shortlist, request, adjustable weights |
 | `/hospital/requests` | Shifts and pipeline, urgent send-to-top-3 |
 | `/hospital/onboarding` | Packs arrive checked, review only flags, approve |
 | `/hospital/beds` | Bed board, nearby free beds |
+| `/hospital/messages` | Same chats from the hospital side, synced live, with admin quick replies |
 | `/hospital/transfers` | Full picture plus a 'Get the team ready' checklist the doctor sees live. Accept, confirm bed, transport, close (details deleted) |
 | `/hospital/match` | Gale-Shapley stable matching across all open shifts |
 | `/hospital/profile` | Requirements, protocols, first-day guide |

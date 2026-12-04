@@ -1,14 +1,14 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, BadgeCheck, Camera, Check, ChevronLeft, FileCheck2, MapPin, ShieldCheck, Sparkles, Upload } from "lucide-react";
+import { ArrowRight, BadgeCheck, Camera, Check, ChevronLeft, FileCheck2, Loader2, MapPin, Navigation, ShieldCheck, Sparkles, Upload } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useRef, useState } from "react";
 import { Avatar, Button, Logo, Switch, cn } from "@/components/ui";
 import { toast } from "@/components/Toaster";
 import { COVERS, SPECIALTIES } from "@/lib/data";
-import { uid } from "@/lib/logic";
+import { km, uid } from "@/lib/logic";
 import { useStore } from "@/lib/store";
 import type { Doctor } from "@/lib/types";
 
@@ -66,11 +66,27 @@ function Onboarding() {
   const [town, setTown] = useState(base?.town ?? "");
   const [maxKm, setMaxKm] = useState(base?.maxKm ?? 500);
   const [open, setOpen] = useState(base?.available ?? true);
-  const [rate, setRate] = useState(base?.minRate ?? 180);
+  const rate = base?.minRate ?? 180;
   const [years, setYears] = useState(String(base?.years ?? ""));
   const [bio, setBio] = useState(base?.bio ?? "");
   const [done, setDone] = useState<Doctor | null>(null);
   const file = useRef<HTMLInputElement>(null);
+  const [locating, setLocating] = useState(false);
+  const [located, setLocated] = useState<{ town: string; km: number } | null>(null);
+
+  // nearest town to the phone's real position, falls back to Dubbo for the demo
+  function locate() {
+    const pick = (lat: number, lng: number, real: boolean) => {
+      const near = TOWNS.map((t) => ({ t, d: km({ lat, lng }, t) })).sort((a, b) => a.d - b.d)[0];
+      setTown(near.t.town);
+      setLocated({ town: near.t.town, km: near.d });
+      setLocating(false);
+      if (!real) toast("Location not available here. Using Dubbo for the demo", "info");
+    };
+    setLocating(true);
+    if (!navigator.geolocation) return pick(-32.2, 148.6, false);
+    navigator.geolocation.getCurrentPosition((p) => pick(p.coords.latitude, p.coords.longitude, true), () => pick(-32.2, 148.6, false), { timeout: 8000 });
+  }
 
   const full = `Dr ${name.trim().replace(/^Dr\.?\s*/i, "")}`;
   const initials = full.replace("Dr ", "").split(" ").filter(Boolean).map((p) => p[0]).join("").slice(0, 2).toUpperCase() || "DR";
@@ -241,6 +257,18 @@ function Onboarding() {
 
             {s.key === "town" && (
               <div className="space-y-5">
+                <button onClick={locate} disabled={locating} className="flex w-full cursor-pointer items-center gap-3 rounded-2xl bg-gradient-to-br from-[#f0fdfa] to-[#eff6ff] p-4 text-left ring-1 ring-teal-brand/20 transition hover:ring-teal-brand/50">
+                  <span className="relative flex size-11 shrink-0 items-center justify-center rounded-full bg-teal-brand text-white">
+                    {!locating && located && <span className="absolute inset-0 animate-ping rounded-full bg-teal-brand/40" />}
+                    {locating ? <Loader2 className="size-5 animate-spin" /> : <Navigation className="size-5" />}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-bold">{located ? `Near ${located.town}` : "Use my live location"}</span>
+                    <span className="block text-[13px] text-muted">{located ? `${located.km} km away · picked for you` : "Finds the nearest town. Only shared while you're open to shifts."}</span>
+                  </span>
+                  {located && <Check className="size-5 text-teal-brand" strokeWidth={3} />}
+                </button>
+                <p className="text-center text-[12px] font-semibold text-muted">or pick a town</p>
                 <div className="grid grid-cols-2 gap-2">
                   {TOWNS.map((t) => (
                     <motion.button whileTap={{ scale: 0.96 }} key={t.town} onClick={() => setTown(t.town)} className={cn("flex h-14 cursor-pointer items-center justify-center gap-1.5 rounded-2xl text-[15px] font-semibold ring-1 transition", town === t.town ? "btn-grad ring-transparent" : "bg-white ring-line hover:ring-teal-brand/40")}>
@@ -272,10 +300,6 @@ function Onboarding() {
                   </div>
                   <Switch checked={open} onChange={setOpen} label="Open to shifts" />
                 </div>
-                <label className="block rounded-2xl border border-line p-4">
-                  <span className="flex justify-between text-sm font-semibold">Minimum rate <span className="text-teal-brand">${rate}/hour</span></span>
-                  <input type="range" min={100} max={300} step={5} value={rate} onChange={(e) => setRate(Number(e.target.value))} className="mt-3 w-full accent-teal-700" />
-                </label>
               </div>
             )}
 

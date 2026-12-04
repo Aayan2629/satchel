@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Ambulance, ArrowRight, BedDouble, Building2, ChevronsUpDown, ClipboardCheck, LayoutGrid, LogOut, Network, Plus, RotateCcw, Search, Send, Smartphone, UserRound } from "lucide-react";
+import { Ambulance, ArrowRight, BedDouble, Building2, ChevronsUpDown, ClipboardCheck, LayoutGrid, LogOut, MessageCircle, Network, Plus, RotateCcw, Search, Send, Smartphone, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -18,6 +18,7 @@ const NAV = [
   { href: "/hospital/onboarding", label: "Onboarding", Icon: ClipboardCheck },
   { href: "/hospital/beds", label: "Bed board", Icon: BedDouble },
   { href: "/hospital/transfers", label: "Transfers", Icon: Ambulance },
+  { href: "/hospital/messages", label: "Messages", Icon: MessageCircle },
   { href: "/hospital/match", label: "Match the week", Icon: Network },
   { href: "/hospital/profile", label: "Hospital profile", Icon: Building2 },
 ];
@@ -30,13 +31,15 @@ const TITLES: Record<string, [string, string]> = {
   "/hospital/beds": ["Bed board", "Free and taken beds, updated as you go."],
   "/hospital/transfers": ["Transfers", "One ticket instead of eight phone calls."],
   "/hospital/match": ["Match the week", "Fill every open shift at once."],
+  "/hospital/messages": ["Messages", "Every doctor and transfer conversation in one place."],
   "/hospital/profile": ["Hospital profile", "What doctors see before they arrive."],
 };
 
 export default function HospitalLayout({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const hydrated = useHydrated();
-  const { me, hospitals, checklists, tickets, setMe, reset } = useStore();
+  const { me, hospitals, checklists, tickets, threads, setMe, reset } = useStore();
+  const unread = threads.filter((t) => t.hospitalId === me.hospitalId).reduce((a, t) => a + t.unreadHospital, 0);
   const h = hospitals.find((x) => x.id === me.hospitalId);
   const toReview = checklists.filter((c) => c.hospitalId === me.hospitalId && c.submitted && !c.approved).length;
   const incoming = tickets.filter((t) => t.toHospitalId === me.hospitalId && !t.closed && t.step < 2).length;
@@ -103,7 +106,7 @@ export default function HospitalLayout({ children }: { children: React.ReactNode
           <nav className="mt-4 space-y-1" aria-label="Hospital dashboard">
             {NAV.map((n) => {
               const active = n.href === "/hospital" ? path === "/hospital" : path.startsWith(n.href);
-              const badge = n.label === "Onboarding" ? toReview : n.label === "Transfers" ? incoming : 0;
+              const badge = n.label === "Onboarding" ? toReview : n.label === "Transfers" ? incoming : n.label === "Messages" ? unread : 0;
               return (
                 <Link key={n.href} href={n.href} title={n.label} className={cn("relative flex h-[46px] items-center gap-3.5 rounded-full px-[17px] text-[14.5px] transition-colors duration-200", active ? "font-bold text-deep" : "font-semibold text-deep/70 hover:bg-white/40 hover:text-deep")}>
                   {active && <motion.span layoutId="nav-pill" className="glass-pill absolute inset-0 rounded-full" transition={{ type: "spring", stiffness: 420, damping: 30, mass: 0.9 }} />}

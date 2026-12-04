@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Ambulance, CalendarDays, Hospital, Inbox, Monitor, RotateCcw, UserRound } from "lucide-react";
+import { Ambulance, BriefcaseMedical, Hospital, MessageCircle, Monitor, RotateCcw, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { GlassTabBar } from "@/components/GlassTabBar";
@@ -11,8 +11,8 @@ import { useStore } from "@/lib/store";
 
 const TABS = [
   { href: "/doctor", label: "Profile", Icon: UserRound },
-  { href: "/doctor/calendar", label: "Calendar", Icon: CalendarDays },
-  { href: "/doctor/shifts", label: "Shifts", Icon: Inbox },
+  { href: "/doctor/shifts", label: "Shifts", Icon: BriefcaseMedical },
+  { href: "/doctor/messages", label: "Messages", Icon: MessageCircle },
   { href: "/doctor/hospitals", label: "Hospitals", Icon: Hospital },
   { href: "/doctor/transfer", label: "Transfer", Icon: Ambulance },
 ];
@@ -20,7 +20,8 @@ const TABS = [
 export default function DoctorLayout({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const hydrated = useHydrated();
-  const { me, requests, reset } = useStore();
+  const { me, requests, threads, reset } = useStore();
+  const unread = threads.filter((t) => t.doctorId === me.doctorId).reduce((a, t) => a + t.unreadDoctor, 0);
   const pending = requests.filter((r) => r.doctorId === me.doctorId && r.status === "pending").length;
   const hideTabs = path.startsWith("/doctor/onboarding");
 
@@ -71,8 +72,8 @@ export default function DoctorLayout({ children }: { children: React.ReactNode }
             <nav className="pointer-events-none absolute inset-x-0 bottom-0 z-30 px-3 pb-[max(env(safe-area-inset-bottom),12px)] lg:pb-4" aria-label="Doctor app">
               <div className="pointer-events-auto">
                 <GlassTabBar
-                  tabs={TABS.map((t) => ({ ...t, badge: t.label === "Shifts" && hydrated ? pending : 0 }))}
-                  active={TABS.findIndex((t) => (t.href === "/doctor" ? path === "/doctor" || path.startsWith("/doctor/documents") : path.startsWith(t.href)))}
+                  tabs={TABS.map((t) => ({ ...t, badge: !hydrated ? 0 : t.label === "Shifts" ? pending : t.label === "Messages" ? unread : 0 }))}
+                  active={TABS.findIndex((t) => (t.href === "/doctor" ? path === "/doctor" || path.startsWith("/doctor/documents") : t.href === "/doctor/shifts" ? path.startsWith(t.href) || path.startsWith("/doctor/calendar") : path.startsWith(t.href)))}
                 />
               </div>
             </nav>
