@@ -7,7 +7,7 @@ import { useStore } from "@/lib/store";
 export function StoreSync() {
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
-      if (e.key === "satchel-demo-v6") useStore.persist.rehydrate();
+      if (e.key === "satchel-demo-v7") useStore.persist.rehydrate();
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);

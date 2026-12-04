@@ -87,26 +87,20 @@ function OpenRing({ size }: { size: number }) {
 }
 
 /* a crest for each hospital: our own design, not the hospital's real branding */
+// NSW public hospitals carry the NSW Government Waratah; the small badge tells them apart
 export function Crest({ name, short, hue, size = 44, className }: { name: string; short: string; hue: number; size?: number; className?: string }) {
-  const a = `hsl(${hue} 75% 55%)`;
-  const b = `hsl(${(hue + 25) % 360} 70% 28%)`;
-  const letters = short.replace(/[^A-Za-z ]/g, "").split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
-  const gid = `crest-${short.replace(/\W/g, "")}-${size}`;
+  const letter = short.replace(/[^A-Za-z]/g, "")[0]?.toUpperCase() ?? "H";
+  const badge = Math.round(size * 0.36);
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" role="img" aria-label={`${name} crest`} className={cn("shrink-0 drop-shadow-[0_6px_10px_rgba(10,46,44,.18)]", className)}>
-      <defs>
-        <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor={a} />
-          <stop offset="1" stopColor={b} />
-        </linearGradient>
-      </defs>
-      <rect x="2" y="2" width="60" height="60" rx="18" fill={`url(#${gid})`} />
-      <rect x="2.5" y="2.5" width="59" height="59" rx="17.5" fill="none" stroke="rgba(255,255,255,.35)" />
-      <path d="M32 12 L46 17 V30 C46 40 39.5 47 32 51 C24.5 47 18 40 18 30 V17 Z" fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.7)" strokeWidth="1.6" />
-      <rect x="29.6" y="19" width="4.8" height="11" rx="1.2" fill="#fff" />
-      <rect x="26.5" y="22.1" width="11" height="4.8" rx="1.2" fill="#fff" />
-      <text x="32" y="43.5" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#fff" letterSpacing=".5" fontFamily="var(--font-dm), sans-serif">{letters}</text>
-    </svg>
+    <span role="img" aria-label={`${name} (NSW Health)`} className={cn("relative inline-flex shrink-0 items-center justify-center rounded-[28%] bg-white shadow-[0_6px_14px_-6px_rgba(10,46,44,.35)] ring-1 ring-black/[.06]", className)} style={{ width: size, height: size }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/brand/nsw-waratah.png" alt="" className="object-contain" style={{ width: size * 0.8, height: size * 0.8 }} />
+      {size >= 32 && (
+        <span className="absolute flex items-center justify-center rounded-full font-extrabold text-white ring-2 ring-white" style={{ width: badge, height: badge, right: -badge * 0.22, bottom: -badge * 0.22, fontSize: badge * 0.52, background: `linear-gradient(135deg, hsl(${hue} 70% 50%), hsl(${(hue + 25) % 360} 65% 30%))` }}>
+          {letter}
+        </span>
+      )}
+    </span>
   );
 }
 

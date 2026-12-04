@@ -2,7 +2,7 @@
 
 import { BookOpen, Check, FileUp, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { Button, Card, Progress, Switch, cn } from "@/components/ui";
+import { Button, Card, Crest, Progress, Switch, cn } from "@/components/ui";
 import { toast } from "@/components/Toaster";
 import { DOC_TYPES, SPECIALTIES } from "@/lib/data";
 import { useStore } from "@/lib/store";
@@ -34,6 +34,15 @@ export default function HospitalProfile() {
         <h1 className="text-3xl font-bold tracking-tightest lg:hidden">Hospital profile</h1>
         <p className="text-muted lg:hidden">What doctors see before they arrive. Changes save as you type.</p>
       </div>
+
+      <Card className="hero-glass flex flex-wrap items-center gap-5 p-6">
+        <Crest name={h.name} short={h.short} hue={h.hue} size={84} />
+        <div className="min-w-0 flex-1">
+          <p className="text-[12px] font-bold tracking-[0.18em] text-teal-brand uppercase">NSW Health · {h.district} Local Health District</p>
+          <h2 className="mt-1 text-3xl font-bold tracking-tightest">{h.name}</h2>
+          <p className="mt-1 text-muted">{h.motto} · {h.type} · {h.emergencyLevel} · {h.beds} beds</p>
+        </div>
+      </Card>
 
       <div className="grid gap-4 md:grid-cols-2">
         <Card className="p-5">
