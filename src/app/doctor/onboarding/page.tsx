@@ -353,7 +353,7 @@ function Celebrate({ doctor }: { doctor: Doctor }) {
       </motion.p>
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }} className="mt-8 w-full space-y-2.5">
         {["Photo and name", "Specialties and location", doctor.available ? "Open to shifts" : "Hidden for now"].map((t) => (
-          <p key={t} className="flex items-center gap-2.5 rounded-2xl bg-white p-3 text-left text-[14.5px] font-semibold shadow-soft ring-1 ring-black/5">
+          <p key={t} className="lg flex items-center gap-2.5 p-3 text-left text-[14.5px] font-semibold ring-1 ring-black/5">
             <span className="flex size-6 items-center justify-center rounded-full bg-teal-brand text-white"><Check className="size-3.5" strokeWidth={3} /></span> {t}
           </p>
         ))}
@@ -365,7 +365,7 @@ function Celebrate({ doctor }: { doctor: Doctor }) {
         <Button size="lg" className="w-full" onClick={() => router.push("/doctor/documents/ahpra?return=/doctor")}>
           <Camera className="size-4" /> Add Ahpra registration
         </Button>
-        <Button variant="ghost" className="w-full" onClick={() => router.push("/doctor")}>Go to my profile</Button>
+        <Button variant="ghost" className="w-full" onClick={() => router.push("/doctor/profile")}>Go to my profile</Button>
       </div>
     </div>
   );

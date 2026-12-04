@@ -32,7 +32,7 @@ export default function HospitalsPage() {
           {mine.map((h) => {
             const s = status(h.id);
             return (
-              <Link key={h.id} href={`/doctor/hospitals/${h.id}`} className="flex items-center gap-3 rounded-3xl bg-white p-4 shadow-soft transition hover:shadow-lift">
+              <Link key={h.id} href={`/doctor/hospitals/${h.id}`} className="lg flex items-center gap-3 p-4 transition">
                 <Crest name={h.name} short={h.short} hue={h.hue} size={48} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{h.name}</p>
@@ -49,7 +49,7 @@ export default function HospitalsPage() {
         <SectionTitle>Explore</SectionTitle>
         <div className="space-y-2.5">
           {others.map((h) => (
-            <div key={h.id} className="flex items-center gap-3 rounded-3xl bg-white p-4 shadow-soft">
+            <div key={h.id} className="lg flex items-center gap-3 p-4">
               <Crest name={h.name} short={h.short} hue={h.hue} size={48} />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold">{h.name}</p>

@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Ambulance, BriefcaseMedical, Hospital, MessageCircle, Monitor, RotateCcw, UserRound } from "lucide-react";
+import { BriefcaseMedical, Hospital, House, MessageCircle, Monitor, RotateCcw, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { GlassTabBar } from "@/components/GlassTabBar";
@@ -9,13 +9,23 @@ import { Logo, useHydrated } from "@/components/ui";
 import { toast } from "@/components/Toaster";
 import { useStore } from "@/lib/store";
 
+// home leads with what needs the doctor today; the profile lives in its own tab
 const TABS = [
-  { href: "/doctor", label: "Profile", Icon: UserRound },
+  { href: "/doctor", label: "Home", Icon: House },
   { href: "/doctor/shifts", label: "Shifts", Icon: BriefcaseMedical },
-  { href: "/doctor/messages", label: "Messages", Icon: MessageCircle },
   { href: "/doctor/hospitals", label: "Hospitals", Icon: Hospital },
-  { href: "/doctor/transfer", label: "Transfer", Icon: Ambulance },
+  { href: "/doctor/messages", label: "Messages", Icon: MessageCircle },
+  { href: "/doctor/profile", label: "Profile", Icon: UserRound },
 ];
+
+function activeTab(path: string) {
+  if (path === "/doctor" || path.startsWith("/doctor/transfer")) return 0;
+  if (path.startsWith("/doctor/shifts") || path.startsWith("/doctor/calendar")) return 1;
+  if (path.startsWith("/doctor/hospitals")) return 2;
+  if (path.startsWith("/doctor/messages")) return 3;
+  if (path.startsWith("/doctor/profile") || path.startsWith("/doctor/documents")) return 4;
+  return -1;
+}
 
 export default function DoctorLayout({ children }: { children: React.ReactNode }) {
   const path = usePathname();
@@ -52,12 +62,12 @@ export default function DoctorLayout({ children }: { children: React.ReactNode }
       </aside>
 
       {/* phone */}
-      <div className="relative mx-auto h-dvh w-full overflow-hidden bg-[#f6f7f7] lg:my-6 lg:h-[860px] lg:max-h-[calc(100dvh-48px)] lg:w-[400px] lg:rounded-[56px] lg:border-[12px] lg:border-deep lg:shadow-[0_50px_100px_-30px_rgba(10,46,44,.55)]">
+      <div className="app-bg relative mx-auto h-dvh w-full overflow-hidden lg:my-6 lg:h-[860px] lg:max-h-[calc(100dvh-48px)] lg:w-[400px] lg:rounded-[56px] lg:border-[12px] lg:border-deep lg:shadow-[0_50px_100px_-30px_rgba(10,46,44,.55)]">
         <div className="pointer-events-none absolute top-2.5 left-1/2 z-[60] hidden h-[30px] w-[110px] -translate-x-1/2 rounded-full bg-deep lg:block" />
         <div id="phone" className="relative flex h-full flex-col">
           <div className="thin-scroll no-scroll min-h-0 flex-1 overflow-y-auto pb-32">
             {hydrated ? (
-              <motion.div key={path} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
+              <motion.div key={path} initial={{ opacity: 0, y: 10, filter: "blur(4px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}>
                 {children}
               </motion.div>
             ) : (
@@ -69,11 +79,11 @@ export default function DoctorLayout({ children }: { children: React.ReactNode }
             )}
           </div>
           {!hideTabs && (
-            <nav className="pointer-events-none absolute inset-x-0 bottom-0 z-30 px-3 pb-[max(env(safe-area-inset-bottom),12px)] lg:pb-4" aria-label="Doctor app">
+            <nav className="pointer-events-none absolute inset-x-0 bottom-0 z-30 px-3 pt-6 pb-[max(env(safe-area-inset-bottom),12px)] lg:pb-5" aria-label="Doctor app">
               <div className="pointer-events-auto">
                 <GlassTabBar
                   tabs={TABS.map((t) => ({ ...t, badge: !hydrated ? 0 : t.label === "Shifts" ? pending : t.label === "Messages" ? unread : 0 }))}
-                  active={TABS.findIndex((t) => (t.href === "/doctor" ? path === "/doctor" || path.startsWith("/doctor/documents") : t.href === "/doctor/shifts" ? path.startsWith(t.href) || path.startsWith("/doctor/calendar") : path.startsWith(t.href)))}
+                  active={activeTab(path)}
                 />
               </div>
             </nav>

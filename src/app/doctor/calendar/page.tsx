@@ -50,7 +50,7 @@ export default function CalendarPage() {
         ))}
       </div>
 
-      <div className="mt-4 rounded-[28px] bg-white p-3 shadow-soft">
+      <div className="lg mt-4 p-3">
         <div className="grid grid-cols-7 pb-2 text-center text-[11px] font-semibold text-muted">
           {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => (
             <span key={i}>{d}</span>
@@ -97,7 +97,7 @@ export default function CalendarPage() {
         </div>
       </div>
 
-      <div className="mt-4 flex items-center gap-3 rounded-3xl bg-white p-4 shadow-soft">
+      <div className="lg mt-4 flex items-center gap-3 p-4">
         <span className="flex size-10 items-center justify-center rounded-2xl bg-teal-mist text-teal-brand"><Eye className="size-5" /></span>
         <p className="text-sm"><span className="font-semibold">{freeCount} free days</span> showing to hospitals{doctor.available ? "" : ". You're hidden right now, switch on Available on your profile"}.</p>
       </div>
@@ -106,7 +106,7 @@ export default function CalendarPage() {
         <div className="mt-4 space-y-2">
           <p className="px-1 text-[13px] font-semibold tracking-wide text-muted uppercase">Booked shifts</p>
           {booked.map((s) => (
-            <div key={s.id} className="flex items-center justify-between rounded-3xl bg-white p-4 shadow-soft">
+            <div key={s.id} className="lg flex items-center justify-between p-4">
               <div>
                 <p className="font-semibold">{hospitals.find((h) => h.id === s.hospitalId)?.name}</p>
                 <p className="text-sm text-muted">{fmtDate(s.date, { weekday: "short", day: "numeric", month: "short" })} · {s.start} to {s.end}</p>

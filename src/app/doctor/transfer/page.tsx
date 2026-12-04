@@ -103,7 +103,7 @@ export default function TransferPage() {
             ))}
           </div>
 
-          <div className="mt-4 rounded-[28px] bg-white p-2 shadow-soft">
+          <div className="lg mt-4 p-2">
             <div className="flex items-center justify-between px-3 pt-2 pb-1">
               <p className="text-[13px] font-bold tracking-wide text-muted uppercase">Patients at {from.short} now</p>
               <span className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-600"><span className="size-1.5 animate-pulse rounded-full bg-emerald-500" /> Live from {from.short}&rsquo;s system</span>
@@ -140,7 +140,7 @@ export default function TransferPage() {
           {mine.length > 0 && <p className="mt-4 mb-2 px-1 text-[13px] font-bold tracking-wide text-muted uppercase">Your transfers</p>}
           <div className="space-y-3 pb-6">
             {mine.length === 0 && (
-              <div className="mt-2 rounded-[28px] bg-white shadow-soft">
+              <div className="lg mt-2">
                 <Empty icon={<Ambulance className="size-6" />} title="No transfers yet" text="Tap a patient above. One tap replaces 5 to 8 phone calls." />
               </div>
             )}
@@ -221,7 +221,7 @@ export default function TransferPage() {
       {stage === "review" && ticket && (
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-2 space-y-4">
           <h1 className="text-[28px] font-bold tracking-tightest">Check the ticket</h1>
-          <div className="rounded-[28px] bg-white p-5 shadow-lift">
+          <div className="lg p-5">
             <div className="flex items-center gap-2">
               <span className={cn("rounded-full px-2.5 py-1 text-xs font-bold", ticket.urgency === "Immediate" ? "bg-red-600 text-white" : ticket.urgency === "Urgent" ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-700")}>{ticket.urgency}</span>
               <span className="text-xs font-semibold text-muted">Age {ticket.ageRange}</span>
@@ -288,7 +288,7 @@ function TicketCard({ t }: { t: TransferTicket }) {
   const hospitals = useStore((s) => s.hospitals);
   const to = hospitals.find((h) => h.id === t.toHospitalId)!;
   return (
-    <motion.div layout className="rounded-[28px] bg-white p-5 shadow-soft">
+    <motion.div layout className="lg p-5">
       <div className="flex items-center justify-between">
         <span className="text-xs font-bold text-muted">{t.ref}</span>
         <span className={cn("rounded-full px-2.5 py-1 text-[11px] font-bold", t.closed ? "bg-slate-100 text-slate-500" : "bg-red-50 text-red-700")}>{t.closed ? "Closed" : t.urgency}</span>
@@ -341,7 +341,7 @@ function PatientPlan({ p, fromId, pickId, setPickId, onBack, onSend }: { p: Pati
       </button>
 
       {/* patient header */}
-      <div className="overflow-hidden rounded-[28px] bg-white shadow-lift">
+      <div className="lg overflow-hidden">
         <div className={cn("bg-gradient-to-br p-5 text-white", p.urgency === "Immediate" ? "from-[#ef4444] to-[#9f1239]" : p.urgency === "Urgent" ? "from-[#f59e0b] to-[#c2410c]" : "from-[#14b8a6] to-[#0e7490]")}>
           <div className="flex items-center gap-2 text-[12px] font-bold">
             <span className="rounded-full bg-white/25 px-2.5 py-1">{p.urgency}</span>
@@ -387,7 +387,7 @@ function PatientPlan({ p, fromId, pickId, setPickId, onBack, onSend }: { p: Pati
             <p className="mb-2 flex items-center justify-between px-1 text-[13px] font-bold tracking-wide text-muted uppercase">
               Best place <span className="normal-case tracking-normal text-teal-brand">Picked by Satchel</span>
             </p>
-            <div className="rounded-[28px] bg-white p-4 shadow-lift ring-2 ring-teal-brand">
+            <div className="lg p-4 ring-2 ring-teal-brand">
               <div className="flex items-center gap-3">
                 <Crest name={best.h.name} short={best.h.short} hue={best.h.hue} size={48} />
                 <div className="min-w-0 flex-1">
@@ -423,7 +423,7 @@ function PatientPlan({ p, fromId, pickId, setPickId, onBack, onSend }: { p: Pati
           </div>
 
           {/* team */}
-          <div className="rounded-[24px] bg-white p-4 shadow-soft">
+          <div className="lg p-4">
             <p className="flex items-center gap-1.5 text-[13px] font-bold"><Users className="size-4 text-teal-brand" /> Gets ready at {best.h.short} the moment you send</p>
             <div className="mt-3 grid grid-cols-2 gap-2">
               {p.team.map((r) => (
@@ -437,7 +437,7 @@ function PatientPlan({ p, fromId, pickId, setPickId, onBack, onSend }: { p: Pati
               <p className="mb-2 px-1 text-[13px] font-bold tracking-wide text-muted uppercase">Other options</p>
               <div className="space-y-2">
                 {plans.filter((x) => x.h.id !== best.h.id).map((x) => (
-                  <button key={x.h.id} onClick={() => setPickId(x.h.id)} className="flex w-full cursor-pointer items-center gap-3 rounded-[22px] bg-white p-3 text-left shadow-soft">
+                  <button key={x.h.id} onClick={() => setPickId(x.h.id)} className="lg flex w-full cursor-pointer items-center gap-3 p-3 text-left">
                     <Crest name={x.h.name} short={x.h.short} hue={x.h.hue} size={36} />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[14.5px] font-semibold">{x.h.name}</p>

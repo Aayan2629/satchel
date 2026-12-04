@@ -70,7 +70,7 @@ function AddDocument() {
     upsertDocument({ id: `${doctor.id}-${typeId}`, doctorId: doctor.id, typeId, fields, issuer: issuer || undefined, expiry: t.hasExpiry ? expiry || undefined : undefined, uploadedAt: new Date().toISOString().slice(0, 10), fileName });
     toast(`${t.short} verified and saved`);
     if (back) router.push(back);
-    else router.push("/doctor");
+    else router.push("/doctor/profile");
   }
 
   return (
@@ -109,7 +109,7 @@ function AddDocument() {
 
         {stage === "reading" && (
           <motion.div key="reading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mt-6">
-            <div className="relative overflow-hidden rounded-[28px] bg-white p-5 shadow-soft">
+            <div className="lg relative overflow-hidden p-5">
               {preview ? <img src={preview} alt="Your document" className="h-40 w-full rounded-2xl object-cover opacity-80" /> : <div className="shimmer h-40 rounded-2xl" />}
               <motion.div className="absolute inset-x-5 h-0.5 bg-teal-bright shadow-[0_0_16px_4px_rgba(20,184,166,.6)]" initial={{ top: 20 }} animate={{ top: 180 }} transition={{ repeat: Infinity, repeatType: "reverse", duration: 1.1, ease: "easeInOut" }} />
               <div className="mt-5 space-y-2.5">

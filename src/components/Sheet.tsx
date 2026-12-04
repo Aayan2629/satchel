@@ -43,7 +43,7 @@ export function Sheet({ open, onClose, title, children, variant = "sheet" }: { o
             animate={panel.anim}
             exit={{ ...panel.init, transition: { duration: 0.18 } }}
             transition={{ type: "spring", stiffness: 380, damping: 36 }}
-            className={`${panel.cls} z-50 flex flex-col overflow-hidden bg-white shadow-lift`}
+            className={`${panel.cls} z-50 flex flex-col overflow-hidden bg-white/92 shadow-lift backdrop-blur-2xl`}
           >
             {variant === "sheet" && <div className="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-full bg-slate-200" />}
             {title && (

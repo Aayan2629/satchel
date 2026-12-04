@@ -26,7 +26,7 @@ export default function ShiftsPage() {
       <p className="px-1 text-sm text-muted">Requests from hospitals, with why they picked you.</p>
 
       {pending.length === 0 && (
-        <div className="mt-6 rounded-[28px] bg-white shadow-soft">
+        <div className="lg mt-6">
           <Empty icon={<Inbox className="size-6" />} title="No requests right now" text={doctor.available ? "You're visible to hospitals. Requests will land here." : "Switch on Available on your profile so hospitals can find you."} />
         </div>
       )}
@@ -38,7 +38,7 @@ export default function ShiftsPage() {
             const h = hospitals.find((x) => x.id === s.hospitalId)!;
             const issues = checklistItems(documents, doctor.id, h, s.date).filter((i) => i.state === "expires-before-shift" || i.state === "expired" || i.state === "missing");
             return (
-              <motion.div key={r.id} layout initial={{ opacity: 0, y: 16, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, x: 60 }} className="overflow-hidden rounded-[28px] bg-white shadow-lift">
+              <motion.div key={r.id} layout initial={{ opacity: 0, y: 16, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, x: 60 }} className="lg overflow-hidden">
                 <div className="bg-gradient-to-br from-[#0d9488] via-[#0e7490] to-[#1e3a8a] p-5 text-white">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-white/70">{fmtDate(r.createdAt.slice(0, 10))} · new request</span>
@@ -120,7 +120,7 @@ export default function ShiftsPage() {
             const h = hospitals.find((x) => x.id === s.hospitalId)!;
             const chk = checklists.find((c) => c.doctorId === doctor.id && c.hospitalId === h.id);
             return (
-              <Link key={r.id} href={r.status === "accepted" ? `/doctor/hospitals/${h.id}` : "#"} className="flex items-center justify-between rounded-3xl bg-white p-4 shadow-soft">
+              <Link key={r.id} href={r.status === "accepted" ? `/doctor/hospitals/${h.id}` : "#"} className="lg flex items-center justify-between p-4">
                 <div>
                   <p className="font-semibold">{h.name}</p>
                   <p className="text-sm text-muted">{s.specialty} · {fmtDate(s.date)} {daysUntil(s.date) >= 0 ? `(in ${daysUntil(s.date)} days)` : ""}</p>

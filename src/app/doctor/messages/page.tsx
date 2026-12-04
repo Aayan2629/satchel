@@ -51,7 +51,7 @@ function Messages() {
           <div className="flex items-center gap-2">
             <div className="flex -space-x-2.5">
               {stack.map((h, i) => (
-                <motion.span key={h.id} initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 + i * 0.06 }} className="rounded-[14px] ring-2 ring-[#f6f7f7]">
+                <motion.span key={h.id} initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 + i * 0.06 }} className="rounded-[14px] ring-2 ring-white">
                   <Crest name={h.name} short={h.short} hue={h.hue} size={32} />
                 </motion.span>
               ))}

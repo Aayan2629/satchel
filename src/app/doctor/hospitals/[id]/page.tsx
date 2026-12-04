@@ -58,7 +58,7 @@ export default function HospitalDetail() {
         {shift && <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold"><Clock className="size-3.5" /> Shift {fmtDate(shift.date, { weekday: "short", day: "numeric", month: "short" })}, {shift.start} to {shift.end}</p>}
       </div>
 
-      <div className="sticky top-0 z-20 border-b border-line bg-[#f6f7f7]/90 px-4 py-2.5 backdrop-blur-xl">
+      <div className="sticky top-0 z-20 border-b border-white/60 bg-white/55 px-4 py-2.5 backdrop-blur-xl">
         <div className="flex rounded-full bg-slate-200/70 p-1 text-[13px] font-semibold">
           {(
             [
@@ -88,7 +88,7 @@ export default function HospitalDetail() {
               </motion.div>
             )}
             {!chk && !approvedBefore && (
-              <div className="rounded-3xl bg-white p-5 text-center shadow-soft">
+              <div className="lg p-5 text-center">
                 <p className="font-semibold">Start your checklist for {h.short}</p>
                 <p className="mt-1 text-sm text-muted">We&rsquo;ll tick off everything already in your Satchel.</p>
                 <Button className="mt-4" onClick={() => joinHospital(doctor.id, h.id)}>Start checklist</Button>
@@ -96,7 +96,7 @@ export default function HospitalDetail() {
             )}
             {chk && !chk.approved && (
               <>
-                <div className="rounded-3xl bg-white p-4 shadow-soft">
+                <div className="lg p-4">
                   <div className="flex items-end justify-between">
                     <div>
                       <p className="text-sm text-muted">Ticked off from your Satchel</p>
@@ -106,7 +106,7 @@ export default function HospitalDetail() {
                   </div>
                 </div>
 
-                <div className="overflow-hidden rounded-3xl bg-white shadow-soft">
+                <div className="lg overflow-hidden">
                   {items.map((i, idx) => {
                     const bad = i.state === "missing" || i.state === "expired" || i.state === "expires-before-shift";
                     return (
@@ -137,7 +137,7 @@ export default function HospitalDetail() {
                     {mustRead.map((p) => {
                       const ok = chk.acknowledged.includes(p.id);
                       return (
-                        <button key={p.id} onClick={() => setReading(p.id)} className="flex w-full cursor-pointer items-center gap-3 rounded-3xl bg-white p-4 text-left shadow-soft">
+                        <button key={p.id} onClick={() => setReading(p.id)} className="lg flex w-full cursor-pointer items-center gap-3 p-4 text-left">
                           <span className={cn("flex size-9 items-center justify-center rounded-2xl", ok ? "bg-emerald-500 text-white" : "bg-teal-mist text-teal-brand")}>{ok ? <Check className="size-4" strokeWidth={3} /> : <BookOpen className="size-4" />}</span>
                           <span className="flex-1 text-sm font-semibold">{p.title.split(": ")[1]}</span>
                           <ChevronRight className="size-4 text-slate-300" />
@@ -190,7 +190,7 @@ export default function HospitalDetail() {
             </div>
             <AnimatePresence mode="wait">
               {answer && (
-                <motion.div key={q} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="rounded-3xl bg-white p-4 shadow-lift">
+                <motion.div key={q} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="lg p-4">
                   {answer === "none" ? (
                     <p className="flex items-start gap-2 text-sm"><FileSearch className="mt-0.5 size-4 shrink-0 text-muted" /> <span><span className="font-semibold">Not found in {h.short}&rsquo;s protocols.</span> Rather than guess, ask the nurse in charge.</span></p>
                   ) : (
@@ -204,7 +204,7 @@ export default function HospitalDetail() {
                 </motion.div>
               )}
             </AnimatePresence>
-            <div className="overflow-hidden rounded-3xl bg-white shadow-soft">
+            <div className="lg overflow-hidden">
               {h.protocols.map((p) => (
                 <button key={p.id} onClick={() => setReading(p.id)} className="flex w-full cursor-pointer items-center gap-3 border-b border-line px-4 py-3.5 text-left last:border-0 hover:bg-slate-50">
                   <BookOpen className="size-4 text-teal-brand" />
@@ -219,7 +219,7 @@ export default function HospitalDetail() {
 
         {tab === "first" && (
           <div className="space-y-4">
-            <div className="overflow-hidden rounded-3xl bg-white shadow-soft">
+            <div className="lg overflow-hidden">
               {h.firstDay.map((f) => (
                 <div key={f.label} className="border-b border-line px-4 py-3 last:border-0">
                   <p className="text-xs font-semibold text-muted">{f.label}</p>
@@ -227,7 +227,7 @@ export default function HospitalDetail() {
                 </div>
               ))}
             </div>
-            <div className="overflow-hidden rounded-3xl bg-white shadow-soft">
+            <div className="lg overflow-hidden">
               {h.contacts.map((c) => (
                 <div key={c.role} className="flex justify-between gap-3 border-b border-line px-4 py-3 text-sm last:border-0">
                   <span className="text-muted">{c.role}</span>

@@ -1,5 +1,9 @@
 "use client";
 
+import {
+  Award, BadgeCheck, Baby, BookOpen, Camera, CreditCard, FileCheck2, FileText, Flame, Globe, GraduationCap, HandHeart, HeartPulse, IdCard,
+  Microscope, Receipt, ShieldCheck, Stethoscope, Syringe, Umbrella, Users, type LucideIcon,
+} from "lucide-react";
 import { useState } from "react";
 
 // each credential's real issuer, so the logo can be loaded from their own website
@@ -29,30 +33,52 @@ export function issuerDomain(typeId: string, issuer?: string) {
   return (issuer && SCHOOL_DOMAIN[issuer]) || ISSUER_DOMAIN[typeId];
 }
 
-const MONO: Record<string, string> = { cv: "CV", referees: "RF", photo: "PH" };
+// an icon that matches each document, used when there is no issuer logo (or it can't load)
+const ICON: Record<string, { Icon: LucideIcon; hue: number }> = {
+  ahpra: { Icon: ShieldCheck, hue: 172 }, degree: { Icon: GraduationCap, hue: 235 }, fellowship: { Icon: Award, hue: 260 }, indemnity: { Icon: Umbrella, hue: 200 },
+  cv: { Icon: FileText, hue: 180 }, referees: { Icon: Users, hue: 190 }, id: { Icon: IdCard, hue: 215 }, workrights: { Icon: Globe, hue: 205 },
+  photo: { Icon: Camera, hue: 165 }, police: { Icon: BadgeCheck, hue: 222 }, wwcc: { Icon: Baby, hue: 330 }, hepb: { Icon: Syringe, hue: 150 },
+  mmr: { Icon: Syringe, hue: 150 }, varicella: { Icon: Syringe, hue: 150 }, pertussis: { Icon: Syringe, hue: 150 }, flu: { Icon: Syringe, hue: 150 },
+  tb: { Icon: Microscope, hue: 140 }, als: { Icon: HeartPulse, hue: 350 }, hand: { Icon: HandHeart, hue: 185 }, fire: { Icon: Flame, hue: 18 },
+  child: { Icon: Baby, hue: 330 }, cultural: { Icon: Users, hue: 30 }, scope: { Icon: Stethoscope, hue: 172 }, cpd: { Icon: BookOpen, hue: 245 },
+  medicare: { Icon: CreditCard, hue: 210 }, declaration: { Icon: FileCheck2, hue: 172 }, tax: { Icon: Receipt, hue: 45 },
+};
+
+export function DocIcon({ typeId, size = 48 }: { typeId: string; size?: number }) {
+  const { Icon, hue } = ICON[typeId] ?? { Icon: FileText, hue: 172 };
+  return (
+    <span
+      className="flex shrink-0 items-center justify-center"
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size * 0.3,
+        color: `hsl(${hue} 65% 34%)`,
+        background: `linear-gradient(160deg, hsl(${hue} 80% 96%), hsl(${hue} 70% 89%))`,
+        boxShadow: `inset 0 1px 0 #fff, 0 0 0 1px hsl(${hue} 50% 40% / .12), 0 6px 14px -8px hsl(${hue} 60% 30% / .45)`,
+      }}
+    >
+      <Icon style={{ width: size * 0.46, height: size * 0.46 }} strokeWidth={2} />
+    </span>
+  );
+}
 
 // white tile with the issuer's logo; things the doctor makes themselves use the Satchel mark
 export function IssuerTile({ typeId, issuer, size = 48 }: { typeId: string; issuer?: string; size?: number }) {
   const domain = issuerDomain(typeId, issuer);
   const [failed, setFailed] = useState(false);
-  if (!domain || failed) {
-    return (
-      <span className="flex shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#5eead4] via-[#14b8a6] to-[#0e7490] font-extrabold text-white shadow-[inset_0_1px_0_rgba(255,255,255,.35)]" style={{ width: size, height: size, fontSize: size * 0.27 }}>
-        {MONO[typeId] ?? typeId.slice(0, 2).toUpperCase()}
-      </span>
-    );
-  }
+  if (!domain || failed) return <DocIcon typeId={typeId} size={size} />;
   const direct = DIRECT[domain];
   if (direct) {
     return (
-      <span className="flex shrink-0 items-center justify-center rounded-xl shadow-[0_4px_12px_-6px_rgba(10,46,44,.35)]" style={{ width: size, height: size, background: direct.bg }} title={domain}>
+      <span className="flex shrink-0 items-center justify-center shadow-[0_6px_14px_-8px_rgba(10,46,44,.4)]" style={{ width: size, height: size, borderRadius: size * 0.3, background: direct.bg }} title={domain}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={direct.src} alt="" className="object-contain" style={{ width: size * 0.82, height: size * 0.82 }} onError={() => setFailed(true)} />
       </span>
     );
   }
   return (
-    <span className="flex shrink-0 items-center justify-center rounded-xl bg-white shadow-[0_4px_12px_-6px_rgba(10,46,44,.35)] ring-1 ring-black/[.06]" style={{ width: size, height: size }} title={domain}>
+    <span className="flex shrink-0 items-center justify-center bg-white shadow-[inset_0_1px_0_#fff,0_0_0_1px_rgba(10,46,44,.07),0_6px_14px_-8px_rgba(10,46,44,.4)]" style={{ width: size, height: size, borderRadius: size * 0.3 }} title={domain}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={logoUrl(domain)}

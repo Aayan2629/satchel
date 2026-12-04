@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { AlertCircle, Check, Clock, X } from "lucide-react";
 import { useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import type { DocStatus } from "@/lib/types";
+import { HospitalLogo } from "./HospitalLogo";
 
 export const cn = clsx;
 
@@ -86,22 +87,9 @@ function OpenRing({ size }: { size: number }) {
   );
 }
 
-/* a crest for each hospital: our own design, not the hospital's real branding */
-// NSW public hospitals carry the NSW Government Waratah; the small badge tells them apart
-export function Crest({ name, short, hue, size = 44, className }: { name: string; short: string; hue: number; size?: number; className?: string }) {
-  const letter = short.replace(/[^A-Za-z]/g, "")[0]?.toUpperCase() ?? "H";
-  const badge = Math.round(size * 0.36);
-  return (
-    <span role="img" aria-label={`${name} (NSW Health)`} className={cn("relative inline-flex shrink-0 items-center justify-center rounded-[28%] bg-white shadow-[0_6px_14px_-6px_rgba(10,46,44,.35)] ring-1 ring-black/[.06]", className)} style={{ width: size, height: size }}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/nsw-waratah.png" alt="" className="object-contain" style={{ width: size * 0.8, height: size * 0.8 }} />
-      {size >= 32 && (
-        <span className="absolute flex items-center justify-center rounded-full font-extrabold text-white ring-2 ring-white" style={{ width: badge, height: badge, right: -badge * 0.22, bottom: -badge * 0.22, fontSize: badge * 0.52, background: `linear-gradient(135deg, hsl(${hue} 70% 50%), hsl(${(hue + 25) % 360} 65% 30%))` }}>
-          {letter}
-        </span>
-      )}
-    </span>
-  );
+/* each hospital's emblem: made-up demo logos, not real hospital or government branding */
+export function Crest(props: { name: string; short: string; hue: number; size?: number; className?: string }) {
+  return <HospitalLogo {...props} />;
 }
 
 const statusStyle: Record<DocStatus, { label: string; cls: string; Icon: typeof Check }> = {
