@@ -56,7 +56,7 @@ export default function RequestsPage() {
 
                 {assigned && (
                   <div className="mt-4 flex items-center gap-3 rounded-2xl bg-emerald-50 p-3">
-                    <Avatar name={assigned.name} initials={assigned.initials} hue={assigned.hue} size={40} />
+                    <Avatar name={assigned.name} initials={assigned.initials} hue={assigned.hue} photo={assigned.photo} size={40} />
                     <div className="flex-1">
                       <p className="font-semibold">{assigned.name} accepted</p>
                       <p className="text-xs text-emerald-800">{chk?.approved ? "Approved, ready to start" : chk?.submitted ? "Pack submitted, waiting for your review" : "Finishing their checklist"}</p>
@@ -79,7 +79,7 @@ export default function RequestsPage() {
                           const m = scoreDoctor(d, s, h, documents, weights);
                           return (
                             <div key={d.id} className="flex items-center gap-3 rounded-2xl border border-line p-2.5 pr-3">
-                              <Avatar name={d.name} initials={d.initials} hue={d.hue} size={40} />
+                              <Avatar name={d.name} initials={d.initials} hue={d.hue} photo={d.photo} size={40} />
                               <div className="min-w-0 flex-1">
                                 <p className="truncate text-sm font-semibold">{d.name}</p>
                                 <p className="truncate text-xs text-muted">{m.reason}</p>

@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { Sheet } from "@/components/Sheet";
-import { Button, StatusBadge, cn } from "@/components/ui";
+import { Button, Crest, StatusBadge, cn } from "@/components/ui";
 import { toast } from "@/components/Toaster";
 import { searchProtocols } from "@/lib/ai-mock";
 import { checklistItems, fmtDate } from "@/lib/logic";
@@ -42,11 +42,17 @@ export default function HospitalDetail() {
 
   return (
     <div>
-      <div className="bg-gradient-to-br from-teal-brand to-[#0b4f49] px-5 pt-12 pb-6 text-white lg:pt-14">
+      <div className="bg-gradient-to-br from-[#0d9488] via-[#0e7490] to-[#1e3a8a] px-5 pt-12 pb-6 text-white lg:pt-14">
         <button onClick={() => router.push("/doctor/hospitals")} className="-ml-2 inline-flex cursor-pointer items-center gap-0.5 rounded-full px-2 py-1.5 text-[15px] font-semibold text-white/85">
           <ChevronLeft className="size-5" /> Hospitals
         </button>
-        <h1 className="mt-2 text-[26px] leading-tight font-bold tracking-tightest">{h.name}</h1>
+        <div className="mt-3 flex items-center gap-3">
+          <Crest name={h.name} short={h.short} hue={h.hue} size={56} />
+          <div className="min-w-0">
+            <h1 className="text-[24px] leading-tight font-bold tracking-tightest">{h.name}</h1>
+            <p className="text-[13px] text-white/75">{h.motto}</p>
+          </div>
+        </div>
         <p className="mt-1 text-sm text-white/75">{h.type} · {h.emergencyLevel} · {h.beds} beds</p>
         {shift && <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold"><Clock className="size-3.5" /> Shift {fmtDate(shift.date, { weekday: "short", day: "numeric", month: "short" })}, {shift.start} to {shift.end}</p>}
       </div>

@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { AlertTriangle, CalendarDays, Check, ChevronRight, Clock, Inbox, MapPin, Sparkles, X, Zap } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Button, Empty, cn } from "@/components/ui";
+import { Button, Crest, Empty, cn } from "@/components/ui";
 import { toast } from "@/components/Toaster";
 import { checklistItems, daysUntil, fmtDate, km } from "@/lib/logic";
 import { useStore } from "@/lib/store";
@@ -36,13 +36,18 @@ export default function ShiftsPage() {
             const issues = checklistItems(documents, doctor.id, h, s.date).filter((i) => i.state === "expires-before-shift" || i.state === "expired" || i.state === "missing");
             return (
               <motion.div key={r.id} layout initial={{ opacity: 0, y: 16, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, x: 60 }} className="overflow-hidden rounded-[28px] bg-white shadow-lift">
-                <div className="bg-gradient-to-br from-teal-brand to-[#0b4f49] p-5 text-white">
+                <div className="bg-gradient-to-br from-[#0d9488] via-[#0e7490] to-[#1e3a8a] p-5 text-white">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-white/70">{fmtDate(r.createdAt.slice(0, 10))} · new request</span>
                     {s.urgent && <span className="inline-flex items-center gap-1 rounded-full bg-red-500 px-2.5 py-1 text-[11px] font-bold"><Zap className="size-3" /> Urgent</span>}
                   </div>
-                  <p className="mt-2 text-xl leading-tight font-bold tracking-tight">{h.name}</p>
-                  <p className="mt-1 flex items-center gap-1 text-sm text-white/80"><MapPin className="size-3.5" /> {h.town} · {km(doctor, h)} km from you</p>
+                  <div className="mt-2 flex items-center gap-3">
+                    <Crest name={h.name} short={h.short} hue={h.hue} size={48} />
+                    <div className="min-w-0">
+                      <p className="text-xl leading-tight font-bold tracking-tight">{h.name}</p>
+                      <p className="mt-0.5 flex items-center gap-1 text-sm text-white/80"><MapPin className="size-3.5" /> {h.town} · {km(doctor, h)} km from you</p>
+                    </div>
+                  </div>
                 </div>
                 <div className="space-y-3 p-5">
                   <div className="grid grid-cols-3 gap-2 text-center">

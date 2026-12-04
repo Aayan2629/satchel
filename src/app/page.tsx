@@ -5,6 +5,9 @@ import { ArrowRight, BadgeCheck, BedDouble, Building2, CalendarCheck2, Check, Ch
 import Link from "next/link";
 import { useState } from "react";
 import { Avatar, Button, Logo, Mark, StatusBadge, cn } from "@/components/ui";
+import { seedDoctors } from "@/lib/data";
+
+const FACES = seedDoctors();
 
 const fade = {
   initial: { opacity: 0, y: 24 },
@@ -99,7 +102,7 @@ function Hero() {
           <motion.div {...fade} transition={{ ...fade.transition, delay: 0.2 }} className="mt-10 flex items-center gap-4 text-sm text-muted">
             <div className="flex -space-x-2.5">
               {[172, 205, 330, 20, 290].map((h, i) => (
-                <Avatar key={h} name="Doctor" initials={["PS", "JO", "AR", "SW", "MC"][i]} hue={h} size={34} ring />
+                <Avatar key={h} name={FACES[i].name} initials={FACES[i].initials} hue={h} photo={FACES[i].photo} size={34} ring />
               ))}
             </div>
             Doctors and hospitals across regional NSW in the demo
@@ -137,7 +140,7 @@ function HeroPhone() {
           <div className="absolute top-2 left-1/2 z-10 h-6 w-24 -translate-x-1/2 rounded-full bg-deep" />
           <div className="h-28 bg-gradient-to-br from-teal-bright to-teal-brand" />
           <div className="-mt-12 px-4">
-            <Avatar name="Dr Priya Sharma" initials="PS" hue={172} size={84} ring />
+            <Avatar name="Dr Priya Sharma" initials="PS" hue={172} photo={FACES[0].photo} size={84} ring />
             <div className="mt-2 flex items-center gap-1.5">
               <p className="text-lg font-bold tracking-tight">Dr Priya Sharma</p>
               <BadgeCheck className="size-5 fill-teal-brand text-white" />
@@ -305,7 +308,7 @@ function Matching() {
       </motion.div>
       <motion.div {...fade} className="rounded-[28px] border border-line bg-white p-6 shadow-lift">
         <div className="flex items-center gap-3">
-          <Avatar name="Dr Priya Sharma" initials="PS" hue={172} size={48} />
+          <Avatar name="Dr Priya Sharma" initials="PS" hue={172} photo={FACES[0].photo} size={48} />
           <div className="flex-1">
             <p className="font-semibold">Dr Priya Sharma</p>
             <p className="text-sm text-muted">Emergency, 350 km away, free that day, ready to start</p>
@@ -438,7 +441,11 @@ function Footer() {
     <footer className="border-t border-line">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 py-8 text-sm text-muted sm:flex-row">
         <Logo size="sm" />
-        <p className="flex items-center gap-1.5"><Truck className="size-4" /> Built at MLAI Hacks of Kindness 2026. All people, hospitals and data in this demo are fictional.</p>
+        <p className="flex items-center gap-1.5"><Truck className="size-4" /> Built at MLAI Hacks of Kindness 2026.</p>
+      </div>
+      <div className="mx-auto max-w-6xl px-5 pb-8 text-[12px] leading-relaxed text-muted">
+        <p className="font-semibold text-deep/70">Where the data comes from</p>
+        <p className="mt-1">Doctor photos: Unsplash. Map: OpenStreetMap contributors and CARTO. Hospital names are real NSW sites, but crests, staff and shifts are our own demo designs, not their official branding. Ahpra register checks and NSW bed-state feeds are simulated in this demo and planned for the real build. Doctors and credentials shown are samples.</p>
       </div>
     </footer>
   );

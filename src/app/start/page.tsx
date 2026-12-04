@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight, Building2, Monitor, RotateCcw, Smartphone, Steth
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
-import { Avatar, Button, Logo, cn, useHydrated } from "@/components/ui";
+import { Avatar, Button, Crest, Logo, cn, useHydrated } from "@/components/ui";
 import { toast } from "@/components/Toaster";
 import { useStore } from "@/lib/store";
 
@@ -81,7 +81,7 @@ function Start() {
                 <div className="mt-8 space-y-2.5">
                   {hydrated &&
                     (role === "doctor"
-                      ? doctors.slice(0, 6).map((d) => (
+                      ? doctors.slice(0, 8).map((d) => (
                           <button
                             key={d.id}
                             onClick={() => {
@@ -90,7 +90,7 @@ function Start() {
                             }}
                             className={cn("flex w-full cursor-pointer items-center gap-4 rounded-2xl border bg-white p-4 text-left shadow-soft transition hover:border-teal-brand/40 hover:shadow-lift", me.doctorId === d.id ? "border-teal-brand/50" : "border-line")}
                           >
-                            <Avatar name={d.name} initials={d.initials} hue={d.hue} size={48} />
+                            <Avatar name={d.name} initials={d.initials} hue={d.hue} photo={d.photo} size={48} />
                             <div className="flex-1">
                               <p className="font-semibold">{d.name}{d.id === "priya" && <span className="ml-2 rounded-full bg-teal-mist px-2 py-0.5 text-xs text-teal-brand">Demo story</span>}</p>
                               <p className="text-sm text-muted">{d.title} · {d.town}</p>
@@ -107,7 +107,7 @@ function Start() {
                             }}
                             className={cn("flex w-full cursor-pointer items-center gap-4 rounded-2xl border bg-white p-4 text-left shadow-soft transition hover:border-teal-brand/40 hover:shadow-lift", me.hospitalId === h.id ? "border-teal-brand/50" : "border-line")}
                           >
-                            <span className="flex size-12 items-center justify-center rounded-2xl bg-teal-mist text-teal-brand"><Building2 className="size-6" /></span>
+                            <Crest name={h.name} short={h.short} hue={h.hue} size={48} />
                             <div className="flex-1">
                               <p className="font-semibold">{h.name}{h.id === "bourke" && <span className="ml-2 rounded-full bg-teal-mist px-2 py-0.5 text-xs text-teal-brand">Demo story</span>}</p>
                               <p className="text-sm text-muted">{h.type} · {h.beds} beds · {h.district}</p>

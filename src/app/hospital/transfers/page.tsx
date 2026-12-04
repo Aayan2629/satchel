@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Ambulance, ArrowRight, BedDouble, Check, Eye, ShieldCheck, Trash2, XCircle } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useState } from "react";
-import { Button, Card, Empty, cn } from "@/components/ui";
+import { Button, Card, Crest, Empty, cn } from "@/components/ui";
 import { toast } from "@/components/Toaster";
 import { useStore } from "@/lib/store";
 import { TICKET_STEPS, type TransferTicket } from "@/lib/types";
@@ -79,7 +79,7 @@ function TicketRow({ t, incoming }: { t: TransferTicket; incoming: boolean }) {
               <span className="text-xs text-muted">· {new Date(t.createdAt).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" })}</span>
             </div>
             <p className="mt-3 flex flex-wrap items-center gap-2 text-sm font-semibold text-muted">
-              {from.name} <ArrowRight className="size-4" /> <span className="text-deep">{to.name}</span>
+              <Crest name={from.name} short={from.short} hue={from.hue} size={26} /> {from.name} <ArrowRight className="size-4" /> <Crest name={to.name} short={to.short} hue={to.hue} size={26} /> <span className="text-deep">{to.name}</span>
             </p>
             <p className="mt-1 text-2xl leading-tight font-bold tracking-tight">{t.problem}</p>
             {!t.closed && (

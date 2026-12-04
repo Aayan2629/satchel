@@ -38,6 +38,11 @@ export interface Doctor {
   bio: string;
   ahpra: string;
   hue: number; // avatar colour
+  photo?: string; // portrait url
+  cover?: string; // profile banner
+  experience: { org: string; hospitalId?: string; role: string; from: string; to?: string; place: string }[];
+  education: { school: string; degree: string; years: string }[];
+  skills: string[];
   workedAt: string[]; // hospital ids
   trainingDone: string[]; // hospital ids whose mandatory training is done
   minRate: number; // per hour
@@ -77,6 +82,8 @@ export interface Hospital {
   firstDay: { label: string; value: string }[];
   referralId?: string;
   retrieval: string;
+  hue: number; // crest colour
+  motto: string;
 }
 
 export interface Ward {

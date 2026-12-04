@@ -4,6 +4,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Camera, Check, ChevronLeft, FileUp, ScanText, ShieldCheck, Sparkles } from "lucide-react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useRef, useState } from "react";
+import { CredentialPreview } from "@/components/CredentialPreview";
+import { IssuerTile } from "@/components/IssuerTile";
 import { Button } from "@/components/ui";
 import { toast } from "@/components/Toaster";
 import { docType } from "@/lib/data";
@@ -72,11 +74,15 @@ function AddDocument() {
   }
 
   return (
-    <div className="px-5 pt-12 lg:pt-14">
+    <div className="min-h-full bg-white px-5 pt-12 pb-8 lg:pt-14">
       <button onClick={() => router.back()} className="-ml-2 inline-flex cursor-pointer items-center gap-0.5 rounded-full px-2 py-1.5 text-[15px] font-semibold text-teal-brand">
         <ChevronLeft className="size-5" /> Back
       </button>
-      <h1 className="mt-3 text-[28px] leading-tight font-bold tracking-tightest">{existing ? "Renew" : "Add"} {t.name}</h1>
+      <p className="mt-3 text-[13px] font-semibold text-muted">{existing ? "Renew licence or certification" : "Add licence or certification"}</p>
+      <div className="mt-2 flex items-center gap-3">
+        <IssuerTile typeId={t.id} size={52} />
+        <h1 className="text-[24px] leading-tight font-bold tracking-tightest">{t.name}</h1>
+      </div>
       {existing?.expiry && (
         <p className="mt-1 text-sm text-muted">
           Current one {docStatus(existing) === "expired" ? "expired" : "expires"} {fmtDate(existing.expiry, { day: "numeric", month: "long", year: "numeric" })}
@@ -122,7 +128,11 @@ function AddDocument() {
             <div className="flex items-center gap-2 rounded-2xl bg-teal-mist px-3.5 py-2.5 text-sm font-semibold text-teal-brand">
               <Sparkles className="size-4" /> {source === "claude" ? "Read by Claude." : "Details filled in."} Check each one, then save.
             </div>
-            <div className="space-y-3 rounded-[28px] bg-white p-4 shadow-soft">
+            <CredentialPreview
+              doctor={doctor}
+              doc={{ id: `${doctor.id}-${typeId}`, doctorId: doctor.id, typeId, fields, issuer: issuer || undefined, expiry: t.hasExpiry ? expiry || undefined : undefined, uploadedAt: new Date().toISOString().slice(0, 10) }}
+            />
+            <div className="space-y-3 rounded-[28px] bg-[#f8fafa] p-4 ring-1 ring-black/5">
               {t.fields.map((f) => (
                 <label key={f} className="block">
                   <span className="text-xs font-semibold text-muted">{f}</span>

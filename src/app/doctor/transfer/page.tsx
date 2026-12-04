@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Ambulance, BedDouble, Check, ChevronLeft, Loader2, Mic, Plus, ShieldCheck, Sparkles, Square, Wand2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Button, Empty, cn } from "@/components/ui";
+import { Button, Crest, Empty, cn } from "@/components/ui";
 import { toast } from "@/components/Toaster";
 import { DEMO_TRANSCRIPT, type StructuredTicket } from "@/lib/ai-mock";
 import { km } from "@/lib/logic";
@@ -192,6 +192,7 @@ export default function TransferPage() {
               {destinations(ticket.bedType).slice(0, 4).map(({ h, free, dist }) => (
                 <button key={h.id} onClick={() => setToId(h.id)} className={cn("flex w-full cursor-pointer items-center gap-3 rounded-3xl bg-white p-4 text-left shadow-soft ring-2 transition", toId === h.id ? "ring-teal-brand" : "ring-transparent")}>
                   <span className={cn("flex size-6 items-center justify-center rounded-full border-2", toId === h.id ? "border-teal-brand bg-teal-brand text-white" : "border-slate-300")}>{toId === h.id && <Check className="size-3.5" strokeWidth={3} />}</span>
+                  <Crest name={h.name} short={h.short} hue={h.hue} size={40} />
                   <div className="flex-1">
                     <p className="font-semibold">{h.name}{h.id === from.referralId && <span className="ml-1.5 rounded-full bg-teal-mist px-2 py-0.5 text-[10px] font-bold text-teal-brand">Referral</span>}</p>
                     <p className="text-xs text-muted">{dist} km · {h.retrieval}</p>

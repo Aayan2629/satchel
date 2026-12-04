@@ -8,7 +8,7 @@ import { Avatar, Button, Card, Empty, StatusBadge, cn } from "@/components/ui";
 import { toast } from "@/components/Toaster";
 import { checklistItems, fmtDate } from "@/lib/logic";
 import { useStore } from "@/lib/store";
-import type { Checklist } from "@/lib/types";
+import type { Checklist, Doctor } from "@/lib/types";
 
 type Status = "Ready" | "Flagged" | "Missing items" | "In progress" | "Approved";
 
@@ -78,7 +78,7 @@ export default function OnboardingPage() {
                 <motion.tr layout key={r.c.id} className="border-b border-line last:border-0 hover:bg-slate-50/60">
                   <td className="px-5 py-3.5">
                     <div className="flex items-center gap-3">
-                      <Avatar name={r.d.name} initials={r.d.initials} hue={r.d.hue} size={38} />
+                      <Avatar name={r.d.name} initials={r.d.initials} hue={r.d.hue} photo={r.d.photo} size={38} />
                       <div>
                         <p className="font-semibold">{r.d.name}</p>
                         <p className="text-xs text-muted">{r.d.specialty}</p>
@@ -117,14 +117,14 @@ export default function OnboardingPage() {
   );
 }
 
-function Pack({ row, onApprove }: { row: { c: Checklist; d: { name: string; initials: string; hue: number; title: string }; items: ReturnType<typeof checklistItems>; missing: number; flagged: number; read: number; mustRead: number; status: Status }; onApprove: (c: Checklist) => void }) {
+function Pack({ row, onApprove }: { row: { c: Checklist; d: Doctor; items: ReturnType<typeof checklistItems>; missing: number; flagged: number; read: number; mustRead: number; status: Status }; onApprove: (c: Checklist) => void }) {
   const { c, d, items } = row;
   const ok = items.filter((i) => i.state === "ok" || i.state === "expiring");
   const bad = items.filter((i) => !(i.state === "ok" || i.state === "expiring"));
   return (
     <div className="space-y-5">
       <div className="flex items-center gap-3">
-        <Avatar name={d.name} initials={d.initials} hue={d.hue} size={56} />
+        <Avatar name={d.name} initials={d.initials} hue={d.hue} photo={d.photo} size={56} />
         <div>
           <p className="text-lg font-bold tracking-tight">{d.name}</p>
           <p className="text-sm text-muted">{d.title}</p>

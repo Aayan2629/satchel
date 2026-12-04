@@ -5,7 +5,7 @@ import { ArrowRight, Network, Play, Send, ShieldCheck } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useState } from "react";
 import { ScoreRing } from "@/components/ScoreRing";
-import { Avatar, Button, Card, Empty, cn } from "@/components/ui";
+import { Avatar, Button, Card, Crest, Empty, cn } from "@/components/ui";
 import { toast } from "@/components/Toaster";
 import { fmtDate, galeShapley } from "@/lib/logic";
 import { useStore } from "@/lib/store";
@@ -35,7 +35,7 @@ export default function MatchPage() {
   const pins = result
     ? [
         ...[...new Set(result.pairs.map((p) => p.shift.hospitalId))].map((id) => ({ id, lat: H(id).lat, lng: H(id).lng, label: H(id).name, kind: "hospital" as const })),
-        ...result.pairs.map((p) => ({ id: p.doctor.id, lat: p.doctor.lat, lng: p.doctor.lng, label: p.doctor.name, initials: p.doctor.initials, hue: p.doctor.hue, score: p.score, kind: "doctor" as const })),
+        ...result.pairs.map((p) => ({ id: p.doctor.id, lat: p.doctor.lat, lng: p.doctor.lng, label: p.doctor.name, initials: p.doctor.initials, hue: p.doctor.hue, photo: p.doctor.photo, score: p.score, kind: "doctor" as const })),
       ]
     : open.map((s) => ({ id: s.id, lat: H(s.hospitalId).lat, lng: H(s.hospitalId).lng, label: `${H(s.hospitalId).name}: ${s.specialty}`, kind: "hospital" as const }));
   const lines = result && !running ? result.pairs.map((p) => [[p.doctor.lat, p.doctor.lng], [H(p.shift.hospitalId).lat, H(p.shift.hospitalId).lng]] as [number, number][]) : [];
@@ -63,6 +63,7 @@ export default function MatchPage() {
                 const show = pair && !running;
                 return (
                   <motion.div layout key={s.id} className={cn("flex items-center gap-3 rounded-2xl border p-3 transition", show ? "border-teal-brand/40 bg-teal-mist/50" : "border-line")}>
+                    <Crest name={H(s.hospitalId).name} short={H(s.hospitalId).short} hue={H(s.hospitalId).hue} size={40} />
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold">{H(s.hospitalId).name}</p>
                       <p className="text-sm text-muted">{s.specialty} · {fmtDate(s.date, { weekday: "short", day: "numeric", month: "short" })} · ${s.rate}/h</p>
@@ -71,7 +72,7 @@ export default function MatchPage() {
                     <AnimatePresence mode="wait">
                       {show ? (
                         <motion.div key="p" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} className="flex w-56 items-center gap-2">
-                          <Avatar name={pair.doctor.name} initials={pair.doctor.initials} hue={pair.doctor.hue} size={36} />
+                          <Avatar name={pair.doctor.name} initials={pair.doctor.initials} hue={pair.doctor.hue} photo={pair.doctor.photo} size={36} />
                           <div className="min-w-0 flex-1">
                             <p className="truncate text-sm font-semibold">{pair.doctor.name}</p>
                             <p className="truncate text-xs text-muted">{pair.reason}</p>

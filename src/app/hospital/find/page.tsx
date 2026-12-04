@@ -44,7 +44,7 @@ export default function FindDoctor() {
 
   const pins = [
     { id: h.id, lat: h.lat, lng: h.lng, label: h.name, kind: "hospital" as const },
-    ...results.map((r) => ({ id: r.doctor.id, lat: r.doctor.lat, lng: r.doctor.lng, label: `${r.doctor.name} · ${r.score}`, initials: r.doctor.initials, hue: r.doctor.hue, score: r.score, kind: "doctor" as const, active: selected === r.doctor.id })),
+    ...results.map((r) => ({ id: r.doctor.id, lat: r.doctor.lat, lng: r.doctor.lng, label: `${r.doctor.name} · ${r.score}`, initials: r.doctor.initials, hue: r.doctor.hue, photo: r.doctor.photo, score: r.score, kind: "doctor" as const, active: selected === r.doctor.id })),
   ];
 
   const sendTop3 = () => {
@@ -134,7 +134,7 @@ export default function FindDoctor() {
                       className={cn("rounded-card border bg-white p-4 shadow-soft transition", selected === r.doctor.id ? "border-teal-brand/50 shadow-lift" : "border-line", r.free === "busy" && "opacity-60")}
                     >
                       <div className="flex items-start gap-4">
-                        <Avatar name={r.doctor.name} initials={r.doctor.initials} hue={r.doctor.hue} size={56} online={r.doctor.available} />
+                        <Avatar name={r.doctor.name} initials={r.doctor.initials} hue={r.doctor.hue} photo={r.doctor.photo} size={56} online={r.doctor.available} />
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
                             <p className="text-[17px] font-bold tracking-tight">{r.doctor.name}</p>

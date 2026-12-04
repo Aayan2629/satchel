@@ -1,9 +1,9 @@
 "use client";
 
-import { Building2, Check, ChevronRight, Clock, MapPin } from "lucide-react";
+import { Check, ChevronRight, Clock, MapPin } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Button, SectionTitle, cn } from "@/components/ui";
+import { Button, Crest, SectionTitle, cn } from "@/components/ui";
 import { km } from "@/lib/logic";
 import { useStore } from "@/lib/store";
 
@@ -33,7 +33,7 @@ export default function HospitalsPage() {
             const s = status(h.id);
             return (
               <Link key={h.id} href={`/doctor/hospitals/${h.id}`} className="flex items-center gap-3 rounded-3xl bg-white p-4 shadow-soft transition hover:shadow-lift">
-                <span className="flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-bright to-teal-brand text-white"><Building2 className="size-6" /></span>
+                <Crest name={h.name} short={h.short} hue={h.hue} size={48} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{h.name}</p>
                   <span className={cn("mt-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold", s.cls)}><s.Icon className="size-3" /> {s.label}</span>
@@ -50,7 +50,7 @@ export default function HospitalsPage() {
         <div className="space-y-2.5">
           {others.map((h) => (
             <div key={h.id} className="flex items-center gap-3 rounded-3xl bg-white p-4 shadow-soft">
-              <span className="flex size-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500"><Building2 className="size-6" /></span>
+              <Crest name={h.name} short={h.short} hue={h.hue} size={48} />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold">{h.name}</p>
                 <p className="flex items-center gap-1 text-xs text-muted"><MapPin className="size-3" /> {km(doctor, h)} km · {h.type}</p>

@@ -7,7 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { NotificationBell } from "@/components/Notifications";
 import { ShiftForm } from "@/components/ShiftForm";
-import { Button, Mark, cn, useHydrated } from "@/components/ui";
+import { Button, Crest, Mark, cn, useHydrated } from "@/components/ui";
 import { toast } from "@/components/Toaster";
 import { useStore } from "@/lib/store";
 
@@ -41,6 +41,7 @@ export default function HospitalLayout({ children }: { children: React.ReactNode
   const toReview = checklists.filter((c) => c.hospitalId === me.hospitalId && c.submitted && !c.approved).length;
   const incoming = tickets.filter((t) => t.toHospitalId === me.hospitalId && !t.closed && t.step < 2).length;
   const [switcher, setSwitcher] = useState(false);
+  const [wide, setWide] = useState(false);
   const [cmd, setCmd] = useState(false);
   const [newShift, setNewShift] = useState(false);
   const [title, sub] = TITLES[path] ?? ["Satchel", ""];
@@ -57,22 +58,27 @@ export default function HospitalLayout({ children }: { children: React.ReactNode
   }, []);
 
   return (
-    <div className="hd-shell min-h-dvh text-deep lg:grid lg:grid-cols-[276px_1fr]">
-      {/* floating sidebar */}
-      <aside className="sticky top-0 hidden h-dvh p-3 lg:block">
-        <div className="glass-rail tkm-head flex h-full flex-col rounded-[30px] p-3 text-deep">
+    <div className="hd-shell min-h-dvh text-deep lg:grid lg:grid-cols-[108px_1fr]">
+      {/* sidebar: icons only, opens on hover (Tampkit staff app pattern) */}
+      <aside className="sticky top-0 z-40 hidden h-dvh lg:block" onMouseEnter={() => setWide(true)} onMouseLeave={() => { setWide(false); setSwitcher(false); }} onFocus={() => setWide(true)}>
+        <motion.div
+          animate={{ width: wide ? 272 : 84 }}
+          transition={{ type: "spring", stiffness: 260, damping: 30, mass: 0.9 }}
+          className="glass-rail tkm-head absolute top-3 bottom-3 left-3 flex flex-col overflow-hidden rounded-[30px] p-3 text-deep"
+          style={wide ? { background: "linear-gradient(180deg,rgba(255,255,255,.95),rgba(240,253,250,.93))", boxShadow: "0 30px 70px -24px rgba(10,46,44,.38), inset 0 1px 0 #fff" } : undefined}
+        >
           {/* hospital switcher */}
           <div className="relative">
-            <button onClick={() => setSwitcher((v) => !v)} className="chip-glass flex w-full cursor-pointer items-center gap-2.5 rounded-2xl p-2.5 text-left transition hover:bg-white" aria-haspopup="listbox" aria-expanded={switcher}>
-              <span className="flex size-9 items-center justify-center rounded-xl bg-gradient-to-b from-[#5eead4] to-teal-brand text-sm font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,.5),0_10px_22px_-10px_rgba(15,118,110,.6)]">{hydrated && h ? h.short[0] : ""}</span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-[14px] font-bold">{hydrated && h ? h.name : " "}</span>
-                <span className="block truncate text-[11px] text-muted">{hydrated && h ? h.district : ""}</span>
+            <button onClick={() => setSwitcher((v) => !v)} className="chip-glass flex w-full cursor-pointer items-center gap-2.5 rounded-2xl p-2 text-left transition hover:bg-white" aria-haspopup="listbox" aria-expanded={switcher}>
+              {hydrated && h ? <Crest name={h.name} short={h.short} hue={h.hue} size={38} /> : <span className="size-[38px]" />}
+              <span className={cn("min-w-0 flex-1 transition-all duration-300", wide ? "opacity-100" : "-translate-x-2 opacity-0")}>
+                <span className="block truncate text-[14px] font-bold whitespace-nowrap">{hydrated && h ? h.name : "\u00a0"}</span>
+                <span className="block truncate text-[11px] whitespace-nowrap text-muted">{hydrated && h ? h.district : ""}</span>
               </span>
-              <ChevronsUpDown className="size-4 text-muted" />
+              <ChevronsUpDown className={cn("size-4 shrink-0 text-muted transition-opacity", wide ? "opacity-100" : "opacity-0")} />
             </button>
             <AnimatePresence>
-              {switcher && hydrated && (
+              {switcher && wide && hydrated && (
                 <motion.ul initial={{ opacity: 0, y: -6, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -6 }} role="listbox" className="absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-2xl bg-white/95 p-1.5 shadow-lift ring-1 ring-black/5 backdrop-blur-xl">
                   {hospitals.map((x) => (
                     <li key={x.id}>
@@ -82,9 +88,9 @@ export default function HospitalLayout({ children }: { children: React.ReactNode
                           setSwitcher(false);
                           toast(`Switched to ${x.name}`, "info");
                         }}
-                        className={cn("flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm hover:bg-teal-mist", x.id === me.hospitalId && "bg-teal-mist")}
+                        className={cn("flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2 py-1.5 text-left text-sm hover:bg-teal-mist", x.id === me.hospitalId && "bg-teal-mist")}
                       >
-                        <span className="flex size-7 items-center justify-center rounded-lg bg-teal-mist text-xs font-bold text-teal-brand">{x.short[0]}</span>
+                        <Crest name={x.name} short={x.short} hue={x.hue} size={30} />
                         <span className="flex-1 truncate font-semibold">{x.name}</span>
                       </button>
                     </li>
@@ -99,38 +105,38 @@ export default function HospitalLayout({ children }: { children: React.ReactNode
               const active = n.href === "/hospital" ? path === "/hospital" : path.startsWith(n.href);
               const badge = n.label === "Onboarding" ? toReview : n.label === "Transfers" ? incoming : 0;
               return (
-                <Link key={n.href} href={n.href} className={cn("relative flex items-center gap-3 rounded-full px-4 py-[11px] text-[14.5px] transition-colors duration-200", active ? "font-bold text-deep" : "font-semibold text-deep/70 hover:bg-white/40 hover:text-deep")}>
+                <Link key={n.href} href={n.href} title={n.label} className={cn("relative flex h-[46px] items-center gap-3.5 rounded-full px-[17px] text-[14.5px] transition-colors duration-200", active ? "font-bold text-deep" : "font-semibold text-deep/70 hover:bg-white/40 hover:text-deep")}>
                   {active && <motion.span layoutId="nav-pill" className="glass-pill absolute inset-0 rounded-full" transition={{ type: "spring", stiffness: 420, damping: 30, mass: 0.9 }} />}
-                  <n.Icon className={cn("nav-ic relative size-[18px]", active ? "scale-[1.08] text-teal-brand" : "text-muted")} strokeWidth={active ? 2.3 : 2} />
-                  <span className="relative flex-1">{n.label}</span>
-                  {hydrated && badge > 0 && <span className="relative min-w-5 rounded-full bg-red-500 px-1.5 text-center text-[11px] leading-5 font-bold text-white">{badge}</span>}
+                  <n.Icon className={cn("nav-ic relative size-[19px] shrink-0", active ? "scale-[1.08] text-teal-brand" : "text-muted")} strokeWidth={active ? 2.3 : 2} />
+                  <span className={cn("relative flex-1 whitespace-nowrap transition-all duration-300", wide ? "translate-x-0 opacity-100" : "-translate-x-1.5 opacity-0")}>{n.label}</span>
+                  {hydrated && badge > 0 && <span className={cn("absolute min-w-5 rounded-full bg-red-500 px-1.5 text-center text-[11px] leading-5 font-bold text-white transition-all", wide ? "right-3" : "top-1 right-1.5 scale-90")}>{badge}</span>}
                 </Link>
               );
             })}
           </nav>
 
           <div className="mt-auto space-y-3">
-            <Link href="/doctor" target="_blank" className="group flex items-center gap-3 rounded-2xl bg-gradient-to-br from-white/90 to-teal-mist/90 p-2.5 shadow-[inset_0_1px_0_#fff,0_0_0_1px_rgba(15,118,110,.12),0_12px_24px_-14px_rgba(15,118,110,.6)] transition hover:-translate-y-0.5">
-              <span className="flex size-10 items-center justify-center rounded-xl bg-gradient-to-b from-[#5eead4] to-teal-brand text-white shadow-[inset_0_1px_0_rgba(255,255,255,.5)]"><Smartphone className="size-5" /></span>
-              <span className="flex-1">
+            <Link href="/doctor" target="_blank" title="Doctor view" className="group flex items-center gap-3 rounded-2xl bg-gradient-to-br from-white/90 to-teal-mist/90 p-2 shadow-[inset_0_1px_0_#fff,0_0_0_1px_rgba(15,118,110,.12),0_12px_24px_-14px_rgba(15,118,110,.6)] transition hover:-translate-y-0.5">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#5eead4] via-[#14b8a6] to-[#0e7490] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.5)]"><Smartphone className="size-5" /></span>
+              <span className={cn("flex-1 whitespace-nowrap transition-all duration-300", wide ? "opacity-100" : "opacity-0")}>
                 <span className="block text-[14px] font-bold">Doctor view</span>
                 <span className="block text-[11px] text-muted">See the app doctors use</span>
               </span>
-              <ArrowRight className="size-4 text-teal-brand transition-transform group-hover:translate-x-0.5" />
+              <ArrowRight className={cn("size-4 shrink-0 text-teal-brand transition", wide ? "opacity-100 group-hover:translate-x-0.5" : "opacity-0")} />
             </Link>
-            <button onClick={() => { reset(); toast("Demo reset", "info"); }} className="flex w-full cursor-pointer items-center justify-center gap-1.5 text-[13px] font-semibold text-muted hover:text-deep">
-              <RotateCcw className="size-3.5" /> Reset demo
+            <button onClick={() => { reset(); toast("Demo reset", "info"); }} title="Reset demo" className="flex h-9 w-full cursor-pointer items-center gap-2 rounded-full px-[19px] text-[13px] font-semibold text-muted hover:bg-white/40 hover:text-deep">
+              <RotateCcw className="size-4 shrink-0" /> <span className={cn("whitespace-nowrap transition-opacity duration-300", wide ? "opacity-100" : "opacity-0")}>Reset demo</span>
             </button>
-            <div className="flex items-center gap-2.5 border-t border-black/5 px-1 pt-3">
-              <span className="flex size-9 items-center justify-center rounded-full bg-gradient-to-b from-[#5eead4] to-teal-brand text-sm font-bold text-white">A</span>
-              <span className="flex-1">
+            <div className="flex items-center gap-2.5 border-t border-black/5 px-1.5 pt-3">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#5eead4] to-[#0e7490] text-sm font-bold text-white">A</span>
+              <span className={cn("flex-1 whitespace-nowrap transition-opacity duration-300", wide ? "opacity-100" : "opacity-0")}>
                 <span className="block text-sm font-bold">Admin</span>
                 <span className="block text-[11px] text-muted">Medical workforce</span>
               </span>
-              <Link href="/start" aria-label="Sign out" className="flex size-8 items-center justify-center rounded-full text-muted hover:bg-white/60 hover:text-deep"><LogOut className="size-4" /></Link>
+              <Link href="/start" aria-label="Sign out" className={cn("flex size-8 shrink-0 items-center justify-center rounded-full text-muted transition hover:bg-white/60 hover:text-deep", wide ? "opacity-100" : "pointer-events-none opacity-0")}><LogOut className="size-4" /></Link>
             </div>
           </div>
-        </div>
+        </motion.div>
       </aside>
 
       <div className="min-w-0">

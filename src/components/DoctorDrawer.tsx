@@ -17,7 +17,7 @@ export function DoctorDrawer({ doctorId, onClose, shiftDate }: { doctorId: strin
           <div className="overflow-hidden rounded-3xl border border-line">
             <div className="h-20 bg-gradient-to-br from-teal-bright to-teal-brand" />
             <div className="-mt-10 px-5 pb-5">
-              <Avatar name={d.name} initials={d.initials} hue={d.hue} size={80} ring online={d.available} />
+              <Avatar name={d.name} initials={d.initials} hue={d.hue} photo={d.photo} size={80} ring online={d.available} />
               <p className="mt-2 flex items-center gap-1.5 text-xl font-bold tracking-tight">{d.name} <BadgeCheck className="size-5 fill-teal-brand text-white" /></p>
               <p className="text-sm">{d.title}</p>
               <p className="mt-1 flex items-center gap-1 text-sm text-muted"><MapPin className="size-3.5" /> {d.town} · {km(d, h)} km from {h.short} · {d.years} years</p>

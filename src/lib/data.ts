@@ -147,12 +147,12 @@ const H = (h: Omit<Hospital, "protocols" | "firstDay" | "contacts"> & { emr?: st
 });
 
 export const HOSPITALS: Hospital[] = [
-  H({ id: "bourke", name: "Bourke District Hospital", short: "Bourke", town: "Bourke", lat: -30.09, lng: 145.94, district: "Far West (demo)", type: "Small rural hospital", beds: 18, services: ["Emergency", "General practice", "Obstetrics"], emergencyLevel: "Level 2 emergency", requiredDocs: ["ahpra", "degree", "indemnity", "cv", "id", "police", "wwcc", "hepb", "mmr", "als", "hand"], training: ["Hand hygiene", "Fire safety", "Cultural safety"], referralId: "dubbo", retrieval: "Aeromedical retrieval service" }),
-  H({ id: "cobar", name: "Cobar District Hospital", short: "Cobar", town: "Cobar", lat: -31.5, lng: 145.84, district: "Far West (demo)", type: "Small rural hospital", beds: 14, services: ["Emergency", "General medicine"], emergencyLevel: "Level 2 emergency", requiredDocs: ["ahpra", "degree", "indemnity", "cv", "id", "police", "wwcc", "hepb"], training: ["Hand hygiene"], referralId: "dubbo", retrieval: "Aeromedical retrieval service" }),
-  H({ id: "walgett", name: "Walgett Hospital", short: "Walgett", town: "Walgett", lat: -30.02, lng: 148.12, district: "Western (demo)", type: "Multipurpose service", beds: 16, services: ["Emergency", "General practice", "Obstetrics"], emergencyLevel: "Level 2 emergency", requiredDocs: ["ahpra", "degree", "indemnity", "cv", "id", "police", "wwcc", "hepb", "child"], training: ["Child protection", "Cultural safety"], referralId: "dubbo", retrieval: "Aeromedical retrieval service" }),
-  H({ id: "brokenhill", name: "Broken Hill Hospital", short: "Broken Hill", town: "Broken Hill", lat: -31.95, lng: 141.47, district: "Far West (demo)", type: "Regional hospital", beds: 90, services: ["Emergency", "General medicine", "Radiology", "Anaesthetics", "Paediatrics"], emergencyLevel: "Level 4 emergency", requiredDocs: ["ahpra", "degree", "indemnity", "cv", "id", "police", "wwcc", "hepb", "fellowship"], training: ["Hand hygiene", "Fire safety"], referralId: "dubbo", retrieval: "Aeromedical retrieval service" }),
-  H({ id: "dubbo", name: "Dubbo Base Hospital", short: "Dubbo", town: "Dubbo", lat: -32.25, lng: 148.6, district: "Western (demo)", type: "Regional referral hospital", beds: 200, services: ["Emergency", "Cardiology", "Radiology", "Anaesthetics", "Paediatrics", "Haematology", "General medicine"], emergencyLevel: "Level 5 emergency", requiredDocs: ["ahpra", "degree", "indemnity", "cv", "id", "police", "wwcc", "hepb", "fellowship"], training: ["Hand hygiene"], referralId: "orange", retrieval: "Aeromedical retrieval service" }),
-  H({ id: "orange", name: "Orange Hospital", short: "Orange", town: "Orange", lat: -33.28, lng: 149.1, district: "Western (demo)", type: "Regional referral hospital", beds: 180, services: ["Emergency", "Cardiology", "Anaesthetics", "Radiology", "General medicine"], emergencyLevel: "Level 5 emergency", requiredDocs: ["ahpra", "degree", "indemnity", "cv", "id", "police", "wwcc", "hepb", "fellowship"], training: ["Hand hygiene"], retrieval: "Aeromedical retrieval service" }),
+  H({ id: "bourke", hue: 172, motto: "Care at the edge of the outback", name: "Bourke District Hospital", short: "Bourke", town: "Bourke", lat: -30.09, lng: 145.94, district: "Far West (demo)", type: "Small rural hospital", beds: 18, services: ["Emergency", "General practice", "Obstetrics"], emergencyLevel: "Level 2 emergency", requiredDocs: ["ahpra", "degree", "indemnity", "cv", "id", "police", "wwcc", "hepb", "mmr", "als", "hand"], training: ["Hand hygiene", "Fire safety", "Cultural safety"], referralId: "dubbo", retrieval: "Aeromedical retrieval service" }),
+  H({ id: "cobar", hue: 28, motto: "Small town, whole-hearted care", name: "Cobar District Hospital", short: "Cobar", town: "Cobar", lat: -31.5, lng: 145.84, district: "Far West (demo)", type: "Small rural hospital", beds: 14, services: ["Emergency", "General medicine"], emergencyLevel: "Level 2 emergency", requiredDocs: ["ahpra", "degree", "indemnity", "cv", "id", "police", "wwcc", "hepb"], training: ["Hand hygiene"], referralId: "dubbo", retrieval: "Aeromedical retrieval service" }),
+  H({ id: "walgett", hue: 205, motto: "Care for country and community", name: "Walgett Hospital", short: "Walgett", town: "Walgett", lat: -30.02, lng: 148.12, district: "Western (demo)", type: "Multipurpose service", beds: 16, services: ["Emergency", "General practice", "Obstetrics"], emergencyLevel: "Level 2 emergency", requiredDocs: ["ahpra", "degree", "indemnity", "cv", "id", "police", "wwcc", "hepb", "child"], training: ["Child protection", "Cultural safety"], referralId: "dubbo", retrieval: "Aeromedical retrieval service" }),
+  H({ id: "brokenhill", hue: 8, motto: "Silver City's hospital", name: "Broken Hill Hospital", short: "Broken Hill", town: "Broken Hill", lat: -31.95, lng: 141.47, district: "Far West (demo)", type: "Regional hospital", beds: 90, services: ["Emergency", "General medicine", "Radiology", "Anaesthetics", "Paediatrics"], emergencyLevel: "Level 4 emergency", requiredDocs: ["ahpra", "degree", "indemnity", "cv", "id", "police", "wwcc", "hepb", "fellowship"], training: ["Hand hygiene", "Fire safety"], referralId: "dubbo", retrieval: "Aeromedical retrieval service" }),
+  H({ id: "dubbo", hue: 158, motto: "Western NSW referral centre", name: "Dubbo Base Hospital", short: "Dubbo", town: "Dubbo", lat: -32.25, lng: 148.6, district: "Western (demo)", type: "Regional referral hospital", beds: 200, services: ["Emergency", "Cardiology", "Radiology", "Anaesthetics", "Paediatrics", "Haematology", "General medicine"], emergencyLevel: "Level 5 emergency", requiredDocs: ["ahpra", "degree", "indemnity", "cv", "id", "police", "wwcc", "hepb", "fellowship"], training: ["Hand hygiene"], referralId: "orange", retrieval: "Aeromedical retrieval service" }),
+  H({ id: "orange", hue: 222, motto: "Central West referral hospital", name: "Orange Hospital", short: "Orange", town: "Orange", lat: -33.28, lng: 149.1, district: "Western (demo)", type: "Regional referral hospital", beds: 180, services: ["Emergency", "Cardiology", "Anaesthetics", "Radiology", "General medicine"], emergencyLevel: "Level 5 emergency", requiredDocs: ["ahpra", "degree", "indemnity", "cv", "id", "police", "wwcc", "hepb", "fellowship"], training: ["Hand hygiene"], retrieval: "Aeromedical retrieval service" }),
 ];
 
 export const WARDS: Ward[] = [
@@ -174,28 +174,115 @@ export const WARDS: Ward[] = [
   { id: "w16", hospitalId: "orange", name: "Medical", bedType: "Medical", total: 55, free: 9 },
 ];
 
-type Seed = Omit<Doctor, "availability" | "busyHours" | "initials"> & { freeDays?: number[] };
+type Seed = Omit<Doctor, "availability" | "busyHours" | "initials" | "photo"> & { freeDays?: number[]; img: string };
+
+const U = (id: string, w = 480) => `https://images.unsplash.com/photo-${id}?w=${w}&h=${w}&fit=crop&crop=faces&auto=format&q=80`;
+export const COVERS = [
+  "linear-gradient(120deg,#5eead4 0%,#14b8a6 35%,#0e7490 70%,#1e3a8a 100%)",
+  "linear-gradient(120deg,#a5f3fc 0%,#22d3ee 40%,#0284c7 100%)",
+  "linear-gradient(120deg,#99f6e4 0%,#34d399 45%,#047857 100%)",
+  "linear-gradient(120deg,#c7d2fe 0%,#818cf8 45%,#4338ca 100%)",
+];
 
 const DOCTOR_SEED: Seed[] = [
-  { id: "priya", name: "Dr Priya Sharma", title: "Emergency physician, rural locum", specialty: "Emergency", specialties: ["Emergency", "General practice"], years: 9, town: "Dubbo", lat: -32.24, lng: 148.62, available: true, bio: "Emergency doctor who has worked across 20+ rural sites in NSW. Happy to do weekend ED cover anywhere west of the Divide.", ahpra: "MED0001234567", hue: 172, workedAt: ["cobar", "walgett"], trainingDone: ["cobar", "walgett"], minRate: 180, maxKm: 600, freeDays: [1, 2, 4, 5, 6, 7, 9, 12, 13, 14] },
-  { id: "james", name: "Dr James O'Connor", title: "Emergency physician", specialty: "Emergency", specialties: ["Emergency"], years: 14, town: "Broken Hill", lat: -31.96, lng: 141.45, available: true, bio: "FACEM. Covers Far West EDs and retrieval shifts.", ahpra: "MED0002345678", hue: 205, workedAt: ["brokenhill"], trainingDone: ["brokenhill"], minRate: 200, maxKm: 900, freeDays: [3, 7, 10, 11] },
-  { id: "liam", name: "Dr Liam Patel", title: "Emergency registrar", specialty: "Emergency", specialties: ["Emergency", "General medicine"], years: 5, town: "Bathurst", lat: -33.42, lng: 149.58, available: true, bio: "Advanced trainee keen on rural ED blocks.", ahpra: "MED0003456789", hue: 260, workedAt: [], trainingDone: [], minRate: 150, maxKm: 800, freeDays: [2, 3, 4, 5, 8] },
-  { id: "aisha", name: "Dr Aisha Rahman", title: "Rural generalist (obstetrics)", specialty: "General practice", specialties: ["General practice", "Obstetrics", "Emergency"], years: 11, town: "Walgett", lat: -30.03, lng: 148.11, available: true, bio: "Rural generalist with advanced skills in obstetrics.", ahpra: "MED0004567890", hue: 330, workedAt: ["walgett", "bourke"], trainingDone: ["walgett", "bourke"], minRate: 170, maxKm: 400, freeDays: [1, 4, 5, 8, 11] },
-  { id: "sarah", name: "Dr Sarah Wilson", title: "General physician", specialty: "General medicine", specialties: ["General medicine"], years: 12, town: "Cobar", lat: -31.49, lng: 145.83, available: true, bio: "General physician doing regional inpatient cover.", ahpra: "MED0005678901", hue: 20, workedAt: ["cobar"], trainingDone: ["cobar"], minRate: 190, maxKm: 500, freeDays: [3, 4, 5, 6, 10] },
-  { id: "tom", name: "Dr Tom Nguyen", title: "Anaesthetist", specialty: "Anaesthetics", specialties: ["Anaesthetics"], years: 16, town: "Orange", lat: -33.27, lng: 149.09, available: false, bio: "Anaesthetist covering regional theatre lists.", ahpra: "MED0006789012", hue: 230, workedAt: ["orange", "dubbo"], trainingDone: ["orange", "dubbo"], minRate: 230, maxKm: 300, freeDays: [5, 6, 12] },
-  { id: "mei", name: "Dr Mei Chen", title: "Radiologist", specialty: "Radiology", specialties: ["Radiology"], years: 10, town: "Dubbo", lat: -32.26, lng: 148.59, available: true, bio: "Radiologist, on-site and teleradiology cover.", ahpra: "MED0007890123", hue: 290, workedAt: ["dubbo"], trainingDone: ["dubbo"], minRate: 220, maxKm: 700, freeDays: [2, 5, 6, 7, 9] },
-  { id: "daniel", name: "Dr Daniel Okafor", title: "Cardiologist", specialty: "Cardiology", specialties: ["Cardiology", "General medicine"], years: 13, town: "Orange", lat: -33.29, lng: 149.11, available: true, bio: "Interventional cardiologist doing regional outreach clinics.", ahpra: "MED0008901234", hue: 0, workedAt: ["orange"], trainingDone: ["orange"], minRate: 240, maxKm: 500, freeDays: [3, 4, 6, 9] },
-  { id: "hannah", name: "Dr Hannah Brooks", title: "Paediatrician", specialty: "Paediatrics", specialties: ["Paediatrics"], years: 8, town: "Tamworth", lat: -31.09, lng: 150.93, available: true, bio: "General paediatrician with neonatal resus experience.", ahpra: "MED0009012345", hue: 45, workedAt: [], trainingDone: [], minRate: 200, maxKm: 700, freeDays: [1, 2, 6, 7, 8] },
-  { id: "ravi", name: "Dr Ravi Kumar", title: "Haematologist", specialty: "Haematology", specialties: ["Haematology", "General medicine"], years: 15, town: "Wagga Wagga", lat: -35.12, lng: 147.37, available: true, bio: "Clinical haematologist, outreach and telehealth clinics.", ahpra: "MED0000123456", hue: 120, workedAt: [], trainingDone: [], minRate: 230, maxKm: 800, freeDays: [4, 5, 6, 11] },
+  {
+    id: "priya", name: "Dr Priya Sharma", title: "Emergency Physician · Rural locum across Western NSW", specialty: "Emergency", specialties: ["Emergency", "General practice"], years: 9, town: "Dubbo", lat: -32.24, lng: 148.62, available: true,
+    bio: "FACEM emergency physician who has worked across 20+ rural sites in NSW. I love small-town EDs, teaching juniors and getting sick patients to the right place fast. Happy to do weekend ED cover anywhere west of the Divide.",
+    ahpra: "MED0001234567", hue: 172, img: "1594824476967-48c8b964273f", cover: COVERS[0], workedAt: ["cobar", "walgett"], trainingDone: ["cobar", "walgett"], minRate: 180, maxKm: 600, freeDays: [1, 2, 4, 5, 6, 7, 9, 12, 13, 14],
+    experience: [
+      { org: "Cobar District Hospital", hospitalId: "cobar", role: "Locum Emergency Physician", from: "Mar 2025", place: "Cobar, NSW" },
+      { org: "Walgett Hospital", hospitalId: "walgett", role: "Locum Emergency Physician", from: "Jul 2024", to: "Feb 2025", place: "Walgett, NSW" },
+      { org: "Westmead Hospital", role: "Emergency Registrar", from: "2019", to: "2024", place: "Sydney, NSW" },
+    ],
+    education: [{ school: "Australasian College for Emergency Medicine", degree: "FACEM", years: "2024" }, { school: "University of Sydney", degree: "MBBS", years: "2011 – 2016" }],
+    skills: ["Airway management", "Point-of-care ultrasound", "Paediatric resuscitation", "Trauma", "Procedural sedation", "Retrieval coordination"],
+  },
+  {
+    id: "james", name: "Dr Arjun Mehta", title: "Emergency Physician · Far West ED and retrieval", specialty: "Emergency", specialties: ["Emergency"], years: 14, town: "Broken Hill", lat: -31.96, lng: 141.45, available: true,
+    bio: "Covers Far West emergency departments and aeromedical retrieval shifts. Interested in remote trauma systems.", ahpra: "MED0002345678", hue: 205, img: "1612349317150-e413f6a5b16d", cover: COVERS[1], workedAt: ["brokenhill"], trainingDone: ["brokenhill"], minRate: 200, maxKm: 900, freeDays: [3, 7, 10, 11],
+    experience: [{ org: "Broken Hill Hospital", hospitalId: "brokenhill", role: "Senior Staff Specialist, Emergency", from: "2018", place: "Broken Hill, NSW" }, { org: "Royal Adelaide Hospital", role: "Emergency Registrar", from: "2012", to: "2018", place: "Adelaide, SA" }],
+    education: [{ school: "University of Adelaide", degree: "MBBS", years: "2005 – 2010" }],
+    skills: ["Trauma", "Retrieval medicine", "Airway management", "Ultrasound"],
+  },
+  {
+    id: "liam", name: "Dr Liam Patel", title: "Emergency Registrar · Keen on rural ED blocks", specialty: "Emergency", specialties: ["Emergency", "General medicine"], years: 5, town: "Bathurst", lat: -33.42, lng: 149.58, available: true,
+    bio: "Advanced trainee in emergency medicine looking for rural ED blocks between terms.", ahpra: "MED0003456789", hue: 260, img: "1622253692010-333f2da6031d", cover: COVERS[3], workedAt: [], trainingDone: [], minRate: 150, maxKm: 800, freeDays: [2, 3, 4, 5, 8],
+    experience: [{ org: "Bathurst Health Service", role: "Emergency Registrar", from: "2023", place: "Bathurst, NSW" }, { org: "Nepean Hospital", role: "Resident Medical Officer", from: "2021", to: "2023", place: "Penrith, NSW" }],
+    education: [{ school: "Western Sydney University", degree: "MBBS", years: "2014 – 2019" }],
+    skills: ["Emergency medicine", "Fracture management", "Suturing"],
+  },
+  {
+    id: "aisha", name: "Dr Aisha Rahman", title: "Rural Generalist · Advanced skills in obstetrics", specialty: "General practice", specialties: ["General practice", "Obstetrics", "Emergency"], years: 11, town: "Walgett", lat: -30.03, lng: 148.11, available: true,
+    bio: "Rural generalist with advanced skills in obstetrics. Delivers babies, runs the clinic and covers ED.", ahpra: "MED0004567890", hue: 330, img: "1770134223774-13b735e29201", cover: COVERS[2], workedAt: ["walgett", "bourke"], trainingDone: ["walgett", "bourke"], minRate: 170, maxKm: 400, freeDays: [1, 4, 5, 8, 11],
+    experience: [{ org: "Walgett Hospital", hospitalId: "walgett", role: "Rural Generalist (VMO)", from: "2020", place: "Walgett, NSW" }, { org: "Bourke District Hospital", hospitalId: "bourke", role: "Locum Rural Generalist", from: "2019", to: "2020", place: "Bourke, NSW" }],
+    education: [{ school: "ACRRM", degree: "FACRRM, Advanced Skills in Obstetrics", years: "2019" }, { school: "University of Newcastle", degree: "BMed", years: "2008 – 2013" }],
+    skills: ["Obstetrics", "Emergency", "Women's health", "Aboriginal health"],
+  },
+  {
+    id: "sarah", name: "Dr Sarah Wilson", title: "General Physician · Regional inpatient cover", specialty: "General medicine", specialties: ["General medicine"], years: 12, town: "Cobar", lat: -31.49, lng: 145.83, available: true,
+    bio: "General physician covering regional inpatient wards and outreach clinics.", ahpra: "MED0005678901", hue: 20, img: "1659353888906-adb3e0041693", cover: COVERS[1], workedAt: ["cobar"], trainingDone: ["cobar"], minRate: 190, maxKm: 500, freeDays: [3, 4, 5, 6, 10],
+    experience: [{ org: "Cobar District Hospital", hospitalId: "cobar", role: "Visiting General Physician", from: "2021", place: "Cobar, NSW" }],
+    education: [{ school: "RACP", degree: "FRACP", years: "2020" }],
+    skills: ["General medicine", "Diabetes", "Heart failure"],
+  },
+  {
+    id: "tom", name: "Dr Omar Siddiqui", title: "Anaesthetist · Regional theatre lists", specialty: "Anaesthetics", specialties: ["Anaesthetics"], years: 16, town: "Orange", lat: -33.27, lng: 149.09, available: false,
+    bio: "Anaesthetist covering regional theatre lists and obstetric epidurals.", ahpra: "MED0006789012", hue: 230, img: "1712215544003-af10130f8eb3", cover: COVERS[3], workedAt: ["orange", "dubbo"], trainingDone: ["orange", "dubbo"], minRate: 230, maxKm: 300, freeDays: [5, 6, 12],
+    experience: [{ org: "Orange Hospital", hospitalId: "orange", role: "Staff Specialist Anaesthetist", from: "2015", place: "Orange, NSW" }],
+    education: [{ school: "ANZCA", degree: "FANZCA", years: "2014" }],
+    skills: ["General anaesthesia", "Regional blocks", "Obstetric anaesthesia"],
+  },
+  {
+    id: "mei", name: "Dr Amara Nwosu", title: "Radiologist · On-site and teleradiology", specialty: "Radiology", specialties: ["Radiology"], years: 10, town: "Dubbo", lat: -32.26, lng: 148.59, available: true,
+    bio: "Radiologist providing on-site and teleradiology cover to Western NSW.", ahpra: "MED0007890123", hue: 290, img: "1784652952101-5a10c5202270", cover: COVERS[0], workedAt: ["dubbo"], trainingDone: ["dubbo"], minRate: 220, maxKm: 700, freeDays: [2, 5, 6, 7, 9],
+    experience: [{ org: "Dubbo Base Hospital", hospitalId: "dubbo", role: "Radiologist", from: "2019", place: "Dubbo, NSW" }],
+    education: [{ school: "RANZCR", degree: "FRANZCR", years: "2018" }],
+    skills: ["CT", "Ultrasound", "Emergency imaging"],
+  },
+  {
+    id: "daniel", name: "Dr Daniel Haddad", title: "Cardiologist · Regional outreach clinics", specialty: "Cardiology", specialties: ["Cardiology", "General medicine"], years: 13, town: "Orange", lat: -33.29, lng: 149.11, available: true,
+    bio: "Interventional cardiologist running regional outreach clinics across the Central West.", ahpra: "MED0008901234", hue: 0, img: "1637059824899-a441006a6875", cover: COVERS[2], workedAt: ["orange"], trainingDone: ["orange"], minRate: 240, maxKm: 500, freeDays: [3, 4, 6, 9],
+    experience: [{ org: "Orange Hospital", hospitalId: "orange", role: "Interventional Cardiologist", from: "2017", place: "Orange, NSW" }],
+    education: [{ school: "RACP", degree: "FRACP (Cardiology)", years: "2016" }],
+    skills: ["Echocardiography", "Coronary angiography", "Heart failure"],
+  },
+  {
+    id: "hannah", name: "Dr Hannah Brooks", title: "Paediatrician · Neonatal resuscitation", specialty: "Paediatrics", specialties: ["Paediatrics"], years: 8, town: "Tamworth", lat: -31.09, lng: 150.93, available: true,
+    bio: "General paediatrician with neonatal resuscitation experience. Happy to cover regional children's wards.", ahpra: "MED0009012345", hue: 45, img: "1673865641073-4479f93a7776", cover: COVERS[1], workedAt: [], trainingDone: [], minRate: 200, maxKm: 700, freeDays: [1, 2, 6, 7, 8],
+    experience: [{ org: "Tamworth Rural Referral Hospital", role: "Paediatrician", from: "2020", place: "Tamworth, NSW" }],
+    education: [{ school: "RACP", degree: "FRACP (Paediatrics)", years: "2019" }],
+    skills: ["Neonatal resuscitation", "General paediatrics", "Child protection"],
+  },
+  {
+    id: "ravi", name: "Dr Kenji Tanaka", title: "Haematologist · Outreach and telehealth", specialty: "Haematology", specialties: ["Haematology", "General medicine"], years: 15, town: "Wagga Wagga", lat: -35.12, lng: 147.37, available: true,
+    bio: "Clinical haematologist running outreach and telehealth clinics for regional patients.", ahpra: "MED0000123456", hue: 120, img: "1560250097-0b93528c311a", cover: COVERS[3], workedAt: [], trainingDone: [], minRate: 230, maxKm: 800, freeDays: [4, 5, 6, 11],
+    experience: [{ org: "Wagga Wagga Base Hospital", role: "Haematologist", from: "2016", place: "Wagga Wagga, NSW" }],
+    education: [{ school: "RACP and RCPA", degree: "FRACP FRCPA", years: "2015" }],
+    skills: ["Transfusion medicine", "Anticoagulation", "Telehealth"],
+  },
+  {
+    id: "ben", name: "Dr Ben Carter", title: "General Physician · Central West", specialty: "General medicine", specialties: ["General medicine", "Emergency"], years: 7, town: "Orange", lat: -33.3, lng: 149.07, available: true,
+    bio: "General physician who also picks up ED shifts. Likes rural rotations.", ahpra: "MED0001122334", hue: 190, img: "1758691463582-11aea602cd4a", cover: COVERS[0], workedAt: ["orange"], trainingDone: ["orange"], minRate: 185, maxKm: 600, freeDays: [3, 4, 5, 9],
+    experience: [{ org: "Orange Hospital", hospitalId: "orange", role: "Advanced Trainee, General Medicine", from: "2022", place: "Orange, NSW" }],
+    education: [{ school: "University of Sydney", degree: "MD", years: "2013 – 2017" }],
+    skills: ["General medicine", "Emergency", "Sepsis"],
+  },
+  {
+    id: "grace", name: "Dr Grace Mensah", title: "Emergency Physician · Locum, open to remote", specialty: "Emergency", specialties: ["Emergency"], years: 6, town: "Sydney", lat: -33.87, lng: 151.21, available: true,
+    bio: "Sydney-based emergency physician who does regular rural locum blocks. Open to remote sites.", ahpra: "MED0002233445", hue: 340, img: "1765005204058-10418f5123c5", cover: COVERS[2], workedAt: [], trainingDone: [], minRate: 200, maxKm: 900, freeDays: [4, 5, 6, 7],
+    experience: [{ org: "Royal Prince Alfred Hospital", role: "Emergency Physician", from: "2023", place: "Sydney, NSW" }],
+    education: [{ school: "ACEM", degree: "FACEM", years: "2023" }],
+    skills: ["Emergency", "Toxicology", "Ultrasound"],
+  },
 ];
 
 export function seedDoctors(): Doctor[] {
-  return DOCTOR_SEED.map(({ freeDays = [], ...d }) => {
+  return DOCTOR_SEED.map(({ freeDays = [], img, ...d }) => {
     const availability: Record<string, "free" | "busy"> = {};
     for (let i = 0; i < 21; i++) availability[addDays(i)] = freeDays.includes(i) ? "free" : i % 3 === 0 ? "busy" : (undefined as never);
     Object.keys(availability).forEach((k) => availability[k] === undefined && delete availability[k]);
     const initials = d.name.replace("Dr ", "").split(" ").map((p) => p[0]).join("").slice(0, 2);
-    return { ...d, initials, availability, busyHours: {} };
+    return { ...d, photo: U(img), initials, availability, busyHours: {} };
   });
 }
 

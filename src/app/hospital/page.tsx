@@ -4,7 +4,7 @@ import { Ambulance, ArrowUpRight, BedDouble, BookOpen, CalendarPlus, Check, Clip
 import Link from "next/link";
 import { useState } from "react";
 import { Eyebrow } from "@/components/HospitalUI";
-import { Avatar, Button, cn } from "@/components/ui";
+import { Avatar, Button, Crest, cn } from "@/components/ui";
 import { DOC_TYPES } from "@/lib/data";
 import { km } from "@/lib/logic";
 import { useStore } from "@/lib/store";
@@ -97,9 +97,9 @@ export default function Overview() {
           <section className="glass tkm-rise rounded-[30px] p-6 md:p-7" style={d(1)}>
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="flex items-center gap-4">
-                <span className="tkm-pop flex size-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#5eead4] via-[#14b8a6] to-[#0e7490] text-xl font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,.5),0_10px_22px_-10px_rgba(15,118,110,.6)]" style={d(3)}>{h.short[0]}</span>
+                <span className="tkm-pop" style={d(3)}><Crest name={h.name} short={h.short} hue={h.hue} size={60} /></span>
                 <div>
-                  <Eyebrow>On Satchel</Eyebrow>
+                  <Eyebrow>On Satchel · {h.motto}</Eyebrow>
                   <p className="text-[26px] leading-tight font-bold tracking-tightest">{h.name}</p>
                 </div>
               </div>
@@ -226,7 +226,7 @@ export default function Overview() {
             <ul className="mt-3 space-y-1">
               {nearby.slice(0, 5).map((x, i) => (
                 <li key={x.id} className="tkm-sub flex items-center gap-3 rounded-2xl p-2 hover:bg-white/70" style={d(i + 4)}>
-                  <Avatar name={x.name} initials={x.initials} hue={x.hue} size={42} online />
+                  <Avatar name={x.name} initials={x.initials} hue={x.hue} photo={x.photo} size={42} online />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[14.5px] font-semibold">{x.name}</p>
                     <p className="truncate text-xs text-muted">{x.specialty} · {km(x, h)} km</p>

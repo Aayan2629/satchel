@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { BedDouble, Minus, Plug, Plus } from "lucide-react";
-import { Card, cn } from "@/components/ui";
+import { Card, Crest, cn } from "@/components/ui";
 import { km } from "@/lib/logic";
 import { useStore } from "@/lib/store";
 
@@ -76,7 +76,7 @@ export default function BedsPage() {
           <tbody>
             {nearby.map((x) => (
               <tr key={x.id} className="border-b border-line last:border-0">
-                <td className="px-5 py-3 font-semibold">{x.name}{x.id === h.referralId && <span className="ml-1.5 rounded-full bg-teal-mist px-2 py-0.5 text-[10px] font-bold text-teal-brand">Referral</span>}</td>
+                <td className="px-5 py-3 font-semibold"><span className="inline-flex items-center gap-2.5"><Crest name={x.name} short={x.short} hue={x.hue} size={30} />{x.name}</span>{x.id === h.referralId && <span className="ml-1.5 rounded-full bg-teal-mist px-2 py-0.5 text-[10px] font-bold text-teal-brand">Referral</span>}</td>
                 <td className="px-3 py-3 text-muted">{km(h, x)} km</td>
                 {types.map((t) => {
                   const ws = wards.filter((w) => w.hospitalId === x.id && w.bedType === t);

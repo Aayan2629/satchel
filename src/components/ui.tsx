@@ -37,24 +37,76 @@ export function Logo({ dark = false, size = "md" }: { dark?: boolean; size?: "sm
   );
 }
 
-export function Avatar({ name, initials, hue, size = 44, ring = false, online }: { name: string; initials: string; hue: number; size?: number; ring?: boolean; online?: boolean }) {
+export function Avatar({ name, initials, hue, size = 44, ring = false, online, photo, open }: { name: string; initials: string; hue: number; size?: number; ring?: boolean; online?: boolean; photo?: string; open?: boolean }) {
+  const [broken, setBroken] = useState(false);
+  const showPhoto = photo && !broken;
   return (
     <span className="relative inline-flex shrink-0" style={{ width: size, height: size }}>
-      <span
-        role="img"
-        aria-label={name}
-        className={cn("flex size-full items-center justify-center rounded-full font-semibold text-white", ring && "ring-4 ring-white")}
-        style={{
-          background: `radial-gradient(120% 120% at 20% 10%, hsl(${hue} 70% 62%), hsl(${(hue + 30) % 360} 55% 36%))`,
-          fontSize: size * 0.36,
-        }}
-      >
-        {initials}
-      </span>
-      {online !== undefined && (
-        <span className={cn("absolute right-0 bottom-0 rounded-full ring-2 ring-white", online ? "bg-emerald-500" : "bg-slate-300")} style={{ width: size * 0.26, height: size * 0.26 }} />
+      {showPhoto ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={photo} alt={name} onError={() => setBroken(true)} loading="lazy" className={cn("size-full rounded-full bg-slate-100 object-cover", ring && "ring-4 ring-white")} />
+      ) : (
+        <span
+          role="img"
+          aria-label={name}
+          className={cn("flex size-full items-center justify-center rounded-full font-semibold text-white", ring && "ring-4 ring-white")}
+          style={{ background: `radial-gradient(120% 120% at 20% 10%, hsl(${hue} 70% 62%), hsl(${(hue + 30) % 360} 55% 36%))`, fontSize: size * 0.36 }}
+        >
+          {initials}
+        </span>
+      )}
+      {open && <OpenRing size={size} />}
+      {online !== undefined && !open && (
+        <span className={cn("absolute right-0 bottom-0 rounded-full ring-2 ring-white", online ? "bg-emerald-500" : "bg-slate-300")} style={{ width: Math.max(10, size * 0.24), height: Math.max(10, size * 0.24) }} />
       )}
     </span>
+  );
+}
+
+/* LinkedIn-style "open to" frame: a green arc with text around the bottom of the photo */
+function OpenRing({ size }: { size: number }) {
+  const r = size / 2 - 2;
+  const id = `arc-${size}`;
+  return (
+    <svg className="pointer-events-none absolute inset-0" width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden>
+      <defs>
+        <path id={id} d={`M ${size / 2 - r * Math.cos(Math.PI / 5)} ${size / 2 + r * Math.sin(Math.PI / 5) * -1 + r * 0.95} A ${r - size * 0.06} ${r - size * 0.06} 0 0 0 ${size / 2 + r * Math.cos(Math.PI / 5)} ${size / 2 + r * Math.sin(Math.PI / 5) * -1 + r * 0.95}`} />
+        <linearGradient id={`g-${id}`} x1="0" x2="1">
+          <stop offset="0" stopColor="#10b981" />
+          <stop offset="1" stopColor="#0d9488" />
+        </linearGradient>
+      </defs>
+      <path d={`M ${size * 0.06} ${size / 2} A ${size * 0.44} ${size * 0.44} 0 0 0 ${size * 0.94} ${size / 2}`} fill="none" stroke={`url(#g-${id})`} strokeWidth={size * 0.13} strokeLinecap="round" />
+      {size >= 80 && (
+        <text fill="#fff" fontSize={size * 0.085} fontWeight={800} letterSpacing={size * 0.004}>
+          <textPath href={`#${id}`} startOffset="50%" textAnchor="middle">#OPENTOSHIFTS</textPath>
+        </text>
+      )}
+    </svg>
+  );
+}
+
+/* a crest for each hospital: our own design, not the hospital's real branding */
+export function Crest({ name, short, hue, size = 44, className }: { name: string; short: string; hue: number; size?: number; className?: string }) {
+  const a = `hsl(${hue} 75% 55%)`;
+  const b = `hsl(${(hue + 25) % 360} 70% 28%)`;
+  const letters = short.replace(/[^A-Za-z ]/g, "").split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+  const gid = `crest-${short.replace(/\W/g, "")}-${size}`;
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" role="img" aria-label={`${name} crest`} className={cn("shrink-0 drop-shadow-[0_6px_10px_rgba(10,46,44,.18)]", className)}>
+      <defs>
+        <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor={a} />
+          <stop offset="1" stopColor={b} />
+        </linearGradient>
+      </defs>
+      <rect x="2" y="2" width="60" height="60" rx="18" fill={`url(#${gid})`} />
+      <rect x="2.5" y="2.5" width="59" height="59" rx="17.5" fill="none" stroke="rgba(255,255,255,.35)" />
+      <path d="M32 12 L46 17 V30 C46 40 39.5 47 32 51 C24.5 47 18 40 18 30 V17 Z" fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.7)" strokeWidth="1.6" />
+      <rect x="29.6" y="19" width="4.8" height="11" rx="1.2" fill="#fff" />
+      <rect x="26.5" y="22.1" width="11" height="4.8" rx="1.2" fill="#fff" />
+      <text x="32" y="43.5" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#fff" letterSpacing=".5" fontFamily="var(--font-dm), sans-serif">{letters}</text>
+    </svg>
   );
 }
 

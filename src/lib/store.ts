@@ -233,6 +233,6 @@ export const useStore = create<State>()(
         reset: () => set(seed()),
       };
     },
-    { name: "satchel-demo-v3", version: 1 },
+    { name: "satchel-demo-v4", version: 1 },
   ),
 );
