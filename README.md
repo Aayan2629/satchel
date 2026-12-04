@@ -14,7 +14,8 @@ npm run dev        # http://localhost:3000
 Optional: real AI. Without a key, the demo uses offline logic that behaves the same.
 
 ```bash
-ANTHROPIC_API_KEY=sk-...   # Claude reads uploaded documents and structures transfer tickets
+ANTHROPIC_API_KEY=sk-...
+NEXT_PUBLIC_MAPKIT_TOKEN=eyJ...   # optional: Apple Maps (MapKit JS token). Without it, maps use OpenStreetMap   # Claude reads uploaded documents and structures transfer tickets
 CLAUDE_MODEL=claude-sonnet-5-5
 ```
 
