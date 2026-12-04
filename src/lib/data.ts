@@ -288,11 +288,24 @@ export function seedDoctors(): Doctor[] {
 
 const issuers: Record<string, string> = {
   ahpra: "Ahpra (Medical Board of Australia)",
-  indemnity: "Demo Mutual Indemnity",
-  police: "Australian Federal Police (demo)",
-  wwcc: "Office of the Children's Guardian (demo)",
-  als: "Resuscitation training provider (demo)",
-  id: "Transport for NSW (demo)",
+  indemnity: "Avant Mutual",
+  police: "Australian Federal Police",
+  wwcc: "Office of the Children's Guardian",
+  als: "Australian Resuscitation Council",
+  id: "Service NSW",
+  workrights: "Department of Home Affairs",
+  hepb: "NSW Health Pathology",
+  mmr: "Australian Immunisation Register",
+  varicella: "Australian Immunisation Register",
+  pertussis: "Australian Immunisation Register",
+  flu: "Australian Immunisation Register",
+  tb: "NSW Health",
+  hand: "Hand Hygiene Australia",
+  fire: "HETI (My Health Learning)",
+  child: "HETI (My Health Learning)",
+  cultural: "HETI (My Health Learning)",
+  medicare: "Services Australia",
+  tax: "Australian Taxation Office",
 };
 
 export function seedDocuments(doctors: Doctor[]): DoctorDocument[] {
@@ -313,7 +326,7 @@ export function seedDocuments(doctors: Doctor[]): DoctorDocument[] {
       }
       const fields: Record<string, string> = {};
       t.fields.forEach((f) => (fields[f] = sampleField(t.id, f, d)));
-      docs.push({ id: `${d.id}-${t.id}`, doctorId: d.id, typeId: t.id, fields, issuer: issuers[t.id], expiry, uploadedAt: uploaded, fileName: `${t.short.toLowerCase().replace(/\s+/g, "-")}.pdf` });
+      docs.push({ id: `${d.id}-${t.id}`, doctorId: d.id, typeId: t.id, fields, issuer: t.id === "degree" ? d.education.find((e) => !/^(ACEM|RACP|ANZCA|RANZCR|ACRRM|Australasian)/.test(e.school))?.school ?? "Australian Medical Council" : t.id === "fellowship" ? d.education.find((e) => /^(ACEM|RACP|ANZCA|RANZCR|ACRRM|Australasian)/.test(e.school))?.school ?? "Specialist college" : issuers[t.id], expiry, uploadedAt: uploaded, fileName: `${t.short.toLowerCase().replace(/\s+/g, "-")}.pdf` });
     }
   }
   return docs;

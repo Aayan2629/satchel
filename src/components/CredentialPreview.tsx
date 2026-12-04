@@ -1,17 +1,18 @@
 "use client";
 
+import { IssuerLogo, IssuerTile } from "@/components/IssuerTile";
 import { BadgeCheck, ShieldCheck } from "lucide-react";
 import { docType } from "@/lib/data";
 import { docStatus, fmtDate } from "@/lib/logic";
 import type { Doctor, DoctorDocument } from "@/lib/types";
 import { Avatar, StatusBadge, cn } from "./ui";
 
-/* how each kind of document looks: our own generic layouts, no real logos */
+// how each kind of document looks, with the issuer logo loaded from their own site
 const LOOK: Record<string, { title: string; kind: "cert" | "card" | "letter"; hue: number; issuer: string }> = {
   ahpra: { title: "Certificate of Registration", kind: "cert", hue: 200, issuer: "Medical Board of Australia" },
   degree: { title: "Testamur", kind: "cert", hue: 350, issuer: "University" },
   fellowship: { title: "Certificate of Fellowship", kind: "cert", hue: 40, issuer: "Specialist College" },
-  indemnity: { title: "Certificate of Insurance", kind: "letter", hue: 215, issuer: "Medical indemnity insurer" },
+  indemnity: { title: "Certificate of Insurance", kind: "letter", hue: 215, issuer: "Avant Mutual" },
   cv: { title: "Curriculum Vitae", kind: "letter", hue: 172, issuer: "Self" },
   referees: { title: "Referee Reports", kind: "letter", hue: 172, issuer: "Referees" },
   id: { title: "Driver Licence", kind: "card", hue: 160, issuer: "Licensing authority" },
@@ -45,7 +46,7 @@ export function CredentialPreview({ doc, doctor, compact = false }: { doc: Docto
           <div className="relative flex h-full flex-col p-4" style={{ background: `linear-gradient(135deg, ${soft}, #fff 60%)` }}>
             <div className="flex items-center justify-between">
               <p className="text-[10px] font-bold tracking-widest uppercase" style={{ color: accent }}>{issuer}</p>
-              <span className="size-6 rounded-md" style={{ background: `linear-gradient(135deg, hsl(${look.hue} 70% 55%), ${accent})` }} />
+              <IssuerLogo typeId={doc.typeId} issuer={doc.issuer} size={26} />
             </div>
             <p className="mt-1 text-[15px] font-extrabold tracking-tight">{look.title}</p>
             <div className="mt-auto flex items-end gap-3">
@@ -61,7 +62,8 @@ export function CredentialPreview({ doc, doctor, compact = false }: { doc: Docto
           </div>
         ) : look.kind === "cert" ? (
           <div className="relative m-2 rounded-lg border-[3px] border-double p-5 text-center" style={{ borderColor: accent }}>
-            <p className="text-[10px] font-bold tracking-[0.25em] uppercase" style={{ color: accent }}>{issuer}</p>
+            <div className="flex justify-center"><IssuerLogo typeId={doc.typeId} issuer={doc.issuer} size={34} /></div>
+            <p className="mt-2 text-[10px] font-bold tracking-[0.25em] uppercase" style={{ color: accent }}>{issuer}</p>
             <p className="mt-3 font-serif text-[20px] leading-tight font-semibold italic">{look.title}</p>
             <p className="mt-3 text-[11px] text-black/55">This is to certify that</p>
             <p className="mt-1 font-serif text-[19px] font-semibold">{doctor.name}</p>
@@ -83,7 +85,7 @@ export function CredentialPreview({ doc, doctor, compact = false }: { doc: Docto
           <div className="relative p-5">
             <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: `hsl(${look.hue} 40% 85%)` }}>
               <div className="flex items-center gap-2">
-                <span className="size-7 rounded-lg" style={{ background: `linear-gradient(135deg, hsl(${look.hue} 70% 55%), ${accent})` }} />
+                <IssuerTile typeId={doc.typeId} issuer={doc.issuer} size={30} />
                 <p className="text-[11px] font-bold tracking-wide uppercase" style={{ color: accent }}>{issuer}</p>
               </div>
               <p className="text-[10px] text-black/45">Ref {doc.id.slice(-6).toUpperCase()}</p>

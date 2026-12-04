@@ -120,7 +120,7 @@ export default function DoctorProfile() {
             <p className="flex items-center gap-2 text-[15px] font-bold text-amber-700"><AlertTriangle className="size-4" /> Needs your attention</p>
             {attention.map(({ t, doc, s }) => (
               <Link key={t.id} href={`/doctor/documents/${t.id}`} className="mt-2 flex items-center gap-3 rounded-xl bg-amber-50 p-3">
-                <IssuerTile typeId={t.id} />
+                <IssuerTile typeId={t.id} issuer={doc?.issuer} />
                 <div className="min-w-0 flex-1">
                   <p className="text-[14px] font-semibold">{t.name}</p>
                   <p className="text-[12.5px] text-amber-700">{s === "missing" ? "Missing, needed to work" : s === "expired" ? `Expired ${fmtDate(doc!.expiry!)}` : `Expires in ${daysUntil(doc!.expiry!)} days`}</p>
@@ -200,7 +200,7 @@ export default function DoctorProfile() {
                 const s = docStatus(doc);
                 return (
                   <motion.li key={t.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex gap-3 py-3">
-                    <IssuerTile typeId={t.id} />
+                    <IssuerTile typeId={t.id} issuer={doc?.issuer} />
                     <div className="min-w-0 flex-1">
                       <p className="text-[15px] leading-tight font-semibold">{t.name}</p>
                       <p className="text-[13px]">{doc!.issuer ?? (t.category === "Immunisations" ? "Pathology report" : t.category === "Certificates and training" ? "Training provider" : "Uploaded document")}</p>

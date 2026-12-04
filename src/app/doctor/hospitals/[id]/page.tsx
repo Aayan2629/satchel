@@ -1,5 +1,6 @@
 "use client";
 
+import { IssuerTile } from "@/components/IssuerTile";
 import { AnimatePresence, motion } from "framer-motion";
 import { BookOpen, Check, ChevronLeft, ChevronRight, CircleAlert, Clock, FileSearch, PartyPopper, Search, Send } from "lucide-react";
 import Link from "next/link";
@@ -110,8 +111,11 @@ export default function HospitalDetail() {
                     const bad = i.state === "missing" || i.state === "expired" || i.state === "expires-before-shift";
                     return (
                       <motion.div key={i.type.id} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: idx * 0.04 }} className="flex items-center gap-3 border-b border-line px-4 py-3 last:border-0">
-                        <span className={cn("flex size-7 shrink-0 items-center justify-center rounded-full", bad ? "bg-amber-100 text-amber-700" : "bg-emerald-500 text-white")}>
-                          {bad ? <CircleAlert className="size-4" /> : <Check className="size-4" strokeWidth={3} />}
+                        <span className="relative">
+                          <IssuerTile typeId={i.type.id} issuer={i.doc?.issuer} size={38} />
+                          <span className={cn("absolute -right-1.5 -bottom-1.5 flex size-[18px] items-center justify-center rounded-full ring-2 ring-white", bad ? "bg-amber-400 text-white" : "bg-emerald-500 text-white")}>
+                            {bad ? <CircleAlert className="size-3" /> : <Check className="size-3" strokeWidth={3} />}
+                          </span>
                         </span>
                         <div className="min-w-0 flex-1">
                           <p className="text-[14px] font-semibold">{i.type.name}</p>

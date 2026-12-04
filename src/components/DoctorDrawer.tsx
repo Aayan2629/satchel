@@ -1,5 +1,6 @@
 "use client";
 
+import { IssuerTile } from "@/components/IssuerTile";
 import { BadgeCheck, MapPin } from "lucide-react";
 import { checklistItems, docStatus, fmtDate, km } from "@/lib/logic";
 import { useStore } from "@/lib/store";
@@ -29,7 +30,7 @@ export function DoctorDrawer({ doctorId, onClose, shiftDate }: { doctorId: strin
             <div className="overflow-hidden rounded-2xl border border-line">
               {checklistItems(documents, d.id, h, shiftDate).map((i) => (
                 <div key={i.type.id} className="flex items-center justify-between border-b border-line px-4 py-2.5 text-sm last:border-0">
-                  <span className="font-medium">{i.type.name}</span>
+                  <span className="flex items-center gap-2.5 font-medium"><IssuerTile typeId={i.type.id} issuer={i.doc?.issuer} size={26} /> {i.type.name}</span>
                   {i.state === "expires-before-shift" ? <StatusBadge status="expiring" small label="Expires before shift" /> : <StatusBadge status={i.state === "ok" ? "verified" : (i.state as "expiring" | "expired" | "missing")} small />}
                 </div>
               ))}

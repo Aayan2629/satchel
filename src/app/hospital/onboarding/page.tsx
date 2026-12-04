@@ -1,5 +1,6 @@
 "use client";
 
+import { IssuerTile } from "@/components/IssuerTile";
 import { motion } from "framer-motion";
 import { BookOpen, Check, CircleAlert, ClipboardCheck, ShieldCheck } from "lucide-react";
 import { useState } from "react";
@@ -136,7 +137,7 @@ function Pack({ row, onApprove }: { row: { c: Checklist; d: Doctor; items: Retur
           <div className="space-y-2">
             {bad.map((i) => (
               <div key={i.type.id} className="flex items-center justify-between rounded-2xl bg-amber-50 p-3 ring-1 ring-amber-200">
-                <span className="flex items-center gap-2 text-sm font-semibold"><CircleAlert className="size-4 text-amber-600" /> {i.type.name}</span>
+                <span className="flex items-center gap-2.5 text-sm font-semibold"><IssuerTile typeId={i.type.id} issuer={i.doc?.issuer} size={30} /> {i.type.name}</span>
                 <span className="text-xs font-semibold text-amber-800">{i.state === "missing" ? "Missing" : i.state === "expired" ? "Expired" : `Expires ${fmtDate(i.doc!.expiry!)}, before the shift ends`}</span>
               </div>
             ))}
@@ -149,7 +150,7 @@ function Pack({ row, onApprove }: { row: { c: Checklist; d: Doctor; items: Retur
         <div className="overflow-hidden rounded-2xl border border-line">
           {ok.map((i) => (
             <div key={i.type.id} className="flex items-center justify-between border-b border-line px-4 py-2.5 text-sm last:border-0">
-              <span className="flex items-center gap-2"><Check className="size-4 text-emerald-600" strokeWidth={3} /> {i.type.name}</span>
+              <span className="flex items-center gap-2.5"><IssuerTile typeId={i.type.id} issuer={i.doc?.issuer} size={28} /> {i.type.name} <Check className="size-3.5 text-emerald-600" strokeWidth={3} /></span>
               {i.state === "expiring" ? <StatusBadge status="expiring" small /> : <span className="text-xs text-muted">{i.doc?.expiry ? `to ${fmtDate(i.doc.expiry, { month: "short", year: "numeric" })}` : "On file"}</span>}
             </div>
           ))}
