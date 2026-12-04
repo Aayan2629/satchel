@@ -18,6 +18,11 @@ export const SCHOOL_DOMAIN: Record<string, string> = {
   RACP: "racp.edu.au", "RACP and RCPA": "racp.edu.au", ANZCA: "anzca.edu.au", RANZCR: "ranzcr.com", ACRRM: "acrrm.org.au",
 };
 
+// sites whose favicon is too small, so we use the logo from their own page
+const DIRECT: Record<string, { src: string; bg: string }> = {
+  "afp.gov.au": { src: "https://www.afp.gov.au/themes/custom/subthemes/afp/logo.png", bg: "#0b2545" },
+};
+
 export const logoUrl = (domain: string) => `https://www.google.com/s2/favicons?domain=${domain}&sz=128`;
 
 export function issuerDomain(typeId: string, issuer?: string) {
@@ -34,6 +39,15 @@ export function IssuerTile({ typeId, issuer, size = 48 }: { typeId: string; issu
     return (
       <span className="flex shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#5eead4] via-[#14b8a6] to-[#0e7490] font-extrabold text-white shadow-[inset_0_1px_0_rgba(255,255,255,.35)]" style={{ width: size, height: size, fontSize: size * 0.27 }}>
         {MONO[typeId] ?? typeId.slice(0, 2).toUpperCase()}
+      </span>
+    );
+  }
+  const direct = DIRECT[domain];
+  if (direct) {
+    return (
+      <span className="flex shrink-0 items-center justify-center rounded-xl shadow-[0_4px_12px_-6px_rgba(10,46,44,.35)]" style={{ width: size, height: size, background: direct.bg }} title={domain}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={direct.src} alt="" className="object-contain" style={{ width: size * 0.82, height: size * 0.82 }} onError={() => setFailed(true)} />
       </span>
     );
   }
@@ -56,6 +70,7 @@ export function IssuerLogo({ typeId, issuer, size = 22 }: { typeId: string; issu
   const domain = issuerDomain(typeId, issuer);
   const [failed, setFailed] = useState(false);
   if (!domain || failed) return null;
+  if (DIRECT[domain]) return <IssuerTile typeId={typeId} issuer={issuer} size={size + 6} />;
   // eslint-disable-next-line @next/next/no-img-element
   return <img src={logoUrl(domain)} alt="" width={size} height={size} className="shrink-0 rounded object-contain" onLoad={(e) => e.currentTarget.naturalWidth <= 16 && setFailed(true)} onError={() => setFailed(true)} />;
 }
