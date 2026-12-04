@@ -91,7 +91,7 @@ function OpenRing({ size }: { size: number }) {
 
 /* a crest for each hospital: our own design, not the hospital's real branding */
 // map maths for a small town map under each hospital
-const TILE_Z = 12;
+const TILE_Z = 14;
 export function tileOf(lat: number, lng: number, z = TILE_Z) {
   const n = 2 ** z;
   const x = ((lng + 180) / 360) * n;
@@ -115,7 +115,7 @@ export function TownMap({ lat, lng, width, height, z = TILE_Z, className, pin = 
       <span className="absolute" style={{ left, top, width: T * 3, height: T * 3 }}>
         {tiles.map(([X, Y, i, j]) => (
           // eslint-disable-next-line @next/next/no-img-element
-          <img key={`${X}-${Y}`} src={`https://a.basemaps.cartocdn.com/rastertiles/voyager/${z}/${X}/${Y}@2x.png`} alt="" draggable={false} className="absolute max-w-none select-none" style={{ left: i * T, top: j * T, width: T, height: T }} />
+          <img key={`${X}-${Y}`} src={`https://tile.openstreetmap.org/${z}/${X}/${Y}.png`} alt="" draggable={false} className="absolute max-w-none select-none" style={{ left: i * T, top: j * T, width: T, height: T, filter: "saturate(.75) brightness(1.03)" }} />
         ))}
       </span>
       {pin && (

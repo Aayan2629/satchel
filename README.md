@@ -54,4 +54,4 @@ Open `/doctor` and `/hospital` in two tabs. They share state through localStorag
 
 ## Stack
 
-Next.js 15, Tailwind CSS 4, Framer Motion, Zustand, Leaflet (CARTO tiles), lucide icons. Dashboard glass styling ported from the Tampkit staff app.
+Next.js 15, Tailwind CSS 4, Framer Motion, Zustand, Leaflet (OpenStreetMap tiles), lucide icons. Dashboard glass styling ported from the Tampkit staff app.
