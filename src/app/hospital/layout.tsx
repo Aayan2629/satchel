@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Ambulance, ArrowRight, BedDouble, Building2, ChevronsUpDown, ClipboardCheck, LayoutGrid, LogOut, MessageCircle, Network, Plus, RotateCcw, Search, Send, Smartphone, UserRound } from "lucide-react";
+import { Ambulance, ArrowRight, BedDouble, Building2, ClipboardCheck, LayoutGrid, LogOut, MessageCircle, Network, Plus, RotateCcw, Search, Send, Smartphone, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -38,12 +38,11 @@ const TITLES: Record<string, [string, string]> = {
 export default function HospitalLayout({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const hydrated = useHydrated();
-  const { me, hospitals, checklists, tickets, threads, setMe, reset } = useStore();
+  const { me, hospitals, checklists, tickets, threads, reset } = useStore();
   const unread = threads.filter((t) => t.hospitalId === me.hospitalId).reduce((a, t) => a + t.unreadHospital, 0);
   const h = hospitals.find((x) => x.id === me.hospitalId);
   const toReview = checklists.filter((c) => c.hospitalId === me.hospitalId && c.submitted && !c.approved).length;
   const incoming = tickets.filter((t) => t.toHospitalId === me.hospitalId && !t.closed && t.step < 2).length;
-  const [switcher, setSwitcher] = useState(false);
   const [wide, setWide] = useState(false);
   const [cmd, setCmd] = useState(false);
   const [newShift, setNewShift] = useState(false);
@@ -63,44 +62,20 @@ export default function HospitalLayout({ children }: { children: React.ReactNode
   return (
     <div className="hd-shell min-h-dvh text-night lg:grid lg:grid-cols-[108px_1fr]">
       {/* sidebar: icons only, opens on hover (Tampkit staff app pattern) */}
-      <aside className="sticky top-0 z-40 hidden h-dvh lg:block" onMouseEnter={() => setWide(true)} onMouseLeave={() => { setWide(false); setSwitcher(false); }} onFocus={() => setWide(true)}>
+      <aside className="sticky top-0 z-40 hidden h-dvh lg:block" onMouseEnter={() => setWide(true)} onMouseLeave={() => setWide(false)} onFocus={() => setWide(true)}>
         <motion.div
           animate={{ width: wide ? 272 : 84 }}
           transition={{ type: "spring", stiffness: 260, damping: 30, mass: 0.9 }}
           className="glass-rail tkm-head absolute top-3 bottom-3 left-3 flex flex-col overflow-hidden rounded-[30px] p-3 text-night"
           style={wide ? { background: "linear-gradient(180deg,rgba(255,255,255,.95),rgba(240,253,250,.93))", boxShadow: "0 30px 70px -24px rgba(27,22,38,.38), inset 0 1px 0 #fff" } : undefined}
         >
-          {/* hospital switcher */}
-          <div className="relative">
-            <button onClick={() => setSwitcher((v) => !v)} className="chip-glass flex w-full cursor-pointer items-center gap-2.5 rounded-2xl p-2 text-left transition hover:bg-white" aria-haspopup="listbox" aria-expanded={switcher}>
-              {hydrated && h ? <Crest name={h.name} short={h.short} hue={h.hue} size={38} /> : <span className="size-[38px]" />}
-              <span className={cn("min-w-0 flex-1 transition-all duration-300", wide ? "opacity-100" : "-translate-x-2 opacity-0")}>
-                <span className="block truncate text-[14px] font-bold whitespace-nowrap">{hydrated && h ? h.name : "\u00a0"}</span>
-                <span className="block truncate text-[11px] whitespace-nowrap text-muted">{hydrated && h ? h.district : ""}</span>
-              </span>
-              <ChevronsUpDown className={cn("size-4 shrink-0 text-muted transition-opacity", wide ? "opacity-100" : "opacity-0")} />
-            </button>
-            <AnimatePresence>
-              {switcher && wide && hydrated && (
-                <motion.ul initial={{ opacity: 0, y: -6, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -6 }} role="listbox" className="absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-2xl bg-white/95 p-1.5 shadow-lift ring-1 ring-black/5 backdrop-blur-xl">
-                  {hospitals.map((x) => (
-                    <li key={x.id}>
-                      <button
-                        onClick={() => {
-                          setMe({ hospitalId: x.id });
-                          setSwitcher(false);
-                          toast(`Switched to ${x.name}`, "info");
-                        }}
-                        className={cn("flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2 py-1.5 text-left text-sm hover:bg-lavender-mist", x.id === me.hospitalId && "bg-lavender-mist")}
-                      >
-                        <Crest name={x.name} short={x.short} hue={x.hue} size={30} />
-                        <span className="flex-1 truncate font-semibold">{x.name}</span>
-                      </button>
-                    </li>
-                  ))}
-                </motion.ul>
-              )}
-            </AnimatePresence>
+          {/* signed-in hospital */}
+          <div className="chip-glass flex w-full items-center gap-2.5 rounded-2xl p-2">
+            {hydrated && h ? <Crest name={h.name} short={h.short} hue={h.hue} size={38} /> : <span className="size-[38px]" />}
+            <span className={cn("min-w-0 flex-1 transition-all duration-300", wide ? "opacity-100" : "-translate-x-2 opacity-0")}>
+              <span className="block truncate text-[14px] font-bold whitespace-nowrap">{hydrated && h ? h.name : "\u00a0"}</span>
+              <span className="block truncate text-[11px] whitespace-nowrap text-muted">{hydrated && h ? h.district : ""}</span>
+            </span>
           </div>
 
           <nav className="mt-4 space-y-1" aria-label="Hospital dashboard">
@@ -192,7 +167,7 @@ export default function HospitalLayout({ children }: { children: React.ReactNode
 
 function CommandPalette({ open, onClose, onNewShift }: { open: boolean; onClose: () => void; onNewShift: () => void }) {
   const router = useRouter();
-  const { doctors, hospitals, setMe } = useStore();
+  const { doctors } = useStore();
   const [q, setQ] = useState("");
   const [i, setI] = useState(0);
   const input = useRef<HTMLInputElement>(null);
@@ -209,11 +184,10 @@ function CommandPalette({ open, onClose, onNewShift }: { open: boolean; onClose:
       ...NAV.map((n) => ({ group: "Go to", label: n.label, Icon: n.Icon, run: () => router.push(n.href) })),
       { group: "Actions", label: "Create a new shift", Icon: Plus, run: onNewShift },
       ...doctors.filter((d) => d.available).map((d) => ({ group: "Doctors", label: `${d.name} · ${d.specialty}`, Icon: UserRound, run: () => router.push("/hospital/find") })),
-      ...hospitals.map((h) => ({ group: "Switch hospital", label: h.name, Icon: Building2, run: () => setMe({ hospitalId: h.id }) })),
     ];
     const s = q.toLowerCase().trim();
     return s ? all.filter((x) => x.label.toLowerCase().includes(s)) : all;
-  }, [q, doctors, hospitals, router, onNewShift, setMe]);
+  }, [q, doctors, router, onNewShift]);
 
   const run = (n: number) => {
     items[n]?.run();
@@ -245,7 +219,7 @@ function CommandPalette({ open, onClose, onNewShift }: { open: boolean; onClose:
                   if (e.key === "Enter") run(i);
                   if (e.key === "Escape") onClose();
                 }}
-                placeholder="Search pages, doctors, hospitals…"
+                placeholder="Search pages and doctors…"
                 className="h-14 flex-1 bg-transparent text-[16px] outline-none"
               />
               <kbd className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-500">Esc</kbd>

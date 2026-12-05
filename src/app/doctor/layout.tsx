@@ -47,7 +47,6 @@ export default function DoctorLayout({ children }: { children: React.ReactNode }
             <Link href="/hospital" target="_blank" className="inline-flex items-center gap-2 rounded-full bg-night px-4 py-2.5 text-sm font-semibold text-white hover:bg-black">
               <Monitor className="size-4" /> Open hospital dashboard
             </Link>
-            <Link href="/start?as=doctor" className="text-sm font-semibold text-violet-ink hover:underline">Switch doctor</Link>
             <button
               onClick={() => {
                 reset();
