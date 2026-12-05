@@ -263,7 +263,7 @@ function Sides() {
           <p className="text-sm font-semibold text-lavender">For hospitals · on your desktop</p>
           <h3 className="mt-3 text-3xl font-bold tracking-tightest">Find the right doctor in minutes</h3>
           <ul className="mt-6 space-y-3.5 text-white/85">
-            {["A live map of available doctors near you", "Ranked by fit, with the reason shown", "Shortlist, then request with one tap. Urgent goes to your top three", "Onboarding packs arrive complete. Review only what's flagged", "Bed board and transfer tickets in one place", "Match the week fills many shifts at once"].map((t) => (
+            {["A live map of available doctors near you", "Ranked by fit, with the reason shown", "Shortlist, then request with one tap. Urgent goes to your top three", "Onboarding packs arrive complete. Review only what's flagged", "Bed board and transfer tickets in one place"].map((t) => (
               <li key={t} className="flex gap-3"><Check className="mt-0.5 size-5 shrink-0 text-lavender" />{t}</li>
             ))}
           </ul>
