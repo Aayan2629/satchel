@@ -36,7 +36,7 @@ export function seedTransfers(): { tickets: TransferTicket[]; notifications: App
     patientLabel: "70 to 79 F · Bed 4",
     reason: "No CT scanner at Bourke. Clot-busting treatment only works within 4.5 hours of onset.",
     vitals: [{ label: "HR", value: "88" }, { label: "BP", value: "178/96", flag: true }, { label: "SpO2", value: "97%" }, { label: "GCS", value: "14" }],
-    findings: ["Face, arm and speech deficits", "Blood sugar normal", "On no blood thinners"],
+    findings: ["Face, arm and speech deficits", "Blood sugar 6.2 mmol/L", "No blood thinners, confirmed with her GP medication list and family"],
     team: [
       { role: "Stroke physician", ready: true },
       { role: "CT scanner held", ready: true },
@@ -48,8 +48,8 @@ export function seedTransfers(): { tickets: TransferTicket[]; notifications: App
     windowMins: 220,
     isbar: {
       situation: "Female aged 70 to 79 with suspected stroke. Right-sided weakness and slurred speech, started 50 minutes before the ticket.",
-      background: "No medicines given yet. On no blood thinners. Allergies: Nil known.",
-      assessment: "Latest obs at 08:25: HR 88, BP 178/96, SpO2 97%, GCS 14. Face, arm and speech deficits. Blood sugar normal.",
+      background: "No medicines given yet. No blood thinners, confirmed with her GP medication list and family. Allergies: Nil known.",
+      assessment: "Latest obs at 08:25: HR 88, BP 178/96, SpO2 97%, GCS 14. Face, arm and speech deficits. Blood sugar 6.2 mmol/L.",
       recommendation: "No CT scanner at Bourke. Clot-busting treatment only works within 4.5 hours of onset. Needs the stroke team and a medical bed. Aeromedical retrieval.",
     },
     approvedBy: "Dr Sam Donegan",
