@@ -9,26 +9,12 @@ import { DOC_TYPES } from "@/lib/data";
 import { km } from "@/lib/logic";
 import { useStore } from "@/lib/store";
 
-function greeting() {
-  const h = new Date().getHours();
-  return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
-}
-
-function ago(iso: string) {
-  const s = Math.round((Date.now() - new Date(iso).getTime()) / 1000);
-  if (s < 60) return "just now";
-  if (s < 3600) return `${Math.floor(s / 60)}m ago`;
-  if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
-  return `${Math.floor(s / 86400)}d ago`;
-}
-
 const d = (n: number) => ({ "--d": `${n * 0.06}s` }) as React.CSSProperties;
 
 export default function Overview() {
-  const { me, hospitals, doctors, shifts, requests, checklists, tickets, wards, notifications } = useStore();
+  const { me, hospitals, doctors, shifts, requests, checklists, tickets, wards } = useStore();
   const h = hospitals.find((x) => x.id === me.hospitalId)!;
   const [hideDone, setHideDone] = useState(false);
-  const open = shifts.filter((s) => s.hospitalId === h.id && s.status === "open");
   const myWards = wards.filter((w) => w.hospitalId === h.id);
   const free = myWards.reduce((a, w) => a + w.free, 0);
   const total = myWards.reduce((a, w) => a + w.total, 0);
@@ -36,7 +22,6 @@ export default function Overview() {
   const toReview = checklists.filter((c) => c.hospitalId === h.id && c.submitted && !c.approved);
   const incoming = tickets.filter((t) => t.toHospitalId === h.id && !t.closed);
   const pending = requests.filter((r) => r.status === "pending" && shifts.find((s) => s.id === r.shiftId)?.hospitalId === h.id);
-  const feed = notifications.filter((n) => n.to === `hospital:${h.id}`).slice(0, 6);
   const referral = hospitals.find((x) => x.id === h.referralId);
 
   const steps = [
@@ -49,7 +34,6 @@ export default function Overview() {
   ];
   const doneCount = steps.filter((s) => s.done).length;
   const allDone = doneCount === steps.length;
-  const today = new Date().toLocaleDateString("en-AU", { weekday: "long", day: "numeric", month: "long" });
 
   const tiles = [
     { href: "/hospital/onboarding", Icon: ClipboardList, k: "Doctors must give you", v: `${h.requiredDocs.length} documents`, s: `of ${DOC_TYPES.length} Satchel tracks` },
@@ -60,35 +44,6 @@ export default function Overview() {
 
   return (
     <div className="space-y-5">
-      {/* the overview banner: the glass card */}
-      <section className="hero-glass tkm-rise relative overflow-hidden rounded-[30px] px-7 py-8 md:px-10 md:py-10">
-        <div className="relative flex flex-wrap items-end justify-between gap-8">
-          <div className="min-w-0">
-            <p className="text-acc text-[12.5px] font-bold tracking-[0.16em] uppercase">{today}</p>
-            <h2 className="mt-3 text-[40px] leading-[1.02] font-bold tracking-tightest md:text-[56px]">
-              {greeting()}, {h.name}
-            </h2>
-            <div className="mt-5 flex flex-wrap gap-2 text-[14px] font-medium">
-              <span className="chip-glass inline-flex items-center gap-2 rounded-full px-4 py-1.5"><span className="size-2 rounded-full bg-ok" /> {h.emergencyLevel}</span>
-              <span className="chip-glass rounded-full px-4 py-1.5">{open.length} open shift{open.length === 1 ? "" : "s"}</span>
-              <span className="chip-glass rounded-full px-4 py-1.5">{free} beds free</span>
-            </div>
-          </div>
-          <div className="flex gap-9 md:gap-14">
-            {[
-              [nearby.length, "doctors nearby"],
-              [toReview.length, "packs to review"],
-              [incoming.length, "transfers in"],
-            ].map(([n, l], i) => (
-              <div key={l as string} className="tkm-pop" style={d(i + 3)}>
-                <p className="text-[64px] leading-none font-bold tracking-tightest">{n}</p>
-                <p className="mt-1.5 text-[15px] text-muted">{l}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-5">
           {/* hospital profile */}
@@ -196,27 +151,6 @@ export default function Overview() {
 
         <div className="space-y-5">
           <section className="glass tkm-rise rounded-[28px] p-5" style={d(2)}>
-            <div className="flex items-center justify-between">
-              <p className="text-[18px] font-bold tracking-tight">Live activity</p>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-ok/10 px-2.5 py-1 text-xs font-bold text-ok"><span className="size-1.5 rounded-full bg-ok" /> Live</span>
-            </div>
-            {feed.length === 0 ? (
-              <p className="mt-6 mb-4 text-center text-sm text-muted">Starts quiet. Requests, packs and transfers show up here as doctors respond.</p>
-            ) : (
-              <ul className="mt-3 space-y-1">
-                {feed.map((n, i) => (
-                  <li key={n.id} className="tkm-sub" style={d(i + 3)}>
-                    <Link href={n.href ?? "#"} className="flex gap-3 rounded-2xl p-2.5 hover:bg-white/70">
-                      <span className="mt-1.5 size-2 shrink-0 rounded-full bg-violet" />
-                      <span className="min-w-0 flex-1 text-[13.5px] leading-snug">{n.text}</span>
-                      <span className="shrink-0 text-[11px] text-muted">{ago(n.at)}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-          <section className="glass tkm-rise rounded-[28px] p-5" style={d(3)}>
             <div className="flex items-center justify-between">
               <p className="text-[18px] font-bold tracking-tight">Available near you</p>
               <Link href="/hospital/find" className="text-acc text-sm font-bold hover:underline">See all</Link>
