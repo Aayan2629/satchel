@@ -11,6 +11,7 @@ import { identifyLines } from "@/lib/handover";
 import { fmtMins } from "@/lib/patients";
 import { useStore } from "@/lib/store";
 import { TICKET_STEPS, type TransferTicket } from "@/lib/types";
+import { ContactsCard, Tracker } from "@/components/TransferFlow";
 
 const DoctorMap = dynamic(() => import("@/components/DoctorMap"), { ssr: false, loading: () => <div className="shimmer h-full w-full" /> });
 
@@ -143,15 +144,11 @@ function TicketRow({ t, incoming }: { t: TransferTicket; incoming: boolean }) {
               </div>
             )}
 
-            {/* tracker */}
-            <ol className="mt-5 grid grid-cols-6 gap-1.5">
-              {TICKET_STEPS.slice(0, 6).map((s, i) => (
-                <li key={s}>
-                  <motion.div className={cn("h-1.5 rounded-full", i <= t.step ? "bg-violet" : "bg-slate-200")} initial={false} animate={{ scaleX: 1 }} />
-                  <p className={cn("mt-1.5 text-[11px] leading-tight font-semibold", i <= t.step ? "text-night" : "text-slate-400")}>{s}</p>
-                </li>
-              ))}
-            </ol>
+            {/* FR-11.5: the same tracker the sending doctor sees */}
+            <div className="mt-5">
+              <Tracker t={t} />
+            </div>
+            {!t.closed && <ContactsCard to={to} className="mt-4" />}
 
             {!t.closed && !t.team && (
               <div className="mt-4 flex flex-wrap gap-4 text-xs font-semibold text-muted">

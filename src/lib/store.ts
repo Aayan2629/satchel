@@ -5,7 +5,7 @@ import { persist } from "zustand/middleware";
 import { HOSPITALS, WARDS, seedDoctors, seedDocuments, seedShifts } from "./data";
 import { type Message, type Thread, STAFF, msg, seedThreads, welcomeMessages } from "./messages";
 import { DEFAULT_WEIGHTS, scoreDoctor, transferTargets, uid, type Weights } from "./logic";
-import type { AppNotification, Checklist, Doctor, DoctorDocument, Hospital, Shift, ShiftRequest, TransferTicket, Ward } from "./types";
+import type { AppNotification, Checklist, Doctor, DoctorDocument, FlowTask, Hospital, Shift, ShiftRequest, TransferTicket, Ward } from "./types";
 
 interface State {
   doctors: Doctor[];
@@ -40,6 +40,7 @@ interface State {
   approveChecklist: (id: string) => void;
   createTicket: (t: Omit<TransferTicket, "id" | "ref" | "step" | "timeline" | "declinedBy" | "createdAt" | "closed"> & { ref?: string }) => string;
   advanceTicket: (id: string) => void;
+  tickTask: (id: string, task: FlowTask, by: string) => void;
   noBed: (id: string) => void;
   teamReady: (id: string, index: number) => void;
   sendMessage: (threadId: string, from: Message["from"], text: string) => void;
@@ -281,6 +282,19 @@ export const useStore = create<State>()(
           post((x) => x.ticketId === id, () => ({ id: uid("th"), kind: "transfer", doctorId: t.doctorId, hospitalId: t.toHospitalId, title: H(t.toHospitalId).short, ticketId: id }), said ? [msg("hospital", said)] : [msg("system", labels[step])]);
           notify(`doctor:${t.doctorId}`, `Transfer ${t.ref}: ${labels[step]}.`, "/doctor/transfer");
           notify(`hospital:${t.fromHospitalId}`, `Transfer ${t.ref} to ${H(t.toHospitalId).short}: ${labels[step]}.`, "/hospital/transfers");
+        },
+        tickTask: (id, task, by) => {
+          const t = get().tickets.find((x) => x.id === id);
+          if (!t || t.closed) return;
+          const undo = !!t.done?.[task];
+          const done = { ...t.done };
+          if (undo) delete done[task];
+          else done[task] = { at: now(), by };
+          set((s) => ({ tickets: s.tickets.map((x) => (x.id === id ? { ...x, done } : x)) }));
+          if (undo) return;
+          const label = { advice: "Critical care advice sought", acc: "Aeromedical Control Centre called", bedManager: "Bed manager notified", portal: "Submitted in the Patient Flow Portal", family: "Family told" }[task];
+          post((x) => x.ticketId === id, () => ({ id: uid("th"), kind: "transfer", doctorId: t.doctorId, hospitalId: t.toHospitalId, title: H(t.toHospitalId).short, ticketId: id }), [msg("system", label)]);
+          if (task === "bedManager") notify(`hospital:${t.toHospitalId}`, `Bed manager: transfer ${t.ref} from ${H(t.fromHospitalId).short} needs a ${t.bedType.toLowerCase()} bed.`, "/hospital/transfers");
         },
         sendMessage: (threadId, from, text) => {
           const m = msg(from, text);
