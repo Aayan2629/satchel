@@ -92,7 +92,6 @@ function symbolFor(short: string): keyof typeof SYMBOLS {
 export function HospitalLogo({ name, short, hue, size = 44, className }: { name: string; short: string; hue: number; size?: number; className?: string }) {
   const id = useId().replace(/:/g, "");
   const sym = SYMBOLS[symbolFor(short)];
-  const badge = Math.round(size * 0.34);
   const a = `hsl(${hue} 72% 46%)`;
   const b = `hsl(${(hue + 28) % 360} 68% 30%)`;
   return (
@@ -117,16 +116,6 @@ export function HospitalLogo({ name, short, hue, size = 44, className }: { name:
         </defs>
         {sym(`url(#hl-${id})`)}
       </svg>
-      {size >= 34 && (
-        <span
-          className="absolute flex items-center justify-center rounded-full ring-2 ring-white"
-          style={{ width: badge, height: badge, right: -badge * 0.24, bottom: -badge * 0.24, background: `linear-gradient(135deg, ${a}, ${b})` }}
-        >
-          <svg viewBox="0 0 12 12" width={badge * 0.56} height={badge * 0.56} aria-hidden>
-            <path d="M4.6 1h2.8v3.6H11v2.8H7.4V11H4.6V7.4H1V4.6h3.6z" fill="#fff" />
-          </svg>
-        </span>
-      )}
     </span>
   );
 }
