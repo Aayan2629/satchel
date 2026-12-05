@@ -319,9 +319,10 @@ export const useStore = create<State>()(
     },
     {
       name: "satchel-demo-v8",
-      version: 3,
+      version: 4,
       // v2: Dr Ben Carter became a medical oncologist, and Orange Hospital lists oncology
       // v3: Bourke's request to Sam for its weekend ED shift
+      // v4: Sam lives in North Bourke, close to Bourke District Hospital
       migrate: (persisted, version) => {
         const s = persisted as State;
         if (version < 2) {
@@ -336,6 +337,20 @@ export const useStore = create<State>()(
           if (req) {
             s.requests = [req, ...s.requests];
             s.notifications = [bourkeNotice(s.shifts.find((x) => x.id === req.shiftId)!.date), ...s.notifications];
+          }
+        }
+        if (version < 4) {
+          const home = seedDoctors().find((d) => d.id === "sam");
+          if (home) {
+            s.doctors = s.doctors.map((d) => (d.id === "sam" ? { ...d, town: home.town, lat: home.lat, lng: home.lng } : d));
+            const sam = s.doctors.find((d) => d.id === "sam")!;
+            s.requests = s.requests.map((r) => {
+              const shift = s.shifts.find((x) => x.id === r.shiftId);
+              const hospital = shift && s.hospitals.find((h) => h.id === shift.hospitalId);
+              if (r.doctorId !== "sam" || r.status !== "pending" || !shift || !hospital) return r;
+              const m = scoreDoctor(sam, shift, hospital, s.documents);
+              return { ...r, score: m.score, reason: m.reason };
+            });
           }
         }
         return s;

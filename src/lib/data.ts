@@ -188,7 +188,7 @@ export const COVERS = [
 
 const DOCTOR_SEED: Seed[] = [
   {
-    id: "sam", name: "Dr Sam Donegan", title: "Emergency Physician · Rural locum across Western NSW", specialty: "Emergency", specialties: ["Emergency", "General practice"], years: 9, town: "Dubbo", lat: -32.24, lng: 148.62, available: true,
+    id: "sam", name: "Dr Sam Donegan", title: "Emergency Physician · Rural locum across Western NSW", specialty: "Emergency", specialties: ["Emergency", "General practice"], years: 9, town: "North Bourke", lat: -30.04, lng: 145.95, available: true,
     bio: "FACEM emergency physician who has worked across 20+ rural sites in NSW. I love small-town EDs, teaching juniors and getting sick patients to the right place fast. Happy to do weekend ED cover anywhere west of the Divide.",
     ahpra: "MED0001234567", hue: 172, img: "/doctors/sam-donegan.png", cover: COVERS[0], workedAt: ["cobar", "walgett"], trainingDone: ["cobar", "walgett"], minRate: 180, maxKm: 600, freeDays: [1, 2, 4, 5, 6, 7, 9, 12, 13, 14],
     experience: [
