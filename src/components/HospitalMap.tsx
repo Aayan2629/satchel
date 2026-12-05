@@ -7,6 +7,7 @@ import { VIOLET, pinSvg, type HospitalPin, type Me } from "./hospitalPins";
 
 type Props = { pins: HospitalPin[]; me: Me; selected: string | null; onSelect: (id: string) => void };
 
+const APPLE_TOKEN = process.env.NEXT_PUBLIC_MAPKIT_TOKEN;
 const GOOGLE_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
 
 /* push pins that sit almost on the same spot a little apart, in pixels */
@@ -24,8 +25,93 @@ function nudges(pins: HospitalPin[], me: Me) {
 const meHtml = (me: Me) =>
   `<div class="satchel-me"><span class="satchel-me-pulse"></span><span class="satchel-me-dot" style="${me.photo ? `background-image:url('${me.photo}')` : ""}">${me.photo ? "" : me.initials}</span><span class="satchel-me-tag">You</span></div>`;
 
+/* Apple Maps first, then Google Maps, then OpenStreetMap when no key is set */
 export default function HospitalMap(props: Props) {
+  if (APPLE_TOKEN) return <AppleHospitalMap {...props} token={APPLE_TOKEN} />;
   return GOOGLE_KEY ? <GoogleHospitalMap {...props} apiKey={GOOGLE_KEY} /> : <LeafletHospitalMap {...props} />;
+}
+
+/* Apple Maps through MapKit JS, used when NEXT_PUBLIC_MAPKIT_TOKEN is set */
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type MK = any;
+let appleLoad: Promise<MK> | null = null;
+
+function loadApple(token: string): Promise<MK> {
+  const w = window as unknown as { mapkit?: MK; __satchelMapKit?: () => void };
+  if (!appleLoad) {
+    appleLoad = new Promise((resolve, reject) => {
+      w.__satchelMapKit = () => {
+        w.mapkit.init({ authorizationCallback: (done: (t: string) => void) => done(token), language: "en-AU" });
+        resolve(w.mapkit);
+      };
+      const s = document.createElement("script");
+      s.src = "https://cdn.apple-mapkit.com/mk/5.x.x/mapkit.core.js";
+      s.crossOrigin = "anonymous";
+      s.async = true;
+      s.dataset.callback = "__satchelMapKit";
+      s.dataset.libraries = "map,annotations";
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+  return appleLoad;
+}
+
+const html = (markup: string) => {
+  const d = document.createElement("div");
+  d.innerHTML = markup;
+  return d.firstElementChild as HTMLElement;
+};
+
+function AppleHospitalMap({ pins, me, selected, onSelect, token }: Props & { token: string }) {
+  const el = useRef<HTMLDivElement>(null);
+  const map = useRef<MK>(null);
+  const anns = useRef<MK[]>([]);
+  const [failed, setFailed] = useState(false);
+  const off = useMemo(() => nudges(pins, me), [pins, me]);
+
+  useEffect(() => {
+    let live = true;
+    loadApple(token)
+      .then((mapkit) => {
+        if (!live || !el.current) return;
+        const first = !map.current;
+        if (first) {
+          map.current = new mapkit.Map(el.current, { showsCompass: mapkit.FeatureVisibility.Hidden, showsMapTypeControl: false, showsZoomControl: true, showsPointsOfInterest: false, colorScheme: mapkit.Map.ColorSchemes.Light });
+          map.current.addAnnotation(
+            new mapkit.Annotation(new mapkit.Coordinate(me.lat, me.lng), () => html(meHtml(me)), { title: "", anchorOffset: new DOMPoint(0, 23), displayPriority: 1000, enabled: false }),
+          );
+        }
+        anns.current.forEach((a) => map.current.removeAnnotation(a));
+        anns.current = pins.map((p) => {
+          const { svg } = pinSvg(p, p.id === selected);
+          const [dx, dy] = off[p.id];
+          const main = p.main ? `<span class="satchel-pin-main">Main</span>` : "";
+          const a = new mapkit.Annotation(
+            new mapkit.Coordinate(p.lat, p.lng),
+            () => {
+              const node = html(`<div class="satchel-pin" style="cursor:pointer">${svg}${main}</div>`);
+              node.addEventListener("click", () => onSelect(p.id));
+              return node;
+            },
+            { anchorOffset: new DOMPoint(dx, 2 + dy), displayPriority: p.id === selected ? 900 : p.kind === "urgent" ? 800 : 700, calloutEnabled: false },
+          );
+          return a;
+        });
+        map.current.addAnnotations(anns.current);
+        if (first) map.current.showItems(anns.current, { padding: new mapkit.Padding(56, 48, 56, 48) });
+      })
+      .catch(() => live && setFailed(true));
+    return () => {
+      live = false;
+    };
+  }, [token, pins, me, selected, onSelect, off]);
+
+  useEffect(() => () => map.current?.destroy?.(), []);
+
+  if (failed) return <LeafletHospitalMap pins={pins} me={me} selected={selected} onSelect={onSelect} />;
+  return <div ref={el} className="h-full w-full" />;
 }
 
 /* Google Maps, used when NEXT_PUBLIC_GOOGLE_MAPS_API_KEY is set */
