@@ -1,6 +1,6 @@
 # Satchel: Product Requirements Document (PRD)
 
-Version 1.0, Fri 4 Dec 2026  
+Version 1.3, Sat 5 Dec 2026 (adds staying current, rural referral pathways, paramedics, AI calls, and Australian data residency and compliance)  
 Hacks of Kindness (MLAI x Web Directions), rural healthcare brief  
 Challenge owner: Dr Anu G
 
@@ -9,6 +9,8 @@ Challenge owner: Dr Anu G
 ### 1.1 One-liner
 
 Satchel is "LinkedIn for doctors": a verified profile that belongs to the doctor and works across every hospital. Doctors stop redoing the same paperwork at each new site, hospitals find and onboard the right doctor fast, and patient transfers take one ticket instead of 5 to 8 calls.
+
+Approval stays with each hospital. Satchel's job is keeping the doctor's file current everywhere, so nobody has to chase it.
 
 ### 1.2 Why the name
 
@@ -19,18 +21,41 @@ Dr Anu's brief says "nothing stays with the doctor". With Satchel, everything tr
 - Credentialling: 3 to 5 hours of paperwork and 2 to 4 weeks of approval, repeated from zero at every hospital.
 - Protocols: every hospital has its own, spread across hundreds of PDFs (1,000+ at one hospital).
 - Transfers: 5 to 8 phone calls to move one sick patient, repeating the same story on every call.
+- Rural care runs as hub and spoke. A small hospital stabilises the patient and sends them to its one big referral hospital (in Western NSW: Dubbo, Orange or Bathurst). If more care is needed, the patient goes on to a city hospital (for example Westmead). Small hospitals don't send patients sideways to other small hospitals.
 - Dr Anu has worked across 30+ facilities and paid this cost every time.
 - Root cause: nothing stays with the doctor.
 
-### 1.4 Goals
+### 1.4 Approval vs staying current
 
-- **G1** Cut time to first shift at a new hospital from weeks to days.
-- **G2** Cut doctor paperwork per hospital from 3 to 5 hours to about 10 minutes.
-- **G3** Let a hospital find and book a suitable doctor in minutes.
-- **G4** Replace 5 to 8 transfer calls with one ticket.
-- **G5** Store no patient records.
+Credentialling is already mostly one-time at each hospital. A doctor isn't re-approved for every shift. It just isn't forever, for three reasons.
 
-### 1.5 Success metrics (what we measure in a pilot)
+1. The evidence expires
+- Ahpra registration lasts 12 months. Every doctor renews by 30 September each year, or after a one-month late period their name comes off the register.
+- Indemnity insurance, police and child checks, immunisations and training certificates all have their own expiry dates.
+- A file that was true two years ago may not be true today, so hospitals have to keep checking.
+
+2. The doctor changes
+- They learn new skills, or stop doing a procedure and lose recent practice.
+- Ahpra can put conditions on a registration, and complaints or health issues happen.
+- Scope is also reviewed when the doctor or the hospital wants to change it.
+
+3. The hospital changes
+- Scope of practice is what a doctor may do at this hospital. If a hospital closes its theatre or opens a new service, what's safe there changes too.
+- Some states (for example WA) also run an unscheduled review when something comes up, separate from the regular renewal.
+
+So there are two things:
+- The decision (scope at this hospital): made roughly once per hospital, then reviewed about every 5 years or when something changes. The 5-year figure comes from one NSW health district's procedure and is not yet confirmed in the national standard (see Q5).
+- The evidence (documents and checks): has to stay current all the time.
+
+Satchel doesn't replace the decision. It owns the evidence: it watches every expiry date, reminds the doctor before Ahpra renewal or before indemnity runs out, re-checks the register, and sends every hospital the updated file without anyone chasing. By the review, the committee's file is already complete.
+
+Pitch line: "Approval stays with the hospital. Keeping it current is on us."
+
+### 1.5 Goals
+
+G1. Cut time to first shift at a new hospital from weeks to days. G2. Cut doctor paperwork per hospital from 3 to 5 hours to about 10 minutes. G3. Let a hospital find and book a suitable doctor in minutes. G4. Replace 5 to 8 transfer calls with one ticket. G5. Store no patient records. G6. Keep every doctor's file current at every hospital they work at, with nobody chasing paperwork.
+
+### 1.6 Success metrics (what we measure in a pilot)
 
 - Time to first shift (Dr Anu's own measure)
 - Doctor time spent per hospital onboarding
@@ -38,8 +63,10 @@ Dr Anu's brief says "nothing stays with the doctor". With Satchel, everything tr
 - Time from shift request to accepted
 - Calls or messages per patient transfer
 - Time from transfer request to bed confirmed
+- Documents that lapse while a doctor is working (target: zero)
+- Admin emails or calls spent chasing expired documents
 
-### 1.6 Judging criteria this PRD is built around (total 50)
+### 1.7 Judging criteria this PRD is built around (total 50)
 
 - Innovation 5: improves meaningfully on current alternatives
 - Usefulness 10: real user need, material problem
@@ -54,17 +81,20 @@ The MVP has two user types only.
 
 ### 2.1 Doctor (phone app)
 
-**Persona:** Dr Priya, emergency doctor and rural locum. Works short stints at different rural hospitals, moves between towns, hates redoing forms.
-
-**Needs:** one profile that's always ready, clear alerts before anything expires, shift offers that suit her, and a fast way to transfer a patient.
+Persona: Dr Priya, emergency doctor and rural locum. Works short stints at different rural hospitals, moves between towns, hates redoing forms.
+Needs: one profile that's always ready, clear alerts before anything expires, shift offers that suit her, and a fast way to transfer a patient.
 
 ### 2.2 Hospital (desktop dashboard)
 
-**Persona:** the medical administration or credentialling officer at a small rural hospital. Needs cover fast, wants complete and verified paperwork, and wants to see at a glance who is ready.
+Persona: the medical administration or credentialling officer at a small rural hospital. Needs cover fast, wants complete and verified paperwork, and wants to see at a glance who is ready.
 
-### 2.3 Not users
+### 2.3 Retrieval and transport (ambulance view)
 
-Patients have no accounts and no records in Satchel. Nurses, paramedics and specialists receive transfer tickets through a link but do not need full accounts in the MVP.
+NSW Ambulance (including its Aeromedical Control Centre) and the Royal Flying Doctor Service are a separate organisation, not a hospital. They are their own party type in Satchel: they see the transfer tickets they're on, confirm transport, and sign off the bedside handover. For the MVP this is a simple ticket view opened from a link.
+
+### 2.4 Not users
+
+Patients have no accounts and no records in Satchel. Receiving specialists, bed managers and ward nurses receive transfer tickets through a link and do not need full accounts in the MVP.
 
 ## 3. Scope
 
@@ -82,6 +112,9 @@ Patients have no accounts and no records in Satchel. Nurses, paramedics and spec
 - Protocol search with source citations
 - Bed board
 - Transfer tickets from a voice note, with a status tracker
+- Rural referral pathways (small hospital to its referral hospital, with backups)
+- Ambulance view on the transfer ticket
+- AI phone calls (ElevenLabs) to the bed manager, paramedics and ward nurse in charge
 - Gale-Shapley "Match the week" for multiple shifts
 
 ### 3.2 Out of scope (mention in the pitch only)
@@ -93,14 +126,17 @@ Patients have no accounts and no records in Satchel. Nurses, paramedics and spec
 - Native iPhone app (web first)
 - Payments and pricing
 - Patient accounts or patient records
+- Real connection to NSW Ambulance or the NSW Patient Flow Portal transfer requests (mocked)
+- States other than NSW (each runs its own retrieval system; the demo follows NSW)
 
 ### 3.3 Data
 
 All synthetic: fictional doctors, hospitals, protocol PDFs and transfer cases. No real patient or doctor data.
 
-## 4. Functional requirements
+## 4. Functional Requirements
 
-Each requirement has an ID so it can be turned into a GitHub issue. **Priority:** P0 = must have for the demo, P1 = should have, P2 = nice to have.
+Each requirement has an ID so it can be turned into a GitHub issue.
+Priority: P0 = must have for the demo, P1 = should have, P2 = nice to have.
 
 ### 4.1 Landing website and sign-in
 
@@ -115,12 +151,12 @@ Each requirement has an ID so it can be turned into a GitHub issue. **Priority:*
 - **FR-2.2** (P0) Document library grouped into: Core credentials, Identity and right to work, Checks, Immunisations and training, Admin.
 - **FR-2.3** (P0) Each document has: file, extracted fields, issuer, expiry date, and a status of Verified, Expiring soon, Expired or Missing, shown as green, amber, red or grey badges.
 - **FR-2.4** (P0) Progress bar split into "Required to work" and "Optional". Optional items never block anything.
-- **FR-2.5** (P0) Upload by photo or file. AI reads the document and fills in the fields. The doctor confirms or edits each field before saving.
-- **FR-2.6** (P1) Ahpra registration checked against a mocked public register.
+- **FR-2.5** (P0) Upload by photo or file. AI reads the document and fills in the fields. The doctor confirms or edits each field before saving, using the read-then-approve pattern (FR-11.2b).
+- **FR-2.6** (P1) Ahpra registration checked against a mocked public register when added, then re-checked automatically (see FR-8.8).
 - **FR-2.7** (P1) Step-by-step onboarding, one question per screen, skippable optional steps, LinkedIn style.
+- **FR-2.8** (P1) Any conditions on the doctor's registration are shown on the profile and passed to every joined hospital.
 
-**Documents the profile supports:**
-
+Documents the profile supports:
 - Core: Ahpra registration (with any conditions), primary medical degree, specialist fellowship or training status, medical indemnity insurance, CV, two or three referees
 - Identity and right to work: passport or driver's licence, citizenship or visa, ID badge photo
 - Checks: National Police Check, Working With Children Check
@@ -141,12 +177,14 @@ Each requirement has an ID so it can be turned into a GitHub issue. **Priority:*
 
 - **FR-4.1** (P0) Basics: name, address, health district or private group, type and size, beds, services and specialties, emergency care level, key contacts.
 - **FR-4.2** (P0) Onboarding requirements: the documents it requires (picked from the doctor document list), mandatory training, immunisation rules, scope of practice templates, orientation pack.
-- **FR-4.3** (P1) Credentialling details: committee dates, fast-track for urgent cover, which credentials it accepts from other hospitals.
+- **FR-4.3** (P1) Credentialling details: committee dates, fast-track for urgent cover, which credentials it accepts from other hospitals, and how often scope is reviewed (default 5 years, editable).
 - **FR-4.4** (P0) Protocol library: upload PDFs, mark which ones a new doctor must read and acknowledge.
 - **FR-4.5** (P1) Clinical info: escalation pathways, referral hospital, retrieval contacts, what's available and when (pathology, imaging, theatres, specialists on call, telehealth), medicines on site.
 - **FR-4.6** (P1) "Your first day" practical info: medical records system and login setup, phone numbers, rosters and handover times, accommodation, travel, car hire, ID badge, keys, parking, Wi-Fi, food, dress code, emergency codes, evacuation map, interpreters, local Aboriginal health service, nearest town.
 - **FR-4.7** (P0) Required vs Optional split and progress bar, same as doctors.
 - **FR-4.8** (P1) Open shifts list: dates, specialty, rate.
+- **FR-4.9** (P0) Referral pathway: the hospital's level (small, regional referral or city), its default referral hospital, one or more backup referral hospitals, and the city hospital above that. Small hospitals never list other small hospitals as transfer destinations.
+- **FR-4.10** (P0) Transfer contacts: the on-call specialist, bed manager or patient flow team, and the nurse in charge of each ward, with phone numbers. These are used to pre-fill tickets and AI calls.
 
 ### 4.5 Find and book a doctor
 
@@ -182,15 +220,26 @@ Each requirement has an ID so it can be turned into a GitHub issue. **Priority:*
 - **FR-7.5** (P0) The doctor submits one complete pack.
 - **FR-7.6** (P0) Admin dashboard lists doctors as Ready, Flagged or Missing items. Opening a pack shows verified items and only the flagged ones to review.
 - **FR-7.7** (P0) Admin approves in one click. The credentialling committee still makes the final decision (human sign-off).
+- **FR-7.8** (P0) Approval is made once per hospital, not per shift. After that, Satchel keeps the file current (section 4.8) and the doctor can take more shifts there without a new pack.
+- **FR-7.9** (P1) Each approval stores its scope review date. Before it's due, the hospital and doctor are reminded, and the committee gets an up-to-date pack with only the changes since last approval.
 
-### 4.8 Expiry alerts
+### 4.8 Staying current (expiry alerts and re-checks)
+
+This is the core of the product. Approval is the hospital's job; keeping the evidence current is Satchel's.
+
 
 - **FR-8.1** (P0) Every document with an expiry date is tracked.
-- **FR-8.2** (P1) Reminders 90, 60, 30 and 7 days before expiry, by push notification and email (in-app notifications for the demo).
+- **FR-8.2** (P0) Reminders 90, 60, 30 and 7 days before expiry, by push notification and email (in-app notifications for the demo).
+- **FR-8.2a** (P0) Ahpra renewal reminder ahead of the 30 September deadline, with a stronger warning during the one-month late period before the name comes off the register.
 - **FR-8.3** (P0) Badge turns amber when expiring soon, red when expired.
 - **FR-8.4** (P0) One tap from the alert opens upload; AI reads the new expiry date.
 - **FR-8.5** (P0) When a shift is requested, check every required document is valid until the shift ends. If not, both doctor and hospital see a warning banner before accepting.
 - **FR-8.6** (P1) If a required document expires, the doctor shows as "Not ready" for new shifts, and joined hospitals see it on their dashboard.
+- **FR-8.7** (P0) When the doctor renews a document, every hospital they've joined gets the updated file automatically. No forms, no emails, no chasing.
+- **FR-8.8** (P1) The Ahpra register is re-checked automatically (mocked for the demo), for example after 30 September and on a regular schedule. Any change in status or new conditions alerts the doctor and every joined hospital.
+- **FR-8.9** (P1) Doctor changes: when the doctor adds a new skill or procedure, stops doing one, or makes a new declaration (complaint, condition, health issue), Satchel asks them to update their profile and flags it to joined hospitals for a scope review.
+- **FR-8.10** (P2) Hospital changes: when a hospital changes its services (for example closes its theatre or opens a new service), doctors whose scope depends on that service are flagged for review.
+- **FR-8.11** (P1) Each hospital's dashboard shows an "Up to date" status per doctor, with a log of what changed and when.
 
 ### 4.9 Protocol search
 
@@ -203,19 +252,27 @@ Each requirement has an ID so it can be turned into a GitHub issue. **Priority:*
 
 - **FR-10.1** (P0) Each ward shows free and taken beds, for example "ICU: 2 of 6 free", with plus and minus buttons.
 - **FR-10.2** (P0) When a transfer ticket reaches "Bed confirmed", the receiving hospital's count drops by one automatically.
-- **FR-10.3** (P1) When creating a transfer, show nearby hospitals with the right bed type free.
-- **FR-10.4** (P1) Receiving hospital can tap "No bed available"; the ticket moves to the next hospital on the list.
-
-**Future:** read bed counts from existing systems (Patient Flow Portal in NSW, SystemView in Queensland, Kyra Flow, Alcidion, TeleTracking), following the IHE Bed Management (BED) profile. Only counts per ward, never patient details.
+- **FR-10.3** (P1) When creating a transfer, show the referral hospital and its backups with the right bed type free. Only bigger hospitals' beds matter for transfers.
+- **FR-10.4** (P0) Receiving hospital can tap "No bed available" (or say no on the AI call); the ticket moves to the next backup referral hospital, never sideways to another small hospital.
+Future: read bed counts from existing systems (Patient Flow Portal in NSW, SystemView in Queensland, Kyra Flow, Alcidion, TeleTracking), following the IHE Bed Management (BED) profile. Only counts per ward, never patient details.
 
 ### 4.11 Transfer tickets
 
-- **FR-11.1** (P0) Doctor taps "Transfer patient". The app pre-fills the hospital's referral hospital, retrieval service and on-call contacts from the hospital profiles.
+- **FR-11.1** (P0) Doctor taps "Transfer patient". The ticket goes to the hospital's default referral hospital (FR-4.9), with retrieval service and on-call contacts pre-filled from the hospital profiles.
 - **FR-11.2** (P0) Doctor records one short voice summary. AI turns it into a structured ticket and removes names, dates of birth and other identifying details.
+- **FR-11.2a** (P0) The ticket follows the ISBAR handover structure (Identify, Situation, Background, Assessment, Recommendation), the clinical handover format used in NSW hospitals, in line with the national Communicating for Safety standard. "Identify" carries the hospitals, the doctor and the reference number, never the patient's identity.
+- **FR-11.2b** (P0) Read-then-approve: the doctor must approve the ticket before anything is sent or any call is made. Each ISBAR section is shown in turn and must be opened or scrolled through; the Approve button stays disabled until every section has been seen. Then one click approves. The same pattern applies to AI-filled document fields and to the receiving doctor's Accept.
 - **FR-11.3** (P0) The ticket holds only: urgency, age range, main problem, what's needed (bed type, equipment, specialty), transport needed, and the sending hospital's own reference number.
-- **FR-11.4** (P0) Sent at once to the receiving specialist, the retrieval or ambulance team and the nurses.
-- **FR-11.5** (P0) Shared status tracker: Requested, Accepted, Bed confirmed, Transport booked, On the way, Arrived, Closed.
-- **FR-11.6** (P1) If not accepted within a set time, escalate to the next hospital or on-call contact.
+- **FR-11.4** (P0) The ticket is shared with every party by link: receiving specialist, bed manager, ambulance (NSW Ambulance control centre or RFDS) and the receiving ward's nurse in charge. Everyone sees the same ticket, so nobody repeats the story.
+- **FR-11.4a** (P0) Urgency decides the order. Time-urgent: the ambulance control centre is notified first, because in NSW it finds the bed and coordinates the transfer. Non-urgent: the hospitals agree a bed first, then the ambulance is booked.
+- **FR-11.4b** (P0) Call sequence shown as a checklist on the ticket, each with one-tap dialling and pre-filled numbers:
+  1. Doctor to doctor (real call): sending doctor gives the clinical handover to the receiving specialist, who taps Accept (first approval).
+  2. Bed manager (AI call): confirms a bed, which sets Bed confirmed (second approval) and drops the bed count.
+  3. Paramedics (AI call): books transport, which sets Transport booked. Comes first if time-urgent.
+  4. Ward nurse in charge (AI call): heads-up on what's coming and when, which sets Ward ready. Nurses work by ward, so the call goes to the specific ward.
+- **FR-11.4c** (P0) Handover sign-offs are always by people: at the bedside the sending team and the paramedics both tap to confirm handover (responsibility passes to the retrieval team), and on arrival the ward nurse taps Arrived.
+- **FR-11.5** (P0) Shared status tracker: Requested, Accepted, Bed confirmed, Transport booked, Ward ready, Retrieval team at bedside (handover signed), On the way, Arrived, Closed.
+- **FR-11.6** (P1) If not accepted within a set time, escalate to the next backup referral hospital or on-call contact.
 - **FR-11.7** (P0) On close, clinical details are deleted; only the timeline is kept for reporting.
 - **FR-11.8** (P0) The full medical record is never stored. It stays in the hospital's own system and My Health Record.
 
@@ -224,12 +281,28 @@ Each requirement has an ID so it can be turned into a GitHub issue. **Priority:*
 - **FR-12.1** (P0) In-app notifications for: shift requests, accept or decline, expiry warnings, checklist approved, transfer status changes.
 - **FR-12.2** (P2) Push and email delivery.
 
-## 5. Non-functional requirements
+### 4.13 AI phone calls (ElevenLabs)
+
+- **FR-13.0** (P0) Every AI call opens by saying it's an automated call from Satchel, on behalf of the named sending doctor and hospital, before anything else. It uses a natural, realistic ElevenLabs voice, and reads the ticket in ISBAR order.
+- **FR-13.1** (P0) Once the receiving doctor taps Accept, Satchel places the bed manager, paramedic and ward nurse calls at the same time using an ElevenLabs voice agent over Twilio, with the ticket details passed into the call.
+- **FR-13.2** (P0) The AI reads out only the de-identified ticket: hospitals, urgency, age range, main problem, what's needed, timing and the sending hospital's reference number. Never a patient's name.
+- **FR-13.3** (P0) Each answer updates the tracker: yes ticks the matching step; no (for example no bed) moves the ticket to the next backup referral hospital and calls again.
+- **FR-13.4** (P0) If asked a clinical question, the AI says the doctor will call back and alerts the sending doctor. It never gives clinical advice.
+- **FR-13.5** (P0) The AI never approves anything. Accept, handover and arrival are always tapped by people.
+- **FR-13.6** (P1) Every call is logged (who, when, outcome). Call recording is off by default; if ever turned on, everyone on the call is told at the start, because NSW law limits recording private conversations.
+- **FR-13.7** (P1) If a call isn't answered, retry once, then show a "Call manually" button to the sending team.
+
+## 5. Non-Functional Requirements
 
 - **NFR-1** Privacy: the doctor owns their profile and chooses which hospitals see it. Location only while "Available for shifts" is on.
 - **NFR-2** No patient records: transfer tickets carry no identifying details and are deleted after closing.
-- **NFR-3** Security: documents encrypted in transit and at rest; role-based access (doctor, hospital admin); every view and approval logged in an audit trail.
-- **NFR-4** Data residency: Australian hosting as a design goal (not built for the demo).
+- **NFR-3** Security: documents encrypted in transit and at rest; role-based access (doctor, hospital admin, ambulance); every view and approval logged in an audit trail (NFR-15).
+- **NFR-4** Data residency: all data is stored and processed in Australia.
+  - Database, auth and file storage: Supabase in the Sydney region (ap-southeast-2). Backups stay with the project; avoid writing personal details into logs.
+  - AI (Claude): through Amazon Bedrock using the Australian (au.) cross-region profile, called from Sydney, which keeps inference within Sydney and Melbourne. Not the global profile, which can route anywhere.
+  - Phone numbers: Twilio with Australian regional routing (au1).
+  - Gap: ElevenLabs data residency is offered only in some regions (EU, India, Singapore) and only on Enterprise, so it has no Australian option today. Mitigations: only the de-identified ticket is ever sent to ElevenLabs; its agent uses Claude on Bedrock AU as a custom LLM, so the AI reasoning stays in Australia; Zero Retention Mode so nothing is stored; recording off. Revisit if ElevenLabs adds Australia, or switch to an Australian-hosted voice provider (see Q8).
+  - For the demo: only synthetic data, so residency is shown in the architecture slide.
 - **NFR-5** Human in the loop: AI-extracted fields are confirmed by the doctor; approval is always by a person.
 - **NFR-6** Explainability: every ranking and flag shows its reason.
 - **NFR-7** Cost: a few cents of AI per document; no hospital IT integration needed to start.
@@ -237,16 +310,19 @@ Each requirement has an ID so it can be turned into a GitHub issue. **Priority:*
 - **NFR-9** Accessibility: large touch targets, readable contrast, plain language, works one-handed on a phone.
 - **NFR-10** Responsive: doctor app designed for phone width; hospital dashboard for desktop.
 - **NFR-11** Reliability for the demo: seeded demo data and a reset button, so the demo can be run again from the start.
+- **NFR-12** AI calls: no identifying patient details spoken, no clinical advice, people make every approval, and the doctor-to-doctor handover is always a real call.
+- **NFR-13** Privacy law: designed for the Australian Privacy Principles and NSW health records law (Health Records and Information Privacy Act 2002). Doctors' documents are collected for credentialling only and shared only with hospitals the doctor chooses.
+- **NFR-14** Not a medical device: Satchel is administration and logistics only (credentials, scheduling, beds, transport, calls). It never diagnoses, recommends treatment or triages patients. Protocol search only quotes the hospital's own documents with the source. Software that makes clinical recommendations can count as a medical device regulated by the TGA, so any feature like that is out of scope.
+- **NFR-15** Audit trail: every tap, approval, document change, call and status change is time-stamped in an append-only log in the back end. This full log is not shown in the app; users only see a short timeline on each ticket (for example "Bed confirmed 9:42 pm").
+- **NFR-16** Fallback: if the AI calls, the phone line or Satchel itself fails, every ticket shows the contact numbers with "Call manually" buttons, and the normal phone process carries on. Satchel never becomes the only way to transfer a patient.
 
 ## 6. Screens
 
-**Website**
-
+Website
 - **S1** Landing page (hero, how it works, features, Q&A, Get started)
 - **S2** Choose doctor or hospital, then sign in or sign up
 
-**Doctor app (phone)**
-
+Doctor app (phone)
 - **S3** My profile (photo, specialty, badges, document tiles, progress bar)
 - **S4** Add or renew document (photo upload, AI-filled fields to confirm)
 - **S5** Availability calendar (tap to turn days green; Available switch)
@@ -255,8 +331,7 @@ Each requirement has an ID so it can be turned into a GitHub issue. **Priority:*
 - **S8** My hospitals (joined hospitals, protocol search, first-day info)
 - **S9** Transfer patient (record voice note, review ticket, status tracker)
 
-**Hospital dashboard (desktop)**
-
+Hospital dashboard (desktop)
 - **S10** Hospital profile editor (Required vs Optional)
 - **S11** Find a doctor (map and ranked list, filters, shortlist)
 - **S12** Shortlist and requests (pipeline, send request, urgent mode)
@@ -265,7 +340,10 @@ Each requirement has an ID so it can be turned into a GitHub issue. **Priority:*
 - **S15** Transfers (incoming and outgoing tickets, tracker, no bed available)
 - **S16** Match the week (open shifts, run matching, results)
 
-**Build first for the pitch board:** S3 My profile and S7 Join hospital checklist. Then S11 Find a doctor and S9 Transfer patient.
+Ambulance view (link)
+- **S17** Transfer ticket for paramedics (ticket details, confirm transport, sign off bedside handover)
+
+Build first for the pitch board: S3 My profile and S7 Join hospital checklist. Then S11 Find a doctor and S9 Transfer patient.
 
 ## 7. Design
 
@@ -275,43 +353,47 @@ Each requirement has an ID so it can be turned into a GitHub issue. **Priority:*
 - Status colours: green verified, amber expiring soon, red expired, grey missing.
 - Style: Vercel-style landing page, lots of white space, rounded cards, smooth transitions. Doctor app feels like LinkedIn on a phone. Hospital dashboard is a split screen: map and ranked doctors on the left, beds and transfers on the right.
 
-## 8. Data model (simplified)
+## 8. DATA MODEL (simplified)
 
-```
 Doctor: id, name, photo, specialty, years_experience, ahpra_number, available (bool), location (only while available), preferences
-Document: id, doctor_id, type, file_url, extracted_fields, issuer, expiry_date, status
+Document: id, doctor_id, type, file_url, extracted_fields, issuer, expiry_date, status, last_checked
 AvailabilityDay: doctor_id, date, status (free or busy), busy_hours
-Hospital: id, name, address, district, type, beds, services, contacts, first_day_info
+Hospital: id, name, address, district, type, level (small, regional referral, city), referral_hospital_id, backup_referral_ids, beds, services, contacts, first_day_info
+TransportProvider: id, name (NSW Ambulance ACC, RFDS), phone
 Requirement: hospital_id, document_type, required (bool)
 Protocol: id, hospital_id, title, file_url, must_acknowledge (bool)
 Shift: id, hospital_id, specialty, start, end, rate, reason, urgent
 ShiftRequest: id, shift_id, doctor_id, status, match_score, match_reason
-Checklist: id, doctor_id, hospital_id, items, status (ready, flagged, missing, approved)
+Checklist: id, doctor_id, hospital_id, items, status (ready, flagged, missing, approved), approved_at, scope_review_due
+ChangeEvent: id, doctor_id, type (renewed, expired, register_change, scope_change, hospital_service_change), details, sent_to_hospitals, created_at
 Ward: id, hospital_id, name, bed_type, total_beds, free_beds
-TransferTicket: id, from_hospital_id, to_hospital_id, reference_number, urgency, age_range, problem, needs, transport, status, timeline, created_at, closed_at
+TransferTicket: id, from_hospital_id, to_hospital_id, transport_provider_id, reference_number, urgency (time-urgent or not), age_range, problem, needs, transport, status, timeline, created_at, closed_at
+Call: id, ticket_id, party (doctor, bed manager, paramedics, ward nurse), made_by (person or AI), to_number, outcome, created_at
+SignOff: id, ticket_id, step (accept, bedside handover, arrived), signed_by, created_at
 AuditLog: actor, action, target, timestamp
-```
 
-## 9. AI components
+## 9. Ai Components
 
 - **AI-1** Document extraction: photo or PDF in, structured fields and expiry date out. Doctor confirms.
 - **AI-2** Requirement mapping: match profile documents to each hospital's requirements and flag gaps.
 - **AI-3** Protocol search: answers only from that hospital's PDFs, with source and page; "not found" if no source.
 - **AI-4** Voice to transfer ticket: speech to text, then structured ticket with identifying details removed.
 - **AI-5** Match reasons: turn the score breakdown into a one-line explanation.
+- **AI-6** Voice calls: ElevenLabs agent that reads the de-identified ticket to the bed manager, paramedics and ward nurse, asks for a yes or no, and returns the outcome to the tracker.
 
 Matching itself (score and Gale-Shapley) is deterministic code, not AI, so it is explainable and repeatable.
 
-## 10. Suggested tech stack (team to confirm)
+## 10. SUGGESTED TECH STACK (team to confirm)
 
 - Frontend: Next.js and Tailwind, deployed on Vercel
-- Backend and database: Supabase (Postgres, auth, file storage, realtime for ticket status and bed counts)
-- AI: Claude API for document extraction, requirement mapping, protocol search and ticket structuring; a speech-to-text service for voice notes
+- Backend and database: Supabase in the Sydney region (Postgres, auth, file storage, realtime for ticket status and bed counts)
+- AI: Claude on Amazon Bedrock with the Australian cross-region profile (Sydney and Melbourne) for document extraction, requirement mapping, protocol search and ticket structuring; a speech-to-text service for voice notes (Australian-hosted where possible)
+- Phone calls: ElevenLabs Agents with a Twilio number on Australian routing (au1), using Claude on Bedrock AU as the agent's custom LLM
 - Maps: Apple MapKit JS (team has the Apple Developer Program)
 - Matching: Gale-Shapley implemented in TypeScript
 - Repo: GitHub, satchel
 
-## 11. Demo script (fictional data)
+## 11. DEMO SCRIPT (fictional data)
 
 1. Landing page, Get started, choose Hospital.
 2. Hospital B searches "Emergency, within 100 km, free Monday". Dr Priya is ranked first, with the reason shown.
@@ -319,34 +401,33 @@ Matching itself (score and Gale-Shapley) is deterministic code, not AI, so it is
 4. Switch to Dr Priya's phone. An amber warning: her insurance expires before the shift ends. She snaps the renewed certificate; it turns green.
 5. She accepts. The Hospital B checklist fills itself in; she reads two required protocols and submits.
 6. Hospital B's dashboard shows her as Ready. Admin approves in one click.
-7. "Match the week" fills three hospitals' shifts at once.
-8. Monday night a patient gets worse. Priya records a 30-second voice note; a ticket goes to the referral hospital, retrieval team and nurses. The tracker moves to Bed confirmed and Transport booked, and the ICU bed count drops by one.
-9. Close: 3 to 5 hours of paperwork becomes about 10 minutes, weeks become days, and 5 to 8 calls become one ticket.
+7. Fast-forward to September. Satchel reminds Priya her Ahpra renewal is due by 30 September. She renews, the register re-check comes back clean, and Hospital B and her other hospitals get the updated file without a single email.
+8. "Match the week" fills three hospitals' shifts at once.
+9. Monday night a patient gets worse at small Hospital B. Priya records a 30-second voice note and the ticket goes to its referral hospital (a Dubbo-style base hospital). She makes the one real call, doctor to doctor, and the specialist taps Accept. Satchel's AI then rings the bed manager, the paramedics and the ward nurse at once (live on stage, a teammate's phone rings). The tracker ticks to Bed confirmed, Transport booked and Ward ready, and the ICU bed count drops by one. The paramedics sign off the bedside handover.
+10. Close: "Approval stays with the hospital. Keeping it current is on us." 3 to 5 hours of paperwork becomes about 10 minutes, weeks become days, and 5 to 8 calls become one ticket.
 
-## 12. Build plan for Saturday
+## 12. Build Plan For Saturday
 
-**Morning**
-
+Morning
 - Set up repo, Supabase, auth, seeded demo data
 - Build S3 My profile and S7 Join hospital checklist (P0)
 - Document upload with AI extraction
 
-**Midday**
-
+Midday
 - S11 Find a doctor with map, ranking and reasons
 - Shift requests, accept or decline, expiry warning
 - S13 Onboarding dashboard and approve
 
-**Afternoon**
-
-- S9 Transfer tickets and tracker, S14 bed board
+Afternoon
+- S9 Transfer tickets and tracker, S14 bed board, S17 ambulance view
+- ElevenLabs AI calls (bed manager, paramedics, ward nurse)
 - Landing page with Q&A
 - Match the week (if time)
 - Run the demo end to end twice, then pitch practice
 
 Semi-finals around 3 pm, finals around 5 pm.
 
-## 13. Risks and mitigations
+## 13. Risks And Mitigations
 
 - **R1** "This already exists" (Mercury eCredential, Equifax eCredential). Mitigation: Mercury is a compliance tool locked inside each hospital group. Satchel belongs to the doctor, works across all of them, and adds discovery, protocols and transfers.
 - **R2** Incumbents copy the feature. Mitigation: a two-sided network of doctors and hospitals is harder to copy than a feature.
@@ -355,10 +436,17 @@ Semi-finals around 3 pm, finals around 5 pm.
 - **R5** Bed counts out of date. Mitigation: "No bed available" button moves the ticket on; later, read counts from existing bed systems.
 - **R6** Live location feels invasive. Mitigation: opt-in switch, off by default, doctor controls it.
 - **R7** Too much to build in one day. Mitigation: P0 first; screens S3 and S7 are the minimum demo.
+- **R8** "Hospitals still have to re-check doctors, so it isn't one-time." Mitigation: we agree. The decision stays with each hospital; Satchel keeps the evidence current so re-checks and scope reviews take minutes, not weeks.
+- **R9** "An AI phoning people in an emergency is risky." Mitigation: the clinical handover is always doctor to doctor; the AI only does logistics, reads de-identified details, never gives clinical advice, and never approves; unanswered calls fall back to a manual button.
+- **R10** Each state runs transfers differently. Mitigation: referral pathways and transport providers are set per hospital, so other states are configuration; the demo follows NSW.
 
-## 14. Open questions
+## 14. Open Questions
 
 - **Q1** Go-to-market: start with rural locums, since each brings many hospitals?
 - **Q2** Pricing model (later): per hospital subscription or fee per booking?
 - **Q3** Final tech stack and who builds which screens.
 - **Q4** Which specialties and hospitals to seed in the demo data.
+- **Q5** Confirm the scope review period (5 years per one NSW health district's procedure) in the national standard, and how it differs by state.
+- **Q6** Which real numbers the AI calls in the demo (teammates' phones) and whether to show the call transcript on screen.
+- **Q7** How transfers and retrieval work in other states (for example Queensland's own retrieval service) before going beyond NSW.
+- **Q8** ElevenLabs has no Australian data residency: accept the de-identified-only approach, ask ElevenLabs about Australia, or use an Australian-hosted voice provider for production.
