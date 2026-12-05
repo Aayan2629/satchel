@@ -142,10 +142,6 @@ function HeroPhone() {
               </span>
               <span className="h-5 w-9 rounded-full bg-ok p-0.5"><span className="ml-auto block size-4 rounded-full bg-white" /></span>
             </div>
-            <div className="mt-3 rounded-2xl bg-white p-3 shadow-soft">
-              <div className="mb-2 flex justify-between text-[12px] font-semibold"><span>Required to work</span><span className="text-violet-ink">8 of 8</span></div>
-              <div className="h-1.5 rounded-full bg-violet" />
-            </div>
             <div className="mt-3 grid grid-cols-2 gap-2">
               {[
                 ["Ahpra", "verified"],
