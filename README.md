@@ -4,6 +4,16 @@ LinkedIn for doctors. One verified profile that travels with the doctor to every
 
 Built at MLAI x Web Directions **Hacks of Kindness 2026** for the rural healthcare brief (Dr Anu G). All people, hospitals and data in this demo are fictional.
 
+## Docs
+
+The product spec, pitch, go-to-market plan and brand files are in [`docs/`](docs/README.md):
+
+- [Product spec (PRD)](docs/Satchel-PRD.md)
+- [Pitch script](docs/pitch/Satchel-pitch-script.md), [pitch deck](docs/pitch/Satchel-pitch-deck.html) and [judge Q&A](docs/pitch/Judge-Question-Bank.md)
+- [Go-to-market playbook](docs/strategy/Satchel-GTM-playbook.md)
+- [Clickable prototype](docs/prototype/Satchel-prototype.html)
+- [Brand guidelines](docs/Satchel-Brand-Guidelines-Night.pdf) and [logos](docs/brand/logos/)
+
 ## Run it
 
 ```bash
