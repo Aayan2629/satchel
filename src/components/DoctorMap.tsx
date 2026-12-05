@@ -65,7 +65,8 @@ function planeIcon(heading: number) {
     className: "",
     iconSize: [38, 38],
     iconAnchor: [19, 19],
-    html: `<div style="width:38px;height:38px;border-radius:999px;background:#6F52E6;border:3px solid #fff;box-shadow:0 6px 14px -4px rgba(27,22,38,.5);display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="20" height="20" fill="#fff" stroke="#fff" stroke-width="1.2" stroke-linejoin="round" style="transform:rotate(${heading - 45}deg)"><path d="${PLANE}"/></svg></div>`,
+    // the position is worked out from times and distance, not tracked, so say so under the plane
+    html: `<div style="position:relative;width:38px;height:38px;border-radius:999px;background:#6F52E6;border:3px solid #fff;box-shadow:0 6px 14px -4px rgba(27,22,38,.5);display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="20" height="20" fill="#fff" stroke="#fff" stroke-width="1.2" stroke-linejoin="round" style="transform:rotate(${heading - 45}deg)"><path d="${PLANE}"/></svg><span style="position:absolute;top:40px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:1px 6px;border-radius:999px;background:rgba(255,255,255,.8);color:#6B6478;font:500 10.5px var(--font-dm),sans-serif">Estimated position</span></div>`,
   });
 }
 
