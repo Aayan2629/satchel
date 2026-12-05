@@ -96,14 +96,6 @@ function Hero() {
               </Button>
             </a>
           </motion.div>
-          <motion.div {...fade} transition={{ ...fade.transition, delay: 0.2 }} className="mt-10 flex items-center gap-4 text-sm text-white/70">
-            <div className="flex -space-x-2.5">
-              {[172, 205, 330, 20, 290].map((h, i) => (
-                <Avatar key={h} name={FACES[i].name} initials={FACES[i].initials} hue={h} photo={FACES[i].photo} size={34} ring />
-              ))}
-            </div>
-            Doctors and hospitals across regional NSW in the demo
-          </motion.div>
         </div>
         <HeroPhone />
       </div>
