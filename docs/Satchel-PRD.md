@@ -1,6 +1,6 @@
 # Satchel: Product Requirements Document (PRD)
 
-Version 1.3, Sat 5 Dec 2026 (adds staying current, rural referral pathways, paramedics, AI calls, and Australian data residency and compliance)  
+Version 1.5, Sat 5 Dec 2026 (adds staying current, rural referral pathways, paramedics, AI calls, Australian data residency and compliance, and the corrected NSW transfer flow)  
 Hacks of Kindness (MLAI x Web Directions), rural healthcare brief  
 Challenge owner: Dr Anu G
 
@@ -114,7 +114,8 @@ Patients have no accounts and no records in Satchel. Receiving specialists, bed 
 - Transfer tickets from a voice note, with a status tracker
 - Rural referral pathways (small hospital to its referral hospital, with backups)
 - Ambulance view on the transfer ticket
-- AI phone calls (ElevenLabs) to the bed manager, paramedics and ward nurse in charge
+- Transfer flow for NSW urgent (Priority 2) cases: AI-drafted handover, two doctor approvals, shared link, Patient Flow Portal pre-fill, escalation nudges
+- AI follow-up calls (ElevenLabs) for unanswered logistics messages only
 - Gale-Shapley "Match the week" for multiple shifts
 
 ### 3.2 Out of scope (mention in the pitch only)
@@ -264,15 +265,21 @@ Future: read bed counts from existing systems (Patient Flow Portal in NSW, Syste
 - **FR-11.2b** (P0) Read-then-approve: the doctor must approve the ticket before anything is sent or any call is made. Each ISBAR section is shown in turn and must be opened or scrolled through; the Approve button stays disabled until every section has been seen. Then one click approves. The same pattern applies to AI-filled document fields and to the receiving doctor's Accept.
 - **FR-11.3** (P0) The ticket holds only: urgency, age range, main problem, what's needed (bed type, equipment, specialty), transport needed, and the sending hospital's own reference number.
 - **FR-11.4** (P0) The ticket is shared with every party by link: receiving specialist, bed manager, ambulance (NSW Ambulance control centre or RFDS) and the receiving ward's nurse in charge. Everyone sees the same ticket, so nobody repeats the story.
-- **FR-11.4a** (P0) Urgency decides the order. Time-urgent: the ambulance control centre is notified first, because in NSW it finds the bed and coordinates the transfer. Non-urgent: the hospitals agree a bed first, then the ambulance is booked.
-- **FR-11.4b** (P0) Call sequence shown as a checklist on the ticket, each with one-tap dialling and pre-filled numbers:
-  1. Doctor to doctor (real call): sending doctor gives the clinical handover to the receiving specialist, who taps Accept (first approval).
-  2. Bed manager (AI call): confirms a bed, which sets Bed confirmed (second approval) and drops the bed count.
-  3. Paramedics (AI call): books transport, which sets Transport booked. Comes first if time-urgent.
-  4. Ward nurse in charge (AI call): heads-up on what's coming and when, which sets Ward ready. Nurses work by ward, so the call goes to the specific ward.
-- **FR-11.4c** (P0) Handover sign-offs are always by people: at the bedside the sending team and the paramedics both tap to confirm handover (responsibility passes to the retrieval team), and on arrival the ward nurse taps Arrived.
-- **FR-11.5** (P0) Shared status tracker: Requested, Accepted, Bed confirmed, Transport booked, Ward ready, Retrieval team at bedside (handover signed), On the way, Arrived, Closed.
-- **FR-11.6** (P1) If not accepted within a set time, escalate to the next backup referral hospital or on-call contact.
+- **FR-11.4a** (P0) The transfer flow for an urgent (Priority 2) case in NSW, in this order:
+  1. Doctor speaks; AI drafts. The sending doctor records a short voice note. The AI drafts the de-identified ISBAR handover and flags gaps (for example "no latest obs" or "allergies not stated") for the doctor to fill.
+  2. Sending doctor approves. Required, always. Read-then-approve (FR-11.2b); nothing goes anywhere without this tap.
+  3. Critical care advice: the local health district's critical care advice point gets the link to the ticket. The doctor makes a short call if needed.
+  4. Receiving ICU: gets the same link. Its doctor accepts in the app or by a short call, and agrees the timeframe for transfer. Required, always. Satchel records who accepted and when, in a form ready to copy into the medical record.
+  5. Aeromedical Control Centre: the sending doctor calls the ACC on 1800 650 004. Because the handover is already written, it's about a 2-minute call. Option on the ticket: ask the ACC for a conference call with the receiving ICU and the retrieval consultant.
+  6. Bed manager: notified by message, with the link.
+  7. Patient Flow Portal: Satchel pre-fills the inter-hospital transfer request fields from the ticket; the doctor checks them and submits in the Portal.
+  8. Family: a prompt reminds the doctor to tell the patient's family. Satchel stores nothing about the family.
+  9. Status and escalation: every party sees where the transfer is up to on the shared tracker. If acceptance or the next step stalls past the agreed time, Satchel nudges the sending doctor to escalate, with the escalation contacts pre-filled.
+- **FR-11.4b** (P0) Each step appears as a checklist item on the ticket with one-tap dialling, pre-filled numbers and a copy button where the doctor needs to paste into another system (medical record, Patient Flow Portal).
+- **FR-11.4c** (P0) Handover sign-offs are always by people: at the bedside the sending team and the retrieval team both tap to confirm handover (responsibility passes to the retrieval team), and on arrival the receiving ward taps Arrived.
+- **FR-11.4d** (P0) Two approvals are required on every transfer, and both are people: the sending doctor's approval (step 2) and the receiving ICU doctor's acceptance (step 4). Clinical calls (advice point, ICU, ACC) are always made by the doctor, never by AI.
+- **FR-11.5** (P0) Shared status tracker: Drafted, Approved, Advice sought, Accepted by ICU (timeframe agreed), ACC called, Bed manager notified, Portal submitted, Family told, Retrieval team at bedside (handover signed), On the way, Arrived, Closed.
+- **FR-11.6** (P0) Escalation nudge: if the ICU hasn't accepted, or a step is overdue against the agreed timeframe, Satchel prompts the sending doctor to escalate (escalation contacts from the hospital profile) or to try the next backup referral hospital.
 - **FR-11.7** (P0) On close, clinical details are deleted; only the timeline is kept for reporting.
 - **FR-11.8** (P0) The full medical record is never stored. It stays in the hospital's own system and My Health Record.
 
@@ -281,16 +288,17 @@ Future: read bed counts from existing systems (Patient Flow Portal in NSW, Syste
 - **FR-12.1** (P0) In-app notifications for: shift requests, accept or decline, expiry warnings, checklist approved, transfer status changes.
 - **FR-12.2** (P2) Push and email delivery.
 
-### 4.13 AI phone calls (ElevenLabs)
+### 4.13 AI follow-up calls (ElevenLabs)
 
-- **FR-13.0** (P0) Every AI call opens by saying it's an automated call from Satchel, on behalf of the named sending doctor and hospital, before anything else. It uses a natural, realistic ElevenLabs voice, and reads the ticket in ISBAR order.
-- **FR-13.1** (P0) Once the receiving doctor taps Accept, Satchel places the bed manager, paramedic and ward nurse calls at the same time using an ElevenLabs voice agent over Twilio, with the ticket details passed into the call.
-- **FR-13.2** (P0) The AI reads out only the de-identified ticket: hospitals, urgency, age range, main problem, what's needed, timing and the sending hospital's reference number. Never a patient's name.
-- **FR-13.3** (P0) Each answer updates the tracker: yes ticks the matching step; no (for example no bed) moves the ticket to the next backup referral hospital and calls again.
-- **FR-13.4** (P0) If asked a clinical question, the AI says the doctor will call back and alerts the sending doctor. It never gives clinical advice.
-- **FR-13.5** (P0) The AI never approves anything. Accept, handover and arrival are always tapped by people.
+In the urgent flow, every clinical call is made by the doctor. AI calls are only a back-up for logistics messages nobody has acknowledged.
+
+- **FR-13.0** (P1) Every AI call opens by saying it's an automated call from Satchel, on behalf of the named sending doctor and hospital, before anything else. It uses a natural, realistic ElevenLabs voice.
+- **FR-13.1** (P1) If the bed manager (step 6) or the receiving ward hasn't acknowledged the message within a set time, Satchel can place a follow-up call using an ElevenLabs voice agent over Twilio, with the ticket details passed in. AI never calls the advice point, the ICU doctor or the ACC.
+- **FR-13.2** (P1) The AI reads out only the de-identified ticket: hospitals, urgency, age range, main problem, what's needed, timing and the sending hospital's reference number. Never a patient's name.
+- **FR-13.3** (P1) Each answer updates the tracker; a "no" (for example no bed) alerts the sending doctor straight away.
+- **FR-13.4** (P1) If asked a clinical question, the AI says the doctor will call back and alerts the sending doctor. It never gives clinical advice.
+- **FR-13.5** (P1) The AI never approves anything.
 - **FR-13.6** (P1) Every call is logged (who, when, outcome). Call recording is off by default; if ever turned on, everyone on the call is told at the start, because NSW law limits recording private conversations.
-- **FR-13.7** (P1) If a call isn't answered, retry once, then show a "Call manually" button to the sending team.
 
 ## 5. Non-Functional Requirements
 
@@ -310,7 +318,7 @@ Future: read bed counts from existing systems (Patient Flow Portal in NSW, Syste
 - **NFR-9** Accessibility: large touch targets, readable contrast, plain language, works one-handed on a phone.
 - **NFR-10** Responsive: doctor app designed for phone width; hospital dashboard for desktop.
 - **NFR-11** Reliability for the demo: seeded demo data and a reset button, so the demo can be run again from the start.
-- **NFR-12** AI calls: no identifying patient details spoken, no clinical advice, people make every approval, and the doctor-to-doctor handover is always a real call.
+- **NFR-12** AI calls: logistics follow-ups only, no identifying patient details spoken, no clinical advice, people make every approval, and no AI call is made until both doctors have approved.
 - **NFR-13** Privacy law: designed for the Australian Privacy Principles and NSW health records law (Health Records and Information Privacy Act 2002). Doctors' documents are collected for credentialling only and shared only with hospitals the doctor chooses.
 - **NFR-14** Not a medical device: Satchel is administration and logistics only (credentials, scheduling, beds, transport, calls). It never diagnoses, recommends treatment or triages patients. Protocol search only quotes the hospital's own documents with the source. Software that makes clinical recommendations can count as a medical device regulated by the TGA, so any feature like that is out of scope.
 - **NFR-15** Audit trail: every tap, approval, document change, call and status change is time-stamped in an append-only log in the back end. This full log is not shown in the app; users only see a short timeline on each ticket (for example "Bed confirmed 9:42 pm").
@@ -379,7 +387,9 @@ AuditLog: actor, action, target, timestamp
 - **AI-3** Protocol search: answers only from that hospital's PDFs, with source and page; "not found" if no source.
 - **AI-4** Voice to transfer ticket: speech to text, then structured ticket with identifying details removed.
 - **AI-5** Match reasons: turn the score breakdown into a one-line explanation.
-- **AI-6** Voice calls: ElevenLabs agent that reads the de-identified ticket to the bed manager, paramedics and ward nurse, asks for a yes or no, and returns the outcome to the tracker.
+- **AI-6** Follow-up calls: ElevenLabs agent that rings the bed manager or ward if a message isn't acknowledged, reads the de-identified ticket, asks for a yes or no, and returns the outcome to the tracker.
+- **AI-7** Gap check: when drafting the handover, the AI lists missing items for the doctor to fill. It flags gaps only; it never suggests treatment.
+- **AI-8** Portal pre-fill: maps the approved ticket onto the Patient Flow Portal transfer request fields for the doctor to check and submit.
 
 Matching itself (score and Gale-Shapley) is deterministic code, not AI, so it is explainable and repeatable.
 
@@ -403,7 +413,7 @@ Matching itself (score and Gale-Shapley) is deterministic code, not AI, so it is
 6. Hospital B's dashboard shows her as Ready. Admin approves in one click.
 7. Fast-forward to September. Satchel reminds Priya her Ahpra renewal is due by 30 September. She renews, the register re-check comes back clean, and Hospital B and her other hospitals get the updated file without a single email.
 8. "Match the week" fills three hospitals' shifts at once.
-9. Monday night a patient gets worse at small Hospital B. Priya records a 30-second voice note and the ticket goes to its referral hospital (a Dubbo-style base hospital). She makes the one real call, doctor to doctor, and the specialist taps Accept. Satchel's AI then rings the bed manager, the paramedics and the ward nurse at once (live on stage, a teammate's phone rings). The tracker ticks to Bed confirmed, Transport booked and Ward ready, and the ICU bed count drops by one. The paramedics sign off the bedside handover.
+9. Monday night a patient gets worse at small Hospital B (urgent, Priority 2). Priya records a 30-second voice note; the AI drafts the ISBAR handover and flags that the latest obs are missing. She adds them, reads it through and approves. The advice point and the ICU at the referral hospital get the same link; the ICU doctor accepts in the app and agrees a 2-hour timeframe. Priya calls the ACC, and it's a 2-minute call because everything is already written. The bed manager gets a message, the Patient Flow Portal request is pre-filled for her to submit, and a prompt reminds her to call the family. Everyone watches the tracker move; the ICU bed count drops by one.
 10. Close: "Approval stays with the hospital. Keeping it current is on us." 3 to 5 hours of paperwork becomes about 10 minutes, weeks become days, and 5 to 8 calls become one ticket.
 
 ## 12. Build Plan For Saturday
@@ -437,8 +447,9 @@ Semi-finals around 3 pm, finals around 5 pm.
 - **R6** Live location feels invasive. Mitigation: opt-in switch, off by default, doctor controls it.
 - **R7** Too much to build in one day. Mitigation: P0 first; screens S3 and S7 are the minimum demo.
 - **R8** "Hospitals still have to re-check doctors, so it isn't one-time." Mitigation: we agree. The decision stays with each hospital; Satchel keeps the evidence current so re-checks and scope reviews take minutes, not weeks.
-- **R9** "An AI phoning people in an emergency is risky." Mitigation: the clinical handover is always doctor to doctor; the AI only does logistics, reads de-identified details, never gives clinical advice, and never approves; unanswered calls fall back to a manual button.
+- **R9** "An AI phoning people in an emergency is risky." Mitigation: doctors make every clinical call (advice point, ICU, ACC); both doctors must approve before anything is sent; the AI only follows up unanswered logistics messages, reads de-identified details, never gives clinical advice, and never approves; unanswered calls fall back to a manual button.
 - **R10** Each state runs transfers differently. Mitigation: referral pathways and transport providers are set per hospital, so other states are configuration; the demo follows NSW.
+- **R11** Order of steps in an emergency. Mitigation: the flow follows NSW policy for urgent (Priority 2) cases; the ACC number is on every ticket from the start, so the doctor can call it at any point, and a time-critical case can go straight to the ACC.
 
 ## 14. Open Questions
 
@@ -450,3 +461,4 @@ Semi-finals around 3 pm, finals around 5 pm.
 - **Q6** Which real numbers the AI calls in the demo (teammates' phones) and whether to show the call transcript on screen.
 - **Q7** How transfers and retrieval work in other states (for example Queensland's own retrieval service) before going beyond NSW.
 - **Q8** ElevenLabs has no Australian data residency: accept the de-identified-only approach, ask ElevenLabs about Australia, or use an Australian-hosted voice provider for production.
+- **Q9** Confirm the flow with Dr Anu, including how it changes for time-critical (Priority 1) cases and which Portal fields to pre-fill.
