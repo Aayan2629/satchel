@@ -149,6 +149,15 @@ export type TicketStep = (typeof TICKET_STEPS)[number];
 
 export type FlowTask = "advice" | "acc" | "bedManager" | "portal" | "family";
 
+export type CallTarget = "bedManager" | "ward";
+export type CallOutcome = "confirmed" | "no" | "clinical";
+export interface CallLog {
+  to: CallTarget;
+  at: string;
+  outcome: CallOutcome;
+  spokeTo: string;
+}
+
 export interface TransferTicket {
   id: string;
   ref: string;
@@ -189,6 +198,10 @@ export interface TransferTicket {
   arrived?: { by: string; at: string };
   // when the ticket last moved to another hospital, so the wait for acceptance starts again
   movedAt?: string;
+  // the bed manager and receiving ward acknowledge the ticket; an AI follow-up call can ask them to
+  ack?: Partial<Record<CallTarget, { by: string; at: string }>>;
+  // every AI follow-up call: who, when, outcome. Nothing is recorded
+  calls?: CallLog[];
   approvedAt?: string;
 }
 

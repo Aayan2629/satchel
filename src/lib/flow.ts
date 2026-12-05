@@ -1,4 +1,4 @@
-import type { Doctor, FlowTask, Hospital, TransferTicket } from "./types";
+import type { CallOutcome, CallTarget, Doctor, FlowTask, Hospital, TransferTicket } from "./types";
 
 /* The NSW urgent (Priority 2) transfer flow, as a checklist for the sending doctor.
    Satchel only lists the steps, numbers and text to copy. Every clinical call is made by the doctor. */
@@ -136,4 +136,51 @@ export function overdue(t: TransferTicket, nowMs: number): { kind: "accept" | "t
     return waited >= t.accepted.withinMins ? { kind: "timeframe", late: waited - t.accepted.withinMins } : null;
   }
   return null;
+}
+
+// how long the bed manager or ward has to acknowledge before Satchel offers a follow-up call. Short for the demo
+export const ACK_WITHIN = 1;
+
+// NFR-12: no AI call until both doctors have approved, and only to the bed manager or ward (never the advice line, ICU or ACC)
+export function callTargets(t: TransferTicket, nowMs: number): CallTarget[] {
+  if (t.closed || !t.approvedAt || !t.accepted) return [];
+  const since = { bedManager: t.done?.bedManager?.at, ward: t.accepted.at };
+  return (["bedManager", "ward"] as const).filter((k) => {
+    const at = since[k];
+    if (!at || t.ack?.[k]) return false;
+    const answered = t.calls?.some((c) => c.to === k && c.outcome !== "confirmed");
+    return !answered && (nowMs - new Date(at).getTime()) / 60000 >= ACK_WITHIN;
+  });
+}
+
+type Line = { who: "satchel" | "them"; text: string };
+
+// FR-13.0, 13.2, 13.4: says it's automated first, reads only the de-identified ticket, never answers clinical questions
+export function callScript(t: TransferTicket, from: Hospital, to: Hospital, doctor: Pick<Doctor, "name">, target: CallTarget): { spokeTo: string; opening: Line[]; replies: Record<CallOutcome, Line[]> } {
+  const c = transferContacts(to);
+  const spokeTo = target === "bedManager" ? c.bedManager.name : c.ward.name;
+  const bed = `${/^[AEIOU]/.test(t.bedType) ? "an" : "a"} ${t.bedType.toLowerCase()} bed`;
+  const ask = target === "bedManager" ? `Can you confirm you've seen the ticket and have ${bed} for this patient?` : `Can you confirm the ward has seen the ticket and is ready to receive this patient?`;
+  return {
+    spokeTo,
+    opening: [
+      { who: "satchel", text: `Hello, this is an automated call from Satchel, on behalf of ${doctor.name} at ${from.name}. This call is not recorded.` },
+      { who: "satchel", text: `It's about transfer ${t.ref} to ${to.name}. ${t.urgency}. A patient aged ${t.ageRange} with ${t.problem.replace(/^[A-Z](?![A-Z])/, (c) => c.toLowerCase())}, needing ${bed}.${t.accepted ? ` Your ICU agreed to transfer within ${mins(t.accepted.withinMins)}.` : ""}` },
+      { who: "satchel", text: ask },
+    ],
+    replies: {
+      confirmed: [
+        { who: "them", text: target === "bedManager" ? "Yes, we've got the bed. It's ready." : "Yes, we've seen it. We're ready." },
+        { who: "satchel", text: `Thank you. I've updated the tracker and let ${doctor.name} know. Goodbye.` },
+      ],
+      no: [
+        { who: "them", text: "No, we don't have a bed right now." },
+        { who: "satchel", text: `Thank you. I'll tell ${doctor.name} straight away so they can call you. Goodbye.` },
+      ],
+      clinical: [
+        { who: "them", text: "What are the latest obs? Do they need anything before they come?" },
+        { who: "satchel", text: `I can't answer clinical questions. ${doctor.name} will call you back shortly. Goodbye.` },
+      ],
+    },
+  };
 }
