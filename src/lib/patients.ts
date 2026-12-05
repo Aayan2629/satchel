@@ -1,6 +1,10 @@
 import { km, transferTargets } from "./logic";
 import type { Hospital, TransferTicket, Ward } from "./types";
 
+// a clock time some minutes before now, so sample obs and arrival times stay recent whenever the demo runs
+export const clockAgo = (mins: number) =>
+  new Date(Date.now() - mins * 60000).toLocaleTimeString("en-AU", { hour: "2-digit", minute: "2-digit", hour12: false });
+
 // sample patients, as if read from each small hospital's own patient system
 export interface Patient {
   id: string;
@@ -29,11 +33,11 @@ export interface Patient {
 
 export const PATIENTS: Patient[] = [
   {
-    id: "p1", hospitalId: "bourke", bed: "ED 2", initials: "JS", age: 67, sex: "M", arrived: "07:10",
+    id: "p1", hospitalId: "bourke", bed: "ED 2", initials: "JS", age: 67, sex: "M", arrived: clockAgo(70),
     condition: "Heart attack (STEMI)",
     summary: "Crushing chest pain for 2 hours. ECG shows an inferior STEMI.",
     vitals: [{ label: "HR", value: "104", flag: true }, { label: "BP", value: "98/60", flag: true }, { label: "SpO2", value: "94%" }, { label: "Pain", value: "8/10", flag: true }],
-    obsAt: "08:20",
+    obsAt: clockAgo(10),
     findings: ["ST elevation II, III, aVF", "Troponin rising"],
     meds: ["Aspirin 300 mg", "Heparin 5,000 units IV"],
     needService: "Cardiac cath lab", gap: "Equipment",
@@ -42,11 +46,11 @@ export const PATIENTS: Patient[] = [
     team: ["Interventional cardiologist", "Cath lab team", "CCU nurse", "ED resus bay"],
   },
   {
-    id: "p2", hospitalId: "bourke", bed: "Bed 4", initials: "MT", age: 72, sex: "F", arrived: "06:40",
+    id: "p2", hospitalId: "bourke", bed: "Bed 4", initials: "MT", age: 72, sex: "F", arrived: clockAgo(40),
     condition: "Suspected stroke",
     summary: "Right-sided weakness and slurred speech, started 50 minutes ago.",
     vitals: [{ label: "HR", value: "88" }, { label: "BP", value: "178/96", flag: true }, { label: "SpO2", value: "97%" }, { label: "GCS", value: "14" }],
-    obsAt: "08:25",
+    obsAt: clockAgo(8),
     findings: ["Face, arm and speech deficits", "Blood sugar 6.2 mmol/L", "No blood thinners, confirmed with her GP medication list and family"],
     meds: [],
     allergies: "Nil known",
@@ -69,11 +73,11 @@ export const PATIENTS: Patient[] = [
     team: ["ICU registrar", "ICU nurse", "Ventilator set up", "Respiratory physio"],
   },
   {
-    id: "p4", hospitalId: "bourke", bed: "ED 1", initials: "LB", age: 9, sex: "F", arrived: "08:05",
+    id: "p4", hospitalId: "bourke", bed: "ED 1", initials: "LB", age: 9, sex: "F", arrived: clockAgo(55),
     condition: "Appendicitis",
     summary: "Right lower belly pain since last night, fever, vomiting.",
     vitals: [{ label: "HR", value: "122", flag: true }, { label: "Temp", value: "38.6" }, { label: "BP", value: "102/64" }, { label: "Pain", value: "7/10" }],
-    obsAt: "08:30",
+    obsAt: clockAgo(15),
     findings: ["Tender at McBurney's point", "White cells raised", "Nil by mouth"],
     meds: ["IV fluids running", "Paracetamol"],
     allergies: "Nil known",
@@ -83,11 +87,11 @@ export const PATIENTS: Patient[] = [
     team: ["Paediatric surgeon", "Anaesthetist", "Theatre team", "Children's ward nurse"],
   },
   {
-    id: "p5", hospitalId: "cobar", bed: "ED 1", initials: "DW", age: 44, sex: "M", arrived: "07:55",
+    id: "p5", hospitalId: "cobar", bed: "ED 1", initials: "DW", age: 44, sex: "M", arrived: clockAgo(45),
     condition: "Broken thigh bone",
     summary: "Fell from a ute. Closed fracture of the left femur, splinted.",
     vitals: [{ label: "HR", value: "110", flag: true }, { label: "BP", value: "126/80" }, { label: "SpO2", value: "98%" }, { label: "Pain", value: "6/10" }],
-    obsAt: "08:15",
+    obsAt: clockAgo(20),
     findings: ["Mid-shaft femur fracture on X-ray", "Traction splint on", "Pulses fine below"],
     meds: ["IV fentanyl for pain"],
     allergies: "Nil known",
@@ -97,11 +101,11 @@ export const PATIENTS: Patient[] = [
     team: ["Orthopaedic surgeon", "Anaesthetist", "Theatre team", "Surgical ward nurse"],
   },
   {
-    id: "p6", hospitalId: "walgett", bed: "Bed 2", initials: "AN", age: 61, sex: "F", arrived: "05:30",
+    id: "p6", hospitalId: "walgett", bed: "Bed 2", initials: "AN", age: 61, sex: "F", arrived: clockAgo(180),
     condition: "Chest pain, possible heart attack",
-    summary: "Chest tightness on and off since 4am. ECG changing.",
+    summary: "Chest tightness on and off for the last 4 hours. ECG changing.",
     vitals: [{ label: "HR", value: "96" }, { label: "BP", value: "142/88" }, { label: "SpO2", value: "96%" }, { label: "Pain", value: "5/10" }],
-    obsAt: "07:50",
+    obsAt: clockAgo(25),
     findings: ["ST depression V4 to V6", "First troponin high"],
     meds: ["Aspirin 300 mg"],
     allergies: "Sulfa drugs",

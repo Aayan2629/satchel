@@ -1,3 +1,4 @@
+import { clockAgo } from "./patients";
 import type { AppNotification, TransferTicket } from "./types";
 
 /* Two transfers already under way when the demo opens:
@@ -49,7 +50,7 @@ export function seedTransfers(): { tickets: TransferTicket[]; notifications: App
     isbar: {
       situation: "Female aged 70 to 79 with suspected stroke. Right-sided weakness and slurred speech, started 50 minutes before the ticket.",
       background: "No medicines given yet. No blood thinners, confirmed with her GP medication list and family. Allergies: Nil known.",
-      assessment: "Latest obs at 08:25: HR 88, BP 178/96, SpO2 97%, GCS 14. Face, arm and speech deficits. Blood sugar 6.2 mmol/L.",
+      assessment: `Latest obs at ${clockAgo(40)}: HR 88, BP 178/96, SpO2 97%, GCS 14. Face, arm and speech deficits. Blood sugar 6.2 mmol/L.`,
       recommendation: "No CT scanner at Bourke. Clot-busting treatment only works within 4.5 hours of onset. Needs the stroke team and a medical bed. Aeromedical retrieval.",
     },
     approvedBy: "Dr Sam Donegan",
@@ -86,7 +87,7 @@ export function seedTransfers(): { tickets: TransferTicket[]; notifications: App
     isbar: {
       situation: "Female aged 20 to 29, 36 weeks pregnant, in early labour. Contractions every 6 minutes for the last 2 hours. Waters intact.",
       background: "Second pregnancy, first birth was normal. Routine antenatal care with no problems found. No medicines given. Allergies: Nil known.",
-      assessment: "Latest obs at 09:10: HR 92, BP 118/74, SpO2 99%, Temp 36.8. Baby's heart rate 140 and regular.",
+      assessment: `Latest obs at ${clockAgo(6)}: HR 92, BP 118/74, SpO2 99%, Temp 36.8. Baby's heart rate 140 and regular.`,
       recommendation: "Cobar has no birthing service. Needs obstetrics, a midwife and a bed at Bourke. Road ambulance, about 2 hours.",
     },
     approvedBy: "Dr Arjun Mehta",
