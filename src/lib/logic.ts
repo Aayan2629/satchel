@@ -65,6 +65,25 @@ export function readyFor(docs: DoctorDocument[], doctorId: string, hospital: Hos
   return checklistItems(docs, doctorId, hospital, validUntil).every((i) => i.state === "ok" || i.state === "expiring");
 }
 
+// small hospitals stabilise and send on; they never receive transfers from other hospitals
+export const isSmallHospital = (h: Hospital) => /small|multipurpose/i.test(h.type);
+
+// where a transfer from this hospital may go: its referral hospital, then that hospital's referral
+// (the backups), then any other larger hospital by distance. Never a small hospital.
+export function transferTargets(from: Hospital, hospitals: Hospital[]): Hospital[] {
+  const byId = new Map(hospitals.map((h) => [h.id, h]));
+  const chain: Hospital[] = [];
+  for (let id = from.referralId; id && !chain.some((h) => h.id === id) && id !== from.id; id = byId.get(id)?.referralId) {
+    const h = byId.get(id);
+    if (!h) break;
+    if (!isSmallHospital(h)) chain.push(h);
+  }
+  const rest = hospitals
+    .filter((h) => h.id !== from.id && !isSmallHospital(h) && !chain.includes(h))
+    .sort((a, b) => km(from, a) - km(from, b));
+  return [...chain, ...rest];
+}
+
 export function km(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
   const R = 6371;
   const dLat = ((b.lat - a.lat) * Math.PI) / 180;

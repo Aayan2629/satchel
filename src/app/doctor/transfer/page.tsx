@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button, Crest, Empty, cn } from "@/components/ui";
 import { toast } from "@/components/Toaster";
 import { DEMO_TRANSCRIPT, type StructuredTicket } from "@/lib/ai-mock";
-import { km } from "@/lib/logic";
+import { km, transferTargets } from "@/lib/logic";
 import { PATIENTS, fmtMins, planTransfer, type Patient } from "@/lib/patients";
 import { useStore } from "@/lib/store";
 import { TICKET_STEPS, type TransferTicket } from "@/lib/types";
@@ -80,11 +80,9 @@ export default function TransferPage() {
   }
 
   function destinations(bedType: TransferTicket["bedType"]) {
-    return hospitals
-      .filter((h) => h.id !== fromId)
+    return transferTargets(from, hospitals)
       .map((h) => ({ h, free: wards.filter((w) => w.hospitalId === h.id && w.bedType === bedType).reduce((a, w) => a + w.free, 0), dist: km(from, h) }))
-      .filter((x) => x.free > 0)
-      .sort((a, b) => (a.h.id === from.referralId ? -1 : b.h.id === from.referralId ? 1 : a.dist - b.dist));
+      .filter((x) => x.free > 0);
   }
 
   return (
