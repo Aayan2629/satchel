@@ -1,11 +1,9 @@
 "use client";
 
-import { Ambulance, ArrowUpRight, BedDouble, BookOpen, CalendarPlus, Check, ClipboardCheck, ClipboardList, Clock, Hand, MapPin, Phone, Search, Send, Sparkles, UserCheck } from "lucide-react";
+import { Ambulance, ArrowUpRight, BedDouble, CalendarPlus, ClipboardCheck, Clock, MapPin, Phone, Search, Send } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
 import { Eyebrow } from "@/components/HospitalUI";
 import { Avatar, Button, Crest, cn } from "@/components/ui";
-import { DOC_TYPES } from "@/lib/data";
 import { km } from "@/lib/logic";
 import { useStore } from "@/lib/store";
 
@@ -14,34 +12,13 @@ const d = (n: number) => ({ "--d": `${n * 0.06}s` }) as React.CSSProperties;
 export default function Overview() {
   const { me, hospitals, doctors, shifts, requests, checklists, tickets, wards } = useStore();
   const h = hospitals.find((x) => x.id === me.hospitalId)!;
-  const [hideDone, setHideDone] = useState(false);
   const open = shifts.filter((s) => s.hospitalId === h.id && s.status === "open");
   const myWards = wards.filter((w) => w.hospitalId === h.id);
   const free = myWards.reduce((a, w) => a + w.free, 0);
-  const total = myWards.reduce((a, w) => a + w.total, 0);
   const nearby = doctors.filter((x) => x.available && km(x, h) <= 600).sort((a, b) => km(a, h) - km(b, h));
   const toReview = checklists.filter((c) => c.hospitalId === h.id && c.submitted && !c.approved);
   const incoming = tickets.filter((t) => t.toHospitalId === h.id && !t.closed);
   const pending = requests.filter((r) => r.status === "pending" && shifts.find((s) => s.id === r.shiftId)?.hospitalId === h.id);
-  const referral = hospitals.find((x) => x.id === h.referralId);
-
-  const steps = [
-    { done: h.requiredDocs.length > 0, title: "Set your requirements", text: "Pick what every doctor must give you.", cta: "Set up", href: "/hospital/profile", Icon: ClipboardList },
-    { done: h.protocols.length > 0, title: "Upload protocols", text: "Doctors search them from their phone.", cta: "Upload", href: "/hospital/profile", Icon: BookOpen },
-    { done: h.firstDay.length > 3, title: "First-day guide", text: "Logins, keys, parking, accommodation.", cta: "Write it", href: "/hospital/profile", Icon: Hand },
-    { done: shifts.some((s) => s.hospitalId === h.id), title: "Post a shift", text: "Say when you need cover and why.", cta: "Post shift", href: "/hospital/requests", Icon: CalendarPlus },
-    { done: requests.some((r) => shifts.find((s) => s.id === r.shiftId)?.hospitalId === h.id), title: "Request a doctor", text: "Ranked by fit, with the reason shown.", cta: "Find one", href: "/hospital/find", Icon: Search },
-    { done: checklists.some((c) => c.hospitalId === h.id && c.approved), title: "Approve a doctor", text: "Review only what's flagged.", cta: "Review", href: "/hospital/onboarding", Icon: UserCheck },
-  ];
-  const doneCount = steps.filter((s) => s.done).length;
-  const allDone = doneCount === steps.length;
-
-  const tiles = [
-    { href: "/hospital/onboarding", Icon: ClipboardList, k: "Doctors must give you", v: `${h.requiredDocs.length} documents`, s: `of ${DOC_TYPES.length} Satchel tracks` },
-    { href: "/hospital/profile", Icon: BookOpen, k: "Protocols", v: `${h.protocols.length} on file`, s: `${h.protocols.filter((p) => p.mustRead).length} must-read for new doctors` },
-    { href: "/hospital/beds", Icon: BedDouble, k: "Bed board", v: `${free} of ${total} free`, s: `${myWards.length} wards` },
-    { href: "/hospital/transfers", Icon: Ambulance, k: "Referral hospital", v: referral?.short ?? "None set", s: h.retrieval },
-  ];
 
   return (
     <div className="space-y-5">
@@ -68,67 +45,7 @@ export default function Overview() {
               <span className="inline-flex items-center gap-1.5"><Clock className="size-4 text-muted" /> Day 08:00 to 20:00 · Night 20:00 to 08:00</span>
             </div>
 
-            <div className="mt-5 grid gap-3 sm:grid-cols-2 2xl:grid-cols-4">
-              {tiles.map((t, i) => (
-                <Link key={t.k} href={t.href} className="tkm-sub group relative flex items-center gap-3.5 rounded-[22px] bg-white p-4 shadow-[inset_0_1px_0_#fff,0_0_0_1px_rgba(27,22,38,.06),0_10px_24px_-18px_rgba(27,22,38,.35)] transition hover:-translate-y-0.5" style={d(i + 3)}>
-                  <ArrowUpRight className="absolute top-3.5 right-3.5 size-4 text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-violet-ink" />
-                  <span className={cn("flex size-12 shrink-0 items-center justify-center rounded-2xl bg-lavender text-night")}><t.Icon className="size-6" /></span>
-                  <div className="min-w-0">
-                    <p className="text-[12.5px] text-muted">{t.k}</p>
-                    <p className="text-[21px] leading-tight font-bold tracking-tight">{t.v}</p>
-                    <p className="truncate text-[12.5px] text-muted">{t.s}</p>
-                  </div>
-                </Link>
-              ))}
-            </div>
-
-            {/* get started, or the all-done banner */}
-            {allDone ? (
-              !hideDone && (
-                <div className="done-banner tkm-rise mt-5 flex flex-wrap items-center gap-4 rounded-[22px] p-5">
-                  <span className="tkm-pop flex size-11 items-center justify-center rounded-full bg-ok text-white"><Sparkles className="size-5" /></span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[17px] font-bold tracking-tight">You&rsquo;re all set up</p>
-                    <p className="text-[14px] text-night/70">Every step is done. You&rsquo;re ready to book doctors, so this checklist will tuck itself away.</p>
-                  </div>
-                  <button onClick={() => setHideDone(true)} className="h-11 cursor-pointer btn-grad rounded-full px-6 text-[15px] font-semibold transition hover:-translate-y-0.5">Done</button>
-                </div>
-              )
-            ) : (
-              <div className="mt-5 rounded-[24px] bg-white p-5 shadow-[inset_0_1px_0_#fff,0_0_0_1px_rgba(27,22,38,.06)]">
-                <div className="flex flex-wrap items-end justify-between gap-3">
-                  <div>
-                    <p className="text-[18px] font-bold tracking-tight">Get started on Satchel</p>
-                    <p className="text-[14px] text-muted">{doneCount} of {steps.length} done · finish these and you&rsquo;re ready to book doctors</p>
-                  </div>
-                  <div className="flex gap-1.5" aria-hidden>
-                    {steps.map((s, i) => <span key={i} className={cn("h-1.5 w-7 rounded-full transition-colors", s.done ? "bg-violet" : "bg-night/10")} />)}
-                  </div>
-                </div>
-                <div className="no-scroll -mx-1 mt-4 flex gap-3 overflow-x-auto px-1 pb-1">
-                  {steps.map((s, i) => (
-                    <div key={s.title} className="tkm-sub flex w-[190px] shrink-0 flex-col items-center rounded-[20px] bg-[#f8fafb] p-4 text-center shadow-[inset_0_1px_0_#fff,0_0_0_1px_rgba(27,22,38,.06)]" style={d(i + 4)}>
-                      <span className={cn("tkm-pop relative flex size-14 items-center justify-center rounded-full", s.done ? "bg-lavender text-violet-ink" : "bg-violet text-white")} style={d(i + 6)}>
-                        <s.Icon className="size-6" />
-                        {s.done && <span className="absolute -right-1 -bottom-1 flex size-5 items-center justify-center rounded-full bg-violet text-white ring-2 ring-white"><Check className="size-3" strokeWidth={3} /></span>}
-                      </span>
-                      <p className="mt-3 text-[15px] font-bold">{s.title}</p>
-                      <p className="mt-1 flex-1 text-[12.5px] leading-snug text-muted">{s.text}</p>
-                      {s.done ? (
-                        <span className="mt-3 inline-flex h-9 w-full items-center justify-center gap-1 rounded-full bg-white text-sm font-semibold text-muted ring-1 ring-black/5"><Check className="size-4" /> Done</span>
-                      ) : (
-                        <Link href={s.href} className="mt-3 w-full"><Button size="sm" className="w-full">{s.cta}</Button></Link>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
           </section>
-
-          <p className="chip-glass tkm-sub inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[13px] font-semibold" style={d(4)}>
-            <span className="size-2 rounded-full bg-violet" /> Starts at zero and fills in as doctors respond
-          </p>
 
           {/* needs you today */}
           <section className="grid gap-4 md:grid-cols-3">
@@ -154,7 +71,6 @@ export default function Overview() {
           <section className="glass tkm-rise rounded-[28px] p-5" style={d(2)}>
             <div className="flex items-center justify-between">
               <p className="text-[18px] font-bold tracking-tight">Today</p>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-ok/10 px-2.5 py-1 text-xs font-bold text-ok"><span className="size-1.5 rounded-full bg-ok" /> {h.emergencyLevel}</span>
             </div>
             <ul className="mt-3 space-y-1">
               {[

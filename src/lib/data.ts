@@ -200,7 +200,7 @@ const DOCTOR_SEED: Seed[] = [
     skills: ["Airway management", "Point-of-care ultrasound", "Paediatric resuscitation", "Trauma", "Procedural sedation", "Retrieval coordination"],
   },
   {
-    id: "james", name: "Dr Arjun Mehta", title: "Emergency Physician · Far West ED and retrieval", specialty: "Emergency", specialties: ["Emergency"], years: 14, town: "Broken Hill", lat: -31.96, lng: 141.45, available: true,
+    id: "james", name: "Dr Arjun Mehta", title: "Emergency Physician · Far West ED and retrieval", specialty: "Emergency", specialties: ["Emergency"], years: 14, town: "Louth", lat: -30.53, lng: 145.11, available: true,
     bio: "Covers Far West emergency departments and aeromedical retrieval shifts. Interested in remote trauma systems.", ahpra: "MED0002345678", hue: 205, img: "1612349317150-e413f6a5b16d", cover: COVERS[1], workedAt: ["brokenhill"], trainingDone: ["brokenhill"], minRate: 200, maxKm: 900, freeDays: [3, 7, 10, 11],
     experience: [{ org: "Broken Hill Hospital", hospitalId: "brokenhill", role: "Senior Staff Specialist, Emergency", from: "2018", place: "Broken Hill, NSW" }, { org: "Royal Adelaide Hospital", role: "Emergency Registrar", from: "2012", to: "2018", place: "Adelaide, SA" }],
     education: [{ school: "University of Adelaide", degree: "MBBS", years: "2005 – 2010" }],
@@ -214,14 +214,14 @@ const DOCTOR_SEED: Seed[] = [
     skills: ["Emergency medicine", "Fracture management", "Suturing"],
   },
   {
-    id: "aisha", name: "Dr Aisha Rahman", title: "Rural Generalist · Advanced skills in obstetrics", specialty: "General practice", specialties: ["General practice", "Obstetrics", "Emergency"], years: 11, town: "Walgett", lat: -30.03, lng: 148.11, available: true,
+    id: "aisha", name: "Dr Aisha Rahman", title: "Rural Generalist · Advanced skills in obstetrics", specialty: "General practice", specialties: ["General practice", "Obstetrics", "Emergency"], years: 11, town: "Byrock", lat: -30.66, lng: 146.40, available: true,
     bio: "Rural generalist with advanced skills in obstetrics. Delivers babies, runs the clinic and covers ED.", ahpra: "MED0004567890", hue: 330, img: "1770134223774-13b735e29201", cover: COVERS[2], workedAt: ["walgett", "bourke"], trainingDone: ["walgett", "bourke"], minRate: 170, maxKm: 400, freeDays: [1, 4, 5, 8, 11],
     experience: [{ org: "Walgett Hospital", hospitalId: "walgett", role: "Rural Generalist (VMO)", from: "2020", place: "Walgett, NSW" }, { org: "Bourke District Hospital", hospitalId: "bourke", role: "Locum Rural Generalist", from: "2019", to: "2020", place: "Bourke, NSW" }],
     education: [{ school: "ACRRM", degree: "FACRRM, Advanced Skills in Obstetrics", years: "2019" }, { school: "University of Newcastle", degree: "BMed", years: "2008 – 2013" }],
     skills: ["Obstetrics", "Emergency", "Women's health", "Aboriginal health"],
   },
   {
-    id: "sarah", name: "Dr Sarah Wilson", title: "General Physician · Regional inpatient cover", specialty: "General medicine", specialties: ["General medicine"], years: 12, town: "Cobar", lat: -31.49, lng: 145.83, available: true,
+    id: "sarah", name: "Dr Sarah Wilson", title: "General Physician · Regional inpatient cover", specialty: "General medicine", specialties: ["General medicine"], years: 12, town: "Fords Bridge", lat: -29.75, lng: 145.43, available: true,
     bio: "General physician covering regional inpatient wards and outreach clinics.", ahpra: "MED0005678901", hue: 20, img: "1659353888906-adb3e0041693", cover: COVERS[1], workedAt: ["cobar"], trainingDone: ["cobar"], minRate: 190, maxKm: 500, freeDays: [3, 4, 5, 6, 10],
     experience: [{ org: "Cobar District Hospital", hospitalId: "cobar", role: "Visiting General Physician", from: "2021", place: "Cobar, NSW" }],
     education: [{ school: "RACP", degree: "FRACP", years: "2020" }],
@@ -235,7 +235,7 @@ const DOCTOR_SEED: Seed[] = [
     skills: ["General anaesthesia", "Regional blocks", "Obstetric anaesthesia"],
   },
   {
-    id: "mei", name: "Dr Amara Nwosu", title: "Radiologist · On-site and teleradiology", specialty: "Radiology", specialties: ["Radiology"], years: 10, town: "Dubbo", lat: -32.26, lng: 148.59, available: true,
+    id: "mei", name: "Dr Amara Nwosu", title: "Radiologist · On-site and teleradiology", specialty: "Radiology", specialties: ["Radiology"], years: 10, town: "Brewarrina", lat: -29.96, lng: 146.86, available: true,
     bio: "Radiologist providing on-site and teleradiology cover to Western NSW.", ahpra: "MED0007890123", hue: 290, img: "1784652952101-5a10c5202270", cover: COVERS[0], workedAt: ["dubbo"], trainingDone: ["dubbo"], minRate: 220, maxKm: 700, freeDays: [2, 5, 6, 7, 9],
     experience: [{ org: "Dubbo Base Hospital", hospitalId: "dubbo", role: "Radiologist", from: "2019", place: "Dubbo, NSW" }],
     education: [{ school: "RANZCR", degree: "FRANZCR", years: "2018" }],
