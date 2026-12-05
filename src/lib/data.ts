@@ -65,7 +65,7 @@ export const docType = (id: string) => DOC_TYPES.find((d) => d.id === id)!;
 const commonProtocols = (town: string): Protocol[] => [
   {
     id: "escalation",
-    title: `${town}: Clinical deterioration and escalation`,
+    title: "Clinical deterioration and escalation",
     mustRead: true,
     pages: [
       { page: 1, text: `This demo protocol describes how staff at ${town} escalate a deteriorating patient. Use the observation chart colour zones. A single observation in the red zone requires a rapid response call.` },
@@ -75,7 +75,7 @@ const commonProtocols = (town: string): Protocol[] => [
   },
   {
     id: "transfer",
-    title: `${town}: Inter-hospital transfer`,
+    title: "Inter-hospital transfer",
     mustRead: true,
     pages: [
       { page: 1, text: `Transfers out of ${town} are coordinated with the referral hospital and the retrieval service. The treating doctor provides one handover covering urgency, the main problem, what is needed and transport.` },
@@ -85,7 +85,7 @@ const commonProtocols = (town: string): Protocol[] => [
   },
   {
     id: "sharps",
-    title: `${town}: Sharps injury and blood exposure`,
+    title: "Sharps injury and blood exposure",
     mustRead: false,
     pages: [
       { page: 1, text: `After a needlestick or sharps injury, wash the area with soap and running water. Do not squeeze the wound. Report to the nurse in charge immediately.` },
@@ -94,7 +94,7 @@ const commonProtocols = (town: string): Protocol[] => [
   },
   {
     id: "chemical",
-    title: `${town}: Chemical spill`,
+    title: "Chemical spill",
     mustRead: false,
     pages: [
       { page: 1, text: `For a chemical spill, clear the area and stop others entering. Find the safety data sheet in the spill kit folder. Spill kits are kept in the pharmacy store and the emergency department utility room.` },
@@ -103,7 +103,7 @@ const commonProtocols = (town: string): Protocol[] => [
   },
   {
     id: "sepsis",
-    title: `${town}: Sepsis pathway`,
+    title: "Sepsis pathway",
     mustRead: false,
     pages: [
       { page: 1, text: `Screen any adult with suspected infection using the local sepsis screening tool. A positive screen triggers the sepsis pathway and a medical review within 30 minutes.` },
@@ -112,7 +112,7 @@ const commonProtocols = (town: string): Protocol[] => [
   },
   {
     id: "codeblack",
-    title: `${town}: Code Black (personal threat)`,
+    title: "Code Black (personal threat)",
     mustRead: false,
     pages: [{ page: 1, text: `Call 2222 and state Code Black and the location. Move to a safe area. Duress alarms are at the ED triage desk and nurses station. Police are contacted by switch.` }],
   },

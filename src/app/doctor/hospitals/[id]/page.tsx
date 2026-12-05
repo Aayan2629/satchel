@@ -147,7 +147,7 @@ export default function HospitalDetail() {
                       return (
                         <button key={p.id} onClick={() => setReading(p.id)} className="lg flex w-full cursor-pointer items-center gap-3 p-4 text-left">
                           <span className={cn("flex size-9 items-center justify-center rounded-2xl", ok ? "bg-ok text-white" : "bg-lavender-mist text-violet-ink")}>{ok ? <Check className="size-4" strokeWidth={3} /> : <BookOpen className="size-4" />}</span>
-                          <span className="flex-1 text-sm font-semibold">{p.title.split(": ")[1]}</span>
+                          <span className="flex-1 text-sm font-semibold">{p.title}</span>
                           <ChevronRight className="size-4 text-slate-300" />
                         </button>
                       );
@@ -205,7 +205,7 @@ export default function HospitalDetail() {
                     <>
                       <p className="text-[15px] leading-relaxed">{answer.answer}</p>
                       <button onClick={() => setReading(answer.protocolId)} className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-lavender-mist px-3 py-1.5 text-xs font-bold text-violet-ink">
-                        <BookOpen className="size-3.5" /> Source: {answer.title.split(": ")[1]}, page {answer.page}
+                        <BookOpen className="size-3.5" /> Source: {answer.title}, page {answer.page}
                       </button>
                     </>
                   )}
@@ -216,7 +216,7 @@ export default function HospitalDetail() {
               {h.protocols.map((p) => (
                 <button key={p.id} onClick={() => setReading(p.id)} className="flex w-full cursor-pointer items-center gap-3 border-b border-line px-4 py-3.5 text-left last:border-0 hover:bg-slate-50">
                   <BookOpen className="size-4 text-violet-ink" />
-                  <span className="flex-1 text-sm font-semibold">{p.title.split(": ")[1]}</span>
+                  <span className="flex-1 text-sm font-semibold">{p.title}</span>
                   <span className="text-xs text-muted">{p.pages.length} pages</span>
                 </button>
               ))}
@@ -247,7 +247,7 @@ export default function HospitalDetail() {
         )}
       </div>
 
-      <Sheet open={!!readingP} onClose={() => setReading(null)} title={readingP?.title.split(": ")[1]}>
+      <Sheet open={!!readingP} onClose={() => setReading(null)} title={readingP?.title}>
         {readingP && (
           <div className="space-y-4">
             {readingP.pages.map((pg) => (
