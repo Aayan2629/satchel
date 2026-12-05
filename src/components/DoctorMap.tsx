@@ -51,7 +51,7 @@ function Fit({ pins }: { pins: MapPin[] }) {
 export default function DoctorMap({ pins, onSelect, lines = [] }: { pins: MapPin[]; onSelect?: (id: string) => void; lines?: [number, number][][] }) {
   return (
     <MapContainer center={[-32, 147]} zoom={6} scrollWheelZoom className="h-full w-full" zoomControl={false} attributionControl>
-      <TileLayer url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png" attribution='&copy; OpenStreetMap contributors &copy; CARTO' />
+      <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}" attribution="Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors" maxZoom={16} />
       {lines.map((l, i) => (
         <Polyline key={i} positions={l} pathOptions={{ color: "#6F52E6", weight: 2, dashArray: "6 6", opacity: 0.7 }} />
       ))}
