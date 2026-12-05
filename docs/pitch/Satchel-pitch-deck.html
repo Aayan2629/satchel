@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Satchel pitch deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE  occasion pitch: confident, clinical, warm; a product site that runs its own demo
+   IDEA   the doctor's satchel: one bag that travels from hospital to hospital, each section unpacks one thing in it
+   PICTURE working product UI in every section: phone profile, checklist, map ranking, admin queue, matcher, protocol search, transfer tracker
+   COLOUR Satchel brand: deep #0A2E2C, teal #0F766E, bright teal #14B8A6, cream #F6F4EF; status green/amber/red/grey
+   TYPE   DM Sans 800 tight for display, DM Sans for text (brand wordmark face)
+   LAYOUT sticky section nav; each band = explanation left, live component right; stacks to explanation, component on phones */
+:root{color-scheme:light dark;
+--deep:#0A2E2C;--teal:#0F766E;--bright:#14B8A6;--cream:#F6F4EF;
+--bg:light-dark(#ffffff,#061a19);--soft:light-dark(#F6F4EF,#0b2523);--card:light-dark(#ffffff,#0f2d2a);
+--ink:light-dark(#0A2E2C,#e6f4f1);--mute:light-dark(#4a6360,#9cbab5);--line:light-dark(#e2ded4,#1f4541);
+--acc:light-dark(#0F766E,#2dd4bf);--accsoft:light-dark(#e3f4f1,#0f3a36);
+--ok:light-dark(#15803d,#4ade80);--okbg:light-dark(#dcfce7,#12351f);
+--warn:light-dark(#b45309,#fbbf24);--warnbg:light-dark(#fef3c7,#3a2c0b);
+--bad:light-dark(#b91c1c,#f87171);--badbg:light-dark(#fee2e2,#3d1414);
+--miss:light-dark(#64748b,#94a3b8);--missbg:light-dark(#eef1f4,#1c2a33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;letter-spacing:-.025em;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(30px,4vw,46px)}
+h3{font-size:20px;letter-spacing:-.01em}
+p{margin:0 0 12px;max-width:62ch}
+a{color:var(--acc)}
+button,input,select{font:inherit;font-size:16px}
+button{cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px;min-height:44px}
+button:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--bright);outline-offset:2px}
+button.pri{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
+button.pri:hover{background:#0c5f59}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.sm{min-height:36px;padding:5px 11px;font-size:14px}
+select,input[type=text]{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 12px;min-height:44px}
+input[type=range]{accent-color:var(--teal);width:100%}
+.band{padding-block:clamp(44px,6vw,92px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.band.soft{background:var(--soft)}
+.wrap{max-width:1240px;margin:0 auto}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:start}
+.split.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.lede{font-size:18px;color:var(--mute)}
+.crit{display:inline-flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.crit span{font-size:13px;font-weight:700;color:var(--acc);background:var(--accsoft);border-radius:999px;padding:3px 10px}
+.steps{list-style:none;padding:0;margin:18px 0 0;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:0 0 14px 42px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:-1px;width:28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 1px 0 var(--line)}
+.label{font-size:13px;color:var(--mute);font-weight:500}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.b-ok{color:var(--ok);background:var(--okbg)}.b-warn{color:var(--warn);background:var(--warnbg)}.b-bad{color:var(--bad);background:var(--badbg)}.b-miss{color:var(--miss);background:var(--missbg)}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--bright);border-radius:99px;transition:width .5s}
+.note{font-size:13px;color:var(--mute)}
+.scroll{overflow-x:auto}
+/* nav */
+nav.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.top .in{display:flex;gap:16px;align-items:center;max-width:1240px;margin:0 auto;padding:8px max(5vw,16px)}
+.logo{display:flex;align-items:center;gap:6px;font-weight:800;letter-spacing:-.04em;font-size:22px;color:var(--ink);text-decoration:none;flex:none}
+.logo svg{width:30px;height:30px}
+.links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.links a{flex:none;text-decoration:none;color:var(--mute);font-size:14px;font-weight:500;padding:8px 10px;border-radius:8px}
+.links a.on{color:var(--acc);background:var(--accsoft)}
+#prog{position:absolute;left:0;bottom:-1px;height:3px;background:var(--bright);width:0}
+/* hero */
+.hero{background:var(--deep);color:#eafaf6}
+.hero .split{align-items:center}
+.hero h1{font-size:clamp(40px,6.4vw,80px);color:#fff}
+.hero .lede{color:#a7d4cc;font-size:19px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:26px}
+.stat{border-top:2px solid var(--bright);padding-top:10px}
+.stat b{display:block;font-size:clamp(22px,2.3vw,30px);letter-spacing:-.03em;color:#fff;line-height:1.1;margin-bottom:4px}
+.stat span{font-size:14px;color:#a7d4cc}
+.hero .crit span{background:#123f3b;color:#7ee7d6}
+/* phone */
+.phone{width:min(100%,360px);margin:0 auto;background:#0b1514;border-radius:44px;padding:12px;box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
+.screen{background:var(--bg);color:var(--ink);border-radius:34px;overflow:hidden;height:640px;display:flex;flex-direction:column;position:relative}
+.sbar{display:flex;justify-content:space-between;padding:12px 24px 6px;font-size:13px;font-weight:700}
+.scr{overflow-y:auto;flex:1;padding:0 16px 16px}
+.cover{height:70px;margin:0 -16px;background:linear-gradient(120deg,var(--teal),var(--bright))}
+.ava{width:76px;height:76px;border-radius:50%;border:4px solid var(--bg);margin-top:-38px;background:#f2c9a8;display:grid;place-items:center;font-weight:800;font-size:26px;color:#7a3e1d}
+.doc>span:first-child{flex:1}.doc>span:last-child{flex:none}
+.doc{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.doc small{display:block;color:var(--mute);font-size:13px}
+.grp{font-size:13px;font-weight:700;color:var(--mute);margin:14px 0 2px}
+/* overlay */
+#ov{position:fixed;inset:0;background:rgba(4,20,19,.6);display:none;place-items:center;z-index:50;padding:16px}
+#ov.show{display:grid}
+#ov .panel{width:min(440px,100%);max-height:90vh;overflow:auto}
+.scan{height:150px;border-radius:12px;background:repeating-linear-gradient(0deg,var(--soft) 0 14px,var(--card) 14px 16px);position:relative;overflow:hidden;border:1px solid var(--line)}
+.scan::after{content:"";position:absolute;left:0;right:0;height:3px;background:var(--bright);box-shadow:0 0 14px var(--bright);animation:sc 1.2s linear infinite}
+@keyframes sc{from{top:0}to{top:100%}}
+.fld{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;margin:10px 0}
+.fld label{grid-column:1/-1;font-size:13px;color:var(--mute)}
+.fld input{width:100%}
+/* checklist */
+.ck{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.ck .ic{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:800;border:2px solid var(--line);color:transparent}
+.ck.done .ic{background:var(--ok);border-color:var(--ok);color:#fff}
+.ck.flag .ic{background:var(--warn);border-color:var(--warn);color:#fff}
+.ck small{display:block;color:var(--mute);font-size:13px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--teal)}
+/* find */
+.find{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.fig{position:relative;min-height:340px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.dcard{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:var(--card)}
+.dcard.top{border-color:var(--bright);box-shadow:0 0 0 1px var(--bright)}
+.score{font-size:26px;font-weight:800;letter-spacing:-.03em;color:var(--acc)}
+.wts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 16px}
+.wts label{font-size:13px;color:var(--mute);display:block}
+/* table */
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+th{font-size:13px;color:var(--mute);font-weight:700}
+td.num,th.num{text-align:right;white-space:nowrap}
+.cmp td:last-child,.cmp th:last-child{background:var(--accsoft)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid var(--acc);margin-right:6px;vertical-align:-1px}
+.dot.f{background:var(--acc)}.dot.h{background:linear-gradient(90deg,var(--acc) 50%,transparent 50%)}
+/* transfer */
+.track{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:12px 0}
+.track div{text-align:center;font-size:12px;color:var(--mute)}
+.track div i{display:block;height:8px;border-radius:9px;background:var(--line);margin-bottom:6px;transition:background .4s}
+.track div.on i{background:var(--bright)}.track div.on{color:var(--ink);font-weight:700}
+.tx{font-size:15px;line-height:1.7;background:var(--soft);border-radius:12px;padding:12px}
+.tx mark{background:var(--badbg);color:var(--bad);text-decoration:line-through;border-radius:4px;padding:0 2px}
+.beds{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.ward{border:1px solid var(--line);border-radius:12px;padding:10px}
+.ward b{font-size:22px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:15px}
+.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:500}
+/* misc */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.dumb{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:8px 16px;align-items:center;margin:16px 0}
+.dumb .tr{position:relative;height:34px}
+.dumb .b4,.dumb .af{position:absolute;top:0;height:34px;border-radius:8px;display:flex;align-items:center;padding:0 10px;font-size:14px;font-weight:700;white-space:nowrap}
+.dumb .b4{left:0;background:var(--badbg);color:var(--bad);justify-content:flex-end}
+.dumb .af{left:0;background:var(--teal);color:#fff;min-width:max-content}
+.arch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.arch .panel h3{font-size:17px;margin-bottom:6px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;min-height:32px;white-space:nowrap}
+.chip[data-s="0"]{background:var(--okbg);color:var(--ok)}.chip[data-s="1"]{background:var(--warnbg);color:var(--warn)}.chip[data-s="2"]{background:var(--missbg);color:var(--miss)}
+details{border-bottom:1px solid var(--line);padding:10px 0}
+summary{cursor:pointer;font-weight:700;min-height:32px}
+.gs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.log{font-size:14px;max-height:220px;overflow:auto;background:var(--soft);border-radius:12px;padding:10px 12px}
+.log div{padding:3px 0;border-bottom:1px dashed var(--line)}
+.pair{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:var(--accsoft);margin-bottom:6px;font-weight:700;font-size:15px}
+.final{background:var(--deep);color:#eafaf6}
+.final h2{color:#fff}
+.final .lede{color:#a7d4cc}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;z-index:60;max-width:min(560px,92vw);opacity:0;pointer-events:none;transition:opacity .25s;border:1px solid #1d5b55}
+#toast.show{opacity:1}
+.big{font-size:clamp(40px,5vw,60px);font-weight:800;letter-spacing:-.04em;line-height:1}
+.tot td{font-weight:800;font-size:17px}
+footer{padding:28px max(5vw,16px);font-size:14px;color:var(--mute);background:var(--soft)}
+@media(max-width:900px){.split,.split.even{grid-template-columns:minmax(0,1fr)}.arch{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.find,.gs{grid-template-columns:minmax(0,1fr)}.find .fig{min-height:340px!important}#dList{max-height:none!important}.wts{grid-template-columns:repeat(2,minmax(0,1fr))}.track div{font-size:0}.track div.on:last-of-type,.track div.cur{font-size:12px}}
+@media(max-width:600px){.stats{grid-template-columns:minmax(0,1fr)}.arch{grid-template-columns:minmax(0,1fr)}.dumb{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px;font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);font-weight:700;text-align:left}.cmp td:last-child{background:none}.screen{height:600px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.scan::after{animation:none}.bar i,.track div i{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mark" viewBox="0 0 120 120"><path d="M60 112 C60 112 22 74 22 48 a38 38 0 0 1 76 0 C98 74 60 112 60 112 Z" fill="#14B8A6"/><path d="M51 36 v-3 a5 5 0 0 1 5 -5 h8 a5 5 0 0 1 5 5 v3" fill="none" stroke="#0A2E2C" stroke-width="5" stroke-linecap="round"/><rect x="38" y="36" width="44" height="30" rx="8" fill="#0A2E2C"/><rect x="56" y="44" width="8" height="14" rx="2" fill="#14B8A6"/><rect x="53" y="47" width="14" height="8" rx="2" fill="#14B8A6"/></symbol></svg>
+
+<nav class="top" aria-label="Sections"><div class="in">
+<a class="logo" href="#top"><svg><use href="#mark"/></svg>satchel</a>
+<div class="links" id="links">
+<a href="#problem">Problem</a><a href="#solution">Solution</a><a href="#profile">Profile</a><a href="#join">Join a hospital</a><a href="#find">Find a doctor</a><a href="#approve">Admin</a><a href="#match">Match the week</a><a href="#protocols">Protocols</a><a href="#transfer">Transfers</a><a href="#competition">Competition</a><a href="#impact">Impact</a><a href="#privacy">Privacy</a><a href="#tech">Tech</a><a href="#business">Business</a><a href="#sustain">Sustainability</a><a href="#ask">The ask</a><a href="#scorecard">Scorecard</a><a href="#qa">Judge Q&amp;A</a>
+</div></div><div id="prog"></div></nav>
+
+<!-- HERO -->
+<header class="band hero" id="top"><div class="wrap split">
+<div>
+<div class="crit"><span>Hacks of Kindness</span><span>Rural healthcare brief, Dr Anu G</span></div>
+<h1>Nothing stays with the doctor. Now it does.</h1>
+<p class="lede" style="margin-top:18px">Satchel is a verified profile that belongs to the doctor and works at every hospital. Doctors stop redoing paperwork, rural hospitals find and onboard cover in days, and a sick patient's transfer takes one ticket instead of a ring-around.</p>
+<div class="stats">
+<div class="stat"><b>2 to 4 weeks</b><span>to be credentialled at one hospital, after 3 to 5 hours of forms</span></div>
+<div class="stat"><b>1,000+ PDFs</b><span>of protocols at one rural hospital Dr Anu worked in</span></div>
+<div class="stat"><b>5 to 8 calls</b><span>to move one sick patient to a bigger hospital</span></div>
+</div>
+<p class="note" style="color:#7fb3aa;margin-top:18px">Figures from Dr Anu's brief, from 30+ facilities he has worked across. Scroll down: every section below is a working piece of the product.</p>
+</div>
+<div class="phone" aria-label="Doctor app preview"><div class="screen">
+<div class="sbar"><span>9:41</span><span>Satchel</span></div>
+<div class="scr" id="heroPhone"></div>
+</div></div>
+</div></header>
+
+<!-- PROBLEM -->
+<section class="band" id="problem"><div class="wrap split">
+<div>
+<div class="crit"><span>Usefulness, 10 pts</span></div>
+<h2>Every new hospital starts the doctor from zero</h2>
+<p class="lede" style="margin-top:14px">Rural hospitals run on a few doctors and a lot of locums. Three jobs eat their time, and all three come back to one cause: nothing is shared, so everything is repeated by hand.</p>
+<ul class="steps">
+<li><b>Credentialling.</b> Ahpra, ID, indemnity, police check, immunisations, training. Same documents, new forms, every site. Then 2 to 4 weeks for approval while the roster has a hole in it.</li>
+<li><b>Protocols.</b> Each hospital has its own, spread across hundreds of PDFs on an intranet a new doctor can't search on shift.</li>
+<li><b>Transfers.</b> Specialist, retrieval, nurses: the same story told 5 to 8 times while the patient is still sick.</li>
+</ul>
+</div>
+<div class="panel">
+<h3>What a locum career costs in paperwork</h3>
+<p class="note">Drag to the number of hospitals a rural locum works at. Dr Anu's own count is 30+.</p>
+<label class="label" for="nH">Hospitals worked at: <b id="nHv">30</b></label>
+<input type="range" id="nH" min="1" max="40" value="30">
+<div class="dumb" style="margin-top:22px">
+<span><b>Paperwork today</b><br><span class="note">3 to 5 hours, every site</span></span><div class="tr"><div class="b4" id="pToday"></div></div>
+<span><b>With Satchel</b><br><span class="note">set up once, then about 10 min a site</span></span><div class="tr"><div class="af" id="pSat"></div></div>
+<span><b>Waiting for approval</b><br><span class="note">2 to 4 weeks, every site</span></span><div class="tr"><div class="b4" id="wToday"></div></div>
+</div>
+<p class="note">Satchel figures are pilot targets from the PRD, not measured results. Today's figures come from the brief.</p>
+</div>
+</div></section>
+
+<!-- SOLUTION -->
+<section class="band soft" id="solution"><div class="wrap split">
+<div>
+<div class="crit"><span>Innovation, 5 pts</span><span>Usefulness</span></div>
+<h2>One profile the doctor owns, doing three jobs</h2>
+<p class="lede" style="margin-top:14px">The brief asked teams to pick one of three problems. We found they share one root, so Satchel solves it once: capture it once, reuse it everywhere.</p>
+<ul class="steps">
+<li><b>Credentials travel.</b> AI reads each document once. Every hospital's checklist fills itself from the doctor's Satchel, and a human only reviews what's flagged.</li>
+<li><b>Hospitals find cover.</b> Doctors who switch on "Available for shifts" show up ranked, with the reason, and are already credentialled.</li>
+<li><b>Protocols and transfers ride along.</b> Ask the hospital's own PDFs a question and get the page. Speak one summary, send one ticket.</li>
+</ul>
+<p class="note">Two apps: a phone app for doctors, a desktop dashboard for hospitals. Patients have no accounts and no records in Satchel.</p>
+</div>
+<div class="panel"><div class="fig" style="min-height:420px"><svg id="hub" role="img" aria-label="Diagram: one doctor's Satchel connects to many hospitals"></svg></div></div>
+</div></section>
+
+<!-- PROFILE -->
+<section class="band" id="profile"><div class="wrap split">
+<div>
+<div class="crit"><span>Technical, 10 pts</span><span>Usefulness</span></div>
+<h2>1. The doctor's Satchel</h2>
+<p class="lede" style="margin-top:14px">A LinkedIn-style profile on the phone, built around a document library that knows what's valid.</p>
+<ul class="steps">
+<li>Every document gets a status: <span class="badge b-ok">Verified</span> <span class="badge b-warn">Expiring</span> <span class="badge b-bad">Expired</span> <span class="badge b-miss">Missing</span></li>
+<li>The progress bar splits <b>Required to work</b> from <b>Optional</b>. Optional items never block a shift.</li>
+<li>Snap a renewal and AI reads the issuer, number and expiry. The doctor confirms every field before it saves.</li>
+<li>Reminders go out 90, 60, 30 and 7 days before anything expires.</li>
+</ul>
+<p><b>Try it:</b> Dr Priya's indemnity expires on 12 Dec, before her next shift ends, and her ALS certificate has lapsed. Tap <b>Renew</b> on either one.</p>
+<p class="note">Dr Priya and every person, hospital and document in this deck are fictional sample data.</p>
+</div>
+<div class="phone"><div class="screen"><div class="sbar"><span>9:41</span><span>My Satchel</span></div><div class="scr" id="profPhone"></div></div></div>
+</div></section>
+
+<!-- JOIN -->
+<section class="band soft" id="join"><div class="wrap split">
+<div>
+<div class="crit"><span>Usefulness</span><span>Viability, 10 pts</span></div>
+<h2>2. Join a hospital in about ten minutes</h2>
+<p class="lede" style="margin-top:14px">This is the hero flow, and the answer to Dr Anu's measure of success: time to first shift.</p>
+<ul class="steps">
+<li>The hospital's own requirements become a checklist.</li>
+<li>Everything already in her Satchel ticks itself off.</li>
+<li>She only sees what's missing or expires before the shift ends.</li>
+<li>She reads and acknowledges the protocols the hospital marks as required.</li>
+<li>She submits one complete pack. The credentialling committee still makes the final call.</li>
+</ul>
+</div>
+<div class="panel">
+<div class="row" style="justify-content:space-between"><h3>Join a hospital</h3><span class="note">Shift: Mon 7 to Sun 20 Dec, Emergency</span></div>
+<div class="tabs" id="hospTabs" style="margin:12px 0" role="group" aria-label="Choose hospital"></div>
+<div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="label" id="ckSum"></span><span class="label" id="ckTime"></span></div>
+<div class="bar"><i id="ckBar" style="width:0"></i></div>
+<div id="ckList" style="margin-top:6px"></div>
+<div class="row" style="margin-top:14px"><button class="pri" id="ckGo">Build my checklist</button><button id="ckSubmit" disabled>Submit pack</button></div>
+</div>
+</div></section>
+
+<!-- FIND -->
+<section class="band" id="find"><div class="wrap">
+<div class="split" style="margin-bottom:24px">
+<div><div class="crit"><span>Technical</span><span>Innovation</span></div><h2>3. Hospitals find the right doctor, with the reason</h2></div>
+<div><p class="lede">Redgum Plains Hospital needs Emergency cover from Monday. Every available doctor gets a match score from six factors, and the hospital can change the weights. No black box: each card says why.</p>
+<p class="note">Doctors appear only while they have "Available for shifts" switched on. Renew Dr Priya's documents above and watch her rank change.</p></div>
+</div>
+<div class="panel">
+<div class="row" style="gap:16px;align-items:end">
+<div><label class="label" for="fSpec">Specialty</label><br><select id="fSpec"><option>Emergency</option><option>Anaesthetics</option><option>General medicine</option><option>Obstetrics</option><option>Psychiatry</option><option>Any</option></select></div>
+<div style="flex:1;min-width:200px"><label class="label" for="fKm">Within <b id="fKmv">300</b> km</label><input type="range" id="fKm" min="25" max="300" step="25" value="300"></div>
+<label class="row label" style="gap:6px"><input type="checkbox" id="fUrg"> Urgent: send to top 3 at once</label>
+</div>
+<details style="margin-top:6px"><summary>Adjust the weights</summary><div class="wts" id="wts" style="margin-top:10px"></div></details>
+<div class="find" style="margin-top:14px">
+<div class="fig" style="min-height:420px"><svg id="map" role="img" aria-label="Map of available doctors around Redgum Plains Hospital"></svg></div>
+<div id="dList" style="max-height:470px;overflow:auto;padding-right:4px"></div>
+</div>
+</div>
+</div></section>
+
+<!-- APPROVE -->
+<section class="band soft" id="approve"><div class="wrap split">
+<div>
+<div class="crit"><span>Viability</span><span>Usefulness</span></div>
+<h2>4. The admin sees who's ready at a glance</h2>
+<p class="lede" style="margin-top:14px">For a small rural hospital's credentialling officer, every doctor lands in one of three piles.</p>
+<ul class="steps">
+<li><b>Ready:</b> everything verified and valid to the end of the shift. One click to approve.</li>
+<li><b>Flagged:</b> open the pack and see only the items that need a human.</li>
+<li><b>Missing:</b> the doctor has already been told what to add.</li>
+</ul>
+<p>No IT integration needed to start: the hospital gets a complete pack and this dashboard. Every view and approval goes in an audit log.</p>
+<p class="note">Submit Dr Priya's pack in step 2 and she appears here as Ready.</p>
+</div>
+<div class="panel">
+<div class="row" style="justify-content:space-between"><h3>Redgum Plains: onboarding</h3><span class="note" id="adCount"></span></div>
+<div class="tabs" id="adTabs" style="margin:12px 0"></div>
+<div id="adList"></div>
+<h3 style="font-size:15px;margin-top:16px">Audit log</h3>
+<div class="log" id="audit" aria-live="polite"></div>
+</div>
+</div></section>
+
+<!-- MATCH -->
+<section class="band" id="match"><div class="wrap split">
+<div>
+<div class="crit"><span>Technical</span><span>Innovation</span></div>
+<h2>5. Match the week: fill many shifts at once, fairly</h2>
+<p class="lede" style="margin-top:14px">When several hospitals need cover the same week, picking one shift at a time leaves people swapping later. We run Gale-Shapley deferred acceptance, the algorithm behind the US medical residency match. Roth and Shapley shared the 2012 Nobel Prize in Economics for this work.</p>
+<ul class="steps">
+<li>Hospitals rank doctors by match score. Doctors rank shifts by pay, distance and dates.</li>
+<li>Doctors propose to their favourite shift. Each shift holds its best offer so far and turns down the rest.</li>
+<li>Turned-down doctors try their next choice, until nobody has anyone left to ask.</li>
+<li>The result is stable: no doctor and hospital would both rather swap.</li>
+</ul>
+<p class="note">Matching is deterministic code, not AI, so it is explainable and gives the same answer every time.</p>
+</div>
+<div class="panel">
+<div class="gs">
+<div><h3 style="font-size:15px">Doctors rank shifts</h3><div id="gsD" class="note" style="font-size:14px"></div></div>
+<div><h3 style="font-size:15px">Shifts rank doctors</h3><div id="gsS" class="note" style="font-size:14px"></div></div>
+</div>
+<div class="row" style="margin:14px 0"><button class="pri" id="gsStep">Next proposal</button><button id="gsAll">Run to the end</button><button id="gsReset">Reset</button></div>
+<div class="gs">
+<div><span class="label">What happened</span><div class="log" id="gsLog"></div></div>
+<div><span class="label">Matches</span><div id="gsOut" style="margin-top:4px"></div></div>
+</div>
+</div>
+</div></section>
+
+<!-- PROTOCOLS -->
+<section class="band soft" id="protocols"><div class="wrap split">
+<div>
+<div class="crit"><span>Usefulness</span><span>Technical</span></div>
+<h2>6. Ask the hospital's own protocols, get the page</h2>
+<p class="lede" style="margin-top:14px">A new doctor at 2 am can't read 1,000 PDFs. Satchel answers in plain words, only from this hospital's documents, and always shows the source and page.</p>
+<ul class="steps">
+<li>If nothing relevant is found, it says so instead of guessing.</li>
+<li>The doctor gets the protocols of every hospital they've joined, in their Satchel.</li>
+<li>Next: "What's different here?" compares a protocol with the doctor's last hospital.</li>
+</ul>
+<p class="note">The protocol text here is synthetic sample content for the demo and is not clinical advice.</p>
+</div>
+<div class="panel">
+<div class="row" style="justify-content:space-between"><h3>Redgum Plains protocols</h3><span class="note">214 documents indexed (sample)</span></div>
+<form id="pForm" class="row" style="margin-top:12px"><input type="text" id="pQ" style="flex:1;min-width:200px" placeholder="Ask a question" value="Who do I call for a STEMI?"><button class="pri">Ask</button></form>
+<div class="row" id="pPre" style="margin-top:10px;gap:6px"></div>
+<div id="pAns" style="margin-top:14px" aria-live="polite"></div>
+</div>
+</div></section>
+
+<!-- TRANSFER -->
+<section class="band" id="transfer"><div class="wrap">
+<div class="split" style="margin-bottom:24px">
+<div><div class="crit"><span>Usefulness</span><span>Technical</span><span>Sustainability</span></div><h2>7. One voice note, one ticket, everyone told</h2></div>
+<div><p class="lede">Monday night a patient gets worse. Dr Priya records 30 seconds. AI turns it into a structured ticket, strips names, dates of birth and numbers, and sends it at once to the specialist, the retrieval team and the nurses. Everyone watches one tracker.</p>
+<p class="note">We don't move patient records, we move the request. The full record stays in the hospital's system and My Health Record. Clinical details are deleted when the ticket closes.</p></div>
+</div>
+<div class="split even">
+<div class="panel">
+<div class="row" style="justify-content:space-between"><h3>Voice note, 0:31</h3><button class="pri sm" id="tStruct">Turn into ticket</button></div>
+<p class="tx" id="tTx" style="margin-top:10px"></p>
+<div id="tTicket"></div>
+</div>
+<div class="panel">
+<div class="row" style="justify-content:space-between"><h3>Tracker</h3><span class="note" id="tCalls">Phone calls made: 0</span></div>
+<div class="track" id="tTrack"></div>
+<div class="row"><button class="pri sm" id="tNext" disabled>Next status</button><button class="sm" id="tNoBed" disabled>No bed available</button><button class="sm" id="tReset">Reset</button></div>
+<div class="log" id="tLog" style="margin-top:12px;max-height:150px"></div>
+<h3 style="font-size:15px;margin:14px 0 8px">Bed board <span class="note" id="tBoardH"></span></h3>
+<div class="beds" id="tBeds"></div>
+</div>
+</div>
+</div></section>
+
+<!-- COMPETITION -->
+<section class="band soft" id="competition"><div class="wrap">
+<div class="split" style="margin-bottom:24px">
+<div><div class="crit"><span>Innovation</span><span>Business</span></div><h2>Who else is here, and what's different</h2></div>
+<div><p class="lede">Credentialling software already exists, and judges will ask. The honest answer: incumbents digitise the hospital's compliance process. Nobody we found gives the doctor one profile that also finds them work, answers protocol questions and moves patients.</p></div>
+</div>
+<div class="panel scroll">
+<table class="cmp stack" style="min-width:0">
+<thead><tr><th>What it does</th><th>Today: forms, email, phone</th><th>Equifax eCredential (Mercury)</th><th>StatDoctor</th><th>Locum agencies</th><th>Medallion (US)</th><th>Satchel</th></tr></thead>
+<tbody id="cmpBody"></tbody>
+</table>
+<p class="note" style="margin-top:10px"><span class="dot f"></span>does it <span class="dot h"></span>partly <span class="dot"></span>no, or not in public information. Based on each product's public pages, checked 4 Dec 2026.</p>
+</div>
+<div class="cards" style="margin-top:18px">
+<div class="panel"><h3>The closest: eCredential</h3><p style="margin-top:8px">Used by NSW Health as Mercury eCredential. Clinicians keep one profile and choose to share it with a health service. It is bought by health services to run their credentialling workflow. We found nothing on finding doctors, protocols or transfers.</p></div>
+<div class="panel"><h3>Why we still win</h3><p style="margin-top:8px">Satchel is built around the doctor, not one employer's process, and it pays the doctor back with shifts. That gives doctors a reason to keep it current, which is what makes it worth trusting.</p></div>
+<div class="panel"><h3>If an incumbent copies us</h3><p style="margin-top:8px">A feature is easy to copy. A two-sided network of doctors and rural hospitals is not: every doctor who joins makes Satchel more useful to every hospital, and the other way round.</p></div>
+</div>
+<p class="note" style="margin-top:14px">Sources: <a href="https://www.equifax.com.au/hrsolutions/eCredential">Equifax eCredential</a>, <a href="https://www.schn.health.nsw.gov.au/clinical-hub/information-medical-officers/mercury-ecredential">SCHN on Mercury eCredential</a>, <a href="https://apps.apple.com/au/app/statdoctor/id6452677138">StatDoctor on the App Store</a>, <a href="https://builtin.com/articles/medallion-raises-43m-20250819">Medallion raises $43M (Built In)</a>, <a href="https://www.health.nsw.gov.au/business/locums/Pages/locum-register.aspx">NSW Health register of locum agencies</a>.</p>
+</div></section>
+
+<!-- IMPACT -->
+<section class="band" id="impact"><div class="wrap split">
+<div>
+<div class="crit"><span>Usefulness</span><span>Sustainability, 5 pts</span></div>
+<h2>What changes for a rural town</h2>
+<p class="lede" style="margin-top:14px">When cover arrives in days instead of weeks, a rural emergency department stays open and a sick patient is moved sooner. That is the social impact, and these are the numbers we'll measure in a pilot.</p>
+<p>Locum use goes up with remoteness, according to the Commonwealth's 2025 locum workforce analysis, so the towns that depend most on visiting doctors gain the most.</p>
+<p class="note">Before: Dr Anu's figures. After: pilot targets from our PRD, to be measured, not results.</p>
+</div>
+<div class="panel" id="dumbs"></div>
+</div></section>
+
+<!-- PRIVACY -->
+<section class="band soft" id="privacy"><div class="wrap split">
+<div>
+<div class="crit"><span>Viability</span><span>Technical</span></div>
+<h2>Built for trust from day one</h2>
+<p class="lede" style="margin-top:14px">Health data is where good ideas die. We designed the risks out instead of adding them later.</p>
+<ul class="steps">
+<li><b>No patient records.</b> Tickets hold age range, problem, needs and the hospital's own reference. Deleted on close.</li>
+<li><b>Location is opt-in.</b> Off by default. Shared only while "Available for shifts" is on.</li>
+<li><b>Humans decide.</b> The doctor confirms every AI-read field. An admin reviews flags. The committee approves.</li>
+<li><b>Logged and owned.</b> The doctor chooses which hospitals see their documents. Every view is logged. Australian hosting is a design goal.</li>
+</ul>
+</div>
+<div class="panel">
+<h3>What a hospital can see</h3>
+<label class="row" style="margin:14px 0;gap:10px;font-weight:700"><input type="checkbox" id="avail" style="width:22px;height:22px;accent-color:var(--teal)"> Available for shifts</label>
+<div class="kv" id="seeKv"></div>
+<p class="note" style="margin-top:14px">The calendar shows hospitals only free or busy, never why.</p>
+</div>
+</div></section>
+
+<!-- TECH -->
+<section class="band" id="tech"><div class="wrap">
+<div class="split" style="margin-bottom:24px">
+<div><div class="crit"><span>Technical, 10 pts</span></div><h2>How it's built, and what's real today</h2></div>
+<div><p class="lede">Standard, cheap parts. AI only where it reads or writes language; matching stays deterministic so every ranking can be explained.</p></div>
+</div>
+<div class="arch">
+<div class="panel"><h3>Two front ends</h3><p class="note" style="font-size:15px">Next.js and Tailwind on Vercel. Phone-sized doctor app, desktop hospital dashboard. Apple MapKit JS for the map.</p></div>
+<div class="panel"><h3>Supabase</h3><p class="note" style="font-size:15px">Postgres, auth with doctor and admin roles, encrypted file storage, realtime for ticket status and bed counts, audit log.</p></div>
+<div class="panel"><h3>Claude API</h3><p class="note" style="font-size:15px">Reads documents, maps them to each hospital's requirements, answers protocol questions with citations, turns voice into de-identified tickets, writes match reasons.</p></div>
+<div class="panel"><h3>Match engine</h3><p class="note" style="font-size:15px">TypeScript. Weighted score per doctor and shift, then Gale-Shapley for the week. Same input, same answer.</p></div>
+</div>
+<div class="panel" style="margin-top:16px">
+<div class="row" style="justify-content:space-between"><h3>Build status for the demo</h3><span class="note">Tap a status to update it on the day. Saved in this browser.</span></div>
+<div class="scroll" style="margin-top:8px"><table class="stack"><thead><tr><th>Piece</th><th>What judges will see</th><th>Status</th></tr></thead><tbody id="build"></tbody></table></div>
+</div>
+</div></section>
+
+<!-- BUSINESS -->
+<section class="band soft" id="business"><div class="wrap">
+<div class="split" style="margin-bottom:24px">
+<div><div class="crit"><span>Business, 10 pts</span><span>Viability</span></div><h2>Hospitals pay, doctors use it free</h2></div>
+<div><p class="lede">Health services already spend heavily to find and onboard locums. Satchel lets them book doctors directly, with the paperwork done, so it pays for itself out of time and agency fees.</p></div>
+</div>
+<div class="cards">
+<div class="panel"><div class="big">~$37M</div><p style="margin-top:8px">in locum agency commissions paid by NSW Health in 2022-23, up from about $20M in 2020-21. NSW put $6.3M into studying its own in-house locum agency.</p><a class="note" href="https://www.nsw.gov.au/media-releases/bringing-medical-locum-recruitment-house-to-drive-down-costly-agency-fees">NSW Government, 11 Jun 2024</a></div>
+<div class="panel"><div class="big">65%</div><p style="margin-top:8px">rise in locum costs from FY2020 to FY2023 in the two jurisdictions that reported data. The report suggests a centralised credentialling system.</p><a class="note" href="https://www.health.gov.au/sites/default/files/2025-03/analysis-of-locum-use-on-the-medical-workforce-commonwealth-summary-paper.pdf">Dept of Health, locum workforce analysis, 2025</a></div>
+<div class="panel"><div class="big">704</div><p style="margin-top:8px">public hospitals in Australia in 2023-24, 203 of them in outer regional areas. Each credentials its own doctors today.</p><a class="note" href="https://www.aihw.gov.au/hospitals/topics/hospital-resources/public-hospital-beds">AIHW, public hospitals and beds</a></div>
+<div class="panel"><div class="big">2021</div><p style="margin-top:8px">GP peak bodies called for a national database of doctors' credentials, because hospitals keep re-verifying the same people.</p><a class="note" href="https://www.ausdoc.com.au/news/gp-super-group-calls-national-database-doctors-credentials">AusDoc, Jul 2021</a></div>
+</div>
+<div class="split even" style="margin-top:18px">
+<div class="panel"><h3>Model</h3>
+<table style="margin-top:8px"><tbody>
+<tr><td><b>Doctors</b></td><td>Free, always. They bring the network.</td></tr>
+<tr><td><b>Hospitals and districts</b></td><td>Annual subscription per site, priced below what one agency placement costs them. Pricing is a hypothesis we'll test in the pilot.</td></tr>
+<tr><td><b>Later</b></td><td>Bed-board and transfer module for referral hospitals and retrieval services.</td></tr>
+</tbody></table></div>
+<div class="panel"><h3>Path to market</h3>
+<ul class="steps" style="margin-top:8px">
+<li><b>Pilot:</b> one rural health district, a handful of locums, one referral hospital. Dr Anu as our first user.</li>
+<li><b>Prove it:</b> measure time to first shift and calls per transfer, before and after.</li>
+<li><b>Fund it:</b> rural health districts, rural workforce agencies such as the NSW Rural Doctors Network, and health innovation grants.</li>
+<li><b>Grow:</b> locums carry Satchel to the next town, and each brings hospitals with them.</li>
+</ul></div>
+</div>
+</div></section>
+
+<!-- SUSTAIN -->
+<section class="band" id="sustain"><div class="wrap split">
+<div>
+<div class="crit"><span>Sustainability, 5 pts</span></div>
+<h2>It gets more useful every time someone joins</h2>
+<p class="lede" style="margin-top:14px">A tool dies when the hackathon ends. A network doesn't.</p>
+<ul class="steps">
+<li>Each doctor who joins makes every hospital's search better.</li>
+<li>Each hospital that joins gives every doctor more shifts, protocols and referral contacts.</li>
+<li>Doctors keep their Satchel current because it gets them work, so the data stays trustworthy.</li>
+<li>Low running cost: a few cents of AI per document, no patient data to guard, no hospital IT project to start.</li>
+</ul>
+</div>
+<div class="panel"><div class="fig" style="min-height:380px"><svg id="fly" role="img" aria-label="Flywheel: more doctors, better search, more hospitals, more shifts"></svg></div></div>
+</div></section>
+
+<!-- ASK -->
+<section class="band final" id="ask"><div class="wrap split">
+<div>
+<h2>3 to 5 hours becomes 10 minutes. Weeks become days. 5 to 8 calls become one ticket.</h2>
+<p class="lede" style="margin-top:18px">Our ask: help us put Satchel in front of one rural health district for a pilot, with Dr Anu as the first doctor to carry it.</p>
+<div class="row" style="margin-top:18px"><svg width="52" height="52"><use href="#mark"/></svg><span style="font-size:34px;font-weight:800;letter-spacing:-.04em;color:#fff">satchel</span></div>
+</div>
+<div>
+<h3 style="color:#fff;margin-bottom:10px">The 3-minute pitch, mapped to this page</h3>
+<table id="runsheet" style="color:#eafaf6"><tbody></tbody></table>
+</div>
+</div></section>
+
+<!-- SCORECARD -->
+<section class="band" id="scorecard"><div class="wrap">
+<div class="split" style="margin-bottom:24px">
+<div><div class="crit"><span>Self-assessment</span></div><h2>How this deck scores against the judging criteria</h2></div>
+<div><p class="lede">Scored against the organisers' sheet: 0 to 5 per criterion, weighted to 50. We marked ourselves hard, then fixed the gaps we found. The total assumes the four core screens work live on the day.</p></div>
+</div>
+<div class="panel scroll"><table class="stack"><thead><tr><th>Criterion</th><th>What judges look for</th><th>Where this deck answers it</th><th class="num">Score /5</th><th class="num">Points</th></tr></thead><tbody id="score"></tbody></table></div>
+<div class="split even" style="margin-top:18px">
+<div class="panel"><h3>Gaps we found, and how we fixed them</h3><div id="gaps" style="margin-top:8px"></div></div>
+<div class="panel"><h3>Still at risk on the day</h3><ul style="padding-left:20px;margin:10px 0 0">
+<li><b>Technical</b> drops to 3/5 if the live demo is only clickable mock-ups. Keep the build-status table honest.</li>
+<li><b>Scope:</b> the brief says pick one problem. Lead with credentialling for the first 90 seconds, then show protocols and transfers as the same idea reused.</li>
+<li><b>Business</b> needs one sentence on price if asked. Use "less than one agency placement per site per year" and say it's a hypothesis.</li>
+<li><b>3 minutes is short.</b> The run sheet above fits 7 sections. Everything else is for Q&amp;A.</li>
+</ul></div>
+</div>
+</div></section>
+
+<!-- QA -->
+<section class="band soft" id="qa"><div class="wrap split">
+<div><div class="crit"><span>4 to 5 minutes of questions</span></div><h2>Judge questions, ready answers</h2><p class="lede" style="margin-top:14px">From our question bank, grouped by criterion. Updated where research changed the answer.</p></div>
+<div id="qaList"></div>
+</div></section>
+
+<footer><div class="wrap row" style="justify-content:space-between"><span>Satchel, Hacks of Kindness 2026. Rural healthcare brief by Dr Anu G.</span><span>All people, hospitals, documents and cases shown are fictional sample data.</span></div></footer>
+
+<div id="ov" role="dialog" aria-modal="true" aria-labelledby="ovH"><div class="panel" id="ovP"></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wait=ms=>new Promise(r=>setTimeout(r,RM?0:ms));
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),3200)};
+const now=()=>new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+const BADGE={ok:['b-ok','Verified'],warn:['b-warn','Expiring'],bad:['b-bad','Expired'],miss:['b-miss','Missing']};
+const badge=st=>`<span class="badge ${BADGE[st][0]}">${BADGE[st][1]}</span>`;
+
+/* ---------- shared state ---------- */
+const docs=[
+{id:'ahpra',n:'Ahpra registration',g:'Core credentials',req:1,st:'ok',sub:'MED0001234567, no conditions, to 30 Sep 2027'},
+{id:'degree',n:'Primary medical degree',g:'Core credentials',req:1,st:'ok',sub:'MBBS, 2012'},
+{id:'facem',n:'Fellowship (FACEM)',g:'Core credentials',req:1,st:'ok',sub:'Emergency medicine, 2020'},
+{id:'indem',n:'Medical indemnity insurance',g:'Core credentials',req:1,st:'warn',sub:'Expires 12 Dec 2026, before shift ends'},
+{id:'passport',n:'Passport',g:'Identity and right to work',req:1,st:'ok',sub:'Australian, to 2031'},
+{id:'police',n:'National Police Check',g:'Checks',req:1,st:'ok',sub:'Issued 2 Mar 2025'},
+{id:'wwcc',n:'Working With Children Check',g:'Checks',req:1,st:'ok',sub:'To 18 May 2030'},
+{id:'hepb',n:'Hepatitis B serology',g:'Immunisations and training',req:1,st:'ok',sub:'Immune'},
+{id:'flu',n:'Flu vaccine 2026',g:'Immunisations and training',req:1,st:'ok',sub:'Given 14 Apr 2026'},
+{id:'als',n:'Advanced Life Support (ALS2)',g:'Immunisations and training',req:1,st:'bad',sub:'Expired 20 Nov 2026'},
+{id:'cpd',n:'CPD records 2026',g:'Practice',req:0,st:'miss',sub:'Optional'},
+{id:'tax',n:'Tax, super and bank forms',g:'Admin',req:0,st:'ok',sub:'Optional'}];
+const D=id=>docs.find(d=>d.id===id);
+const EXTRACT={
+indem:{title:'Medical indemnity certificate',f:[['Insurer','Avondale Medical Indemnity',99],['Policy number','AMI-448213-PS',97],['Cover','Emergency medicine, private and public',92],['Expiry date','12 Dec 2027',98]],sub:'Avondale, to 12 Dec 2027'},
+als:{title:'ALS2 certificate',f:[['Provider','Sample Resus Training Co.',96],['Course','Advanced Life Support Level 2',99],['Completed','3 Dec 2026',98],['Valid until','3 Dec 2029',95]],sub:'Completed 3 Dec 2026, to Dec 2029'},
+cpd:{title:'CPD summary',f:[['CPD home','ACEM',97],['Hours logged 2026','52',90],['Status','Requirements met',88]],sub:'ACEM, 52 hours'}};
+const ST={submitted:{},hosp:'redgum',ran:{},acks:{},mods:{}};
+const listeners=[];const changed=()=>listeners.forEach(f=>f());
+const priyaCred=()=>(D('indem').st==='ok'&&D('als').st==='ok')?'ok':'warn';
+
+/* ---------- nav ---------- */
+const navLinks=[...document.querySelectorAll('#links a')];
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){navLinks.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id));const a=navLinks.find(a=>a.classList.contains('on'));if(a)a.scrollIntoView({block:'nearest',inline:'nearest'})}})},{rootMargin:'-45% 0px -50% 0px'});
+document.querySelectorAll('section[id]').forEach(s=>io.observe(s));
+addEventListener('scroll',()=>{const h=document.documentElement;$('#prog').style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%'},{passive:true});
+
+/* ---------- problem calculator ---------- */
+const calc=()=>{const n=+$('#nH').value;$('#nHv').textContent=n;
+const tLo=3*n,tHi=5*n,sLo=3+(n-1)*10/60,sHi=5+(n-1)*10/60,wLo=2*n,wHi=4*n,max=5*40;
+const set=(el,w,t)=>{el.style.width=Math.max(w,2)+'%';el.textContent=t};
+set($('#pToday'),tHi/max*100,`${tLo} to ${tHi} hours`);
+set($('#pSat'),sHi/max*100,`about ${Math.round(sLo)} to ${Math.round(sHi)} hours`);
+set($('#wToday'),wHi/(4*40)*100,`${wLo} to ${wHi} weeks`)};
+$('#nH').addEventListener('input',calc);calc();
+
+/* ---------- hub diagram ---------- */
+const hubS=$('#hub');
+const hubDraw=()=>{const W=hubS.clientWidth,H=hubS.clientHeight,cx=W/2,cy=H/2,R=Math.min(W,H)/2-58;
+const hs=['Redgum Plains','Saltbush','Ironbark Base','Coolabah','Wattle Creek','Bluegum'];
+const jobs=['Credentials','Shifts','Protocols','Transfers'];
+let g='';hs.forEach((h,i)=>{const a=-Math.PI/2+i*2*Math.PI/hs.length,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);
+g+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--bright)" stroke-width="2" stroke-dasharray="5 6"/>`;
+g+=`<g><rect x="${x-52}" y="${y-18}" width="104" height="36" rx="10" fill="var(--card)" stroke="var(--line)"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">${h}</text></g>`});
+g+=`<circle cx="${cx}" cy="${cy}" r="${Math.min(78,R*.55)}" fill="var(--deep)"/><use href="#mark" x="${cx-30}" y="${cy-44}" width="60" height="60"/><text x="${cx}" y="${cy+34}" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">Dr Priya</text>`;
+const jy=H-14;g+=`<text x="${cx}" y="${jy}" text-anchor="middle" font-size="14" fill="var(--mute)">${jobs.join('   +   ')}</text>`;
+hubS.innerHTML=g};
+const hubRO=new ResizeObserver(hubDraw);hubRO.observe(hubS);
+
+/* ---------- profile phone ---------- */
+const progress=()=>{const r=docs.filter(d=>d.req),o=docs.filter(d=>!d.req);return{r:r.filter(d=>d.st==='ok').length,rt:r.length,o:o.filter(d=>d.st==='ok').length,ot:o.length}};
+const profileHTML=(mini)=>{const p=progress();let h=`<div class="cover"></div><div class="ava">PS</div>
+<h3 style="font-size:22px;margin-top:6px">Dr Priya Sharma</h3><div class="note" style="font-size:14px">Emergency physician, FACEM, 14 years<br>Rural locum, NSW (sample)</div>
+<div class="row" style="gap:6px;margin:8px 0"><span class="badge b-ok">Ahpra checked</span><span class="badge ${priyaCred()==='ok'?'b-ok':'b-warn'}">${priyaCred()==='ok'?'Ready to work':'2 items to fix'}</span></div>
+<div class="label" style="margin-top:10px">Required to work: ${p.r} of ${p.rt}</div><div class="bar"><i style="width:${p.r/p.rt*100}%"></i></div>
+<div class="label" style="margin-top:8px">Optional: ${p.o} of ${p.ot}</div><div class="bar"><i style="width:${p.o/p.ot*100}%;background:var(--miss)"></i></div>`;
+let g0='';const bad=docs.filter(d=>d.st!=='ok'),good=docs.filter(d=>d.st==='ok');(mini?bad.concat(good.slice(0,4)):bad.map(d=>({...d,g:'Needs attention'})).concat(good)).forEach(d=>{if(!mini&&d.g!==g0){g0=d.g;h+=`<div class="grp">${d.g}</div>`}
+h+=`<div class="doc"><span>${d.n}<small>${esc(d.sub)}</small></span><span style="text-align:right">${badge(d.st)}${!mini&&d.st!=='ok'?`<br><button class="sm pri" data-renew="${d.id}" style="margin-top:4px">${d.st==='miss'?'Add':'Renew'}</button>`:''}</span></div>`});
+return h};
+const renderProfile=()=>{$('#profPhone').innerHTML=profileHTML(false);$('#heroPhone').innerHTML=profileHTML(true)};
+listeners.push(renderProfile);
+
+/* renewal overlay */
+const ov=$('#ov'),ovP=$('#ovP');let lastFocus=null;
+const closeOv=()=>{ov.classList.remove('show');if(lastFocus)lastFocus.focus()};
+const renew=async id=>{const x=EXTRACT[id];if(!x)return;lastFocus=document.activeElement;
+ovP.innerHTML=`<h3 id="ovH">Renew: ${D(id).n}</h3><p class="note" style="margin-top:6px">Take a photo or choose a file. Any image works in this demo; nothing leaves your browser.</p>
+<div class="row"><label class="pri" style="display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:var(--teal);color:#fff;font-weight:700;cursor:pointer">Choose file<input type="file" id="ovF" accept="image/*,.pdf" style="display:none"></label><button id="ovSample">Use sample certificate</button><button id="ovX">Cancel</button></div><div id="ovB" style="margin-top:14px"></div>`;
+ov.classList.add('show');$('#ovSample').focus();
+const go=async fname=>{$('#ovB').innerHTML=`<div class="scan"></div><p class="note" style="margin-top:8px">Reading ${esc(fname)}… finding issuer, number and expiry</p>`;await wait(1400);
+$('#ovB').innerHTML=`<p class="label">AI filled these from your ${x.title}. Check each one before saving.</p>`+x.f.map((f,i)=>`<div class="fld"><label for="ef${i}">${f[0]}</label><input type="text" id="ef${i}" value="${esc(f[1])}"><span class="badge ${f[2]>=95?'b-ok':'b-warn'}">${f[2]}% sure</span></div>`).join('')+`<div class="row"><button class="pri" id="ovSave">Confirm and save</button></div>`;
+$('#ovSave').focus();$('#ovSave').onclick=()=>{const d=D(id);d.st='ok';d.sub=x.sub;closeOv();changed();audit(`Dr Priya Sharma updated ${d.n}`);toast(`${d.n} verified. Every hospital you've joined sees the update.`)}};
+$('#ovSample').onclick=()=>go(x.title.toLowerCase()+'.jpg');$('#ovF').onchange=e=>{const f=e.target.files[0];if(f)go(f.name)};$('#ovX').onclick=closeOv};
+ov.addEventListener('click',e=>{if(e.target===ov)closeOv()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('show'))closeOv()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-renew]');if(b)renew(b.dataset.renew)});
+
+/* ---------- join checklist ---------- */
+const HOSP={
+redgum:{n:'Redgum Plains Hospital',docs:['ahpra','degree','facem','indem','police','wwcc','hepb','flu','als','passport'],mods:[['orient','Redgum orientation module',20],['emr','eMR login and ID badge form',3]],prot:[['p14','ED Protocol 14: Chest pain and STEMI'],['sep','Adult sepsis pathway']]},
+saltbush:{n:'Saltbush Health Service',docs:['ahpra','indem','police','hepb','flu','als','passport'],mods:[['fire','Fire safety module',10]],prot:[['snake','Snakebite and envenomation'],['ret','Retrieval and escalation']]},
+ironbark:{n:'Ironbark Base Hospital',docs:['ahpra','degree','facem','indem','police','wwcc','hepb','flu','passport'],mods:[['orient2','Ironbark ED induction',25],['cs','Cultural safety module',30]],prot:[['tri','ED triage and flow']]}};
+const ckItems=()=>{const H=HOSP[ST.hosp],k=ST.hosp;return[
+...H.docs.map(id=>{const d=D(id);return{t:d.n,kind:'doc',id,done:d.st==='ok',flag:d.st!=='ok',why:d.st==='ok'?'From your Satchel':d.st==='warn'?'Expires before your shift ends':d.st==='bad'?'Expired':'Missing'}}),
+...H.mods.map(m=>({t:m[1],kind:'mod',id:m[0],done:!!ST.mods[k+m[0]],why:ST.mods[k+m[0]]?'Done':`${m[2]} min, this hospital only`,min:m[2]})),
+...H.prot.map(p=>({t:p[1],kind:'prot',id:p[0],done:!!ST.acks[k+p[0]],why:ST.acks[k+p[0]]?'Read and acknowledged':'Required reading'}))]};
+let ckRevealed=0;
+const renderTabs=()=>{$('#hospTabs').innerHTML=Object.entries(HOSP).map(([k,h])=>`<button class="sm" aria-pressed="${k===ST.hosp}" data-h="${k}">${h.n}${ST.submitted[k]?' ✓':''}</button>`).join('')};
+$('#hospTabs').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;ST.hosp=b.dataset.h;ckRevealed=ST.ran[ST.hosp]?999:0;renderCk()});
+const renderCk=()=>{renderTabs();const it=ckItems(),k=ST.hosp;const shown=it.slice(0,ckRevealed);
+const done=it.filter(i=>i.done).length;$('#ckBar').style.width=(ST.ran[k]?done/it.length*100:0)+'%';
+$('#ckSum').textContent=ST.ran[k]?`${done} of ${it.length} done, ${it.filter(i=>i.kind==='doc'&&i.done).length} filled from her Satchel`:`${it.length} requirements from ${HOSP[k].n}`;
+const left=it.filter(i=>!i.done).reduce((s,i)=>s+(i.kind==='doc'?2:i.kind==='prot'?3:Math.min(i.min,5)),0);
+$('#ckTime').textContent=ST.ran[k]?(ST.submitted[k]?'Submitted':`About ${left} min of her time left`):'';
+$('#ckList').innerHTML=ST.ran[k]?shown.map(i=>`<div class="ck ${i.done?'done':(i.kind==='doc'?'flag':'')}"><span class="ic">${i.done?'✓':(i.kind==='doc'?'!':'')}</span><span>${i.t}<small>${i.why}</small></span><span>${i.done?'':i.kind==='doc'?`<button class="sm pri" data-renew="${i.id}">Fix</button>`:i.kind==='mod'?`<button class="sm" data-mod="${i.id}">Do it now</button>`:`<button class="sm" data-ack="${i.id}">Read and acknowledge</button>`}</span></div>`).join(''):`<p class="note" style="margin:10px 0 0">Nothing to type. Press the button and watch her Satchel fill it in.</p>`+it.map(i=>`<div class="ck"><span class="ic"></span><span>${i.t}<small>Not checked yet</small></span><span></span></div>`).join('');
+$('#ckGo').disabled=!!ST.ran[k];$('#ckSubmit').disabled=!(ST.ran[k]&&done===it.length&&!ST.submitted[k]&&ckRevealed>=it.length);$('#ckSubmit').textContent=ST.submitted[k]?'Pack submitted':'Submit pack'};
+$('#ckGo').onclick=async()=>{const k=ST.hosp;ST.ran[k]=1;ckRevealed=0;const n=ckItems().length;for(let i=1;i<=n;i++){if(ST.hosp!==k)return;ckRevealed=i;renderCk();await wait(160)}};
+$('#ckList').addEventListener('click',e=>{const m=e.target.closest('[data-mod]'),a=e.target.closest('[data-ack]');if(m){ST.mods[ST.hosp+m.dataset.mod]=1;toast('Module completed. It stays in her Satchel for the next hospital that asks.')}if(a){ST.acks[ST.hosp+a.dataset.ack]=1}if(m||a)renderCk()});
+$('#ckSubmit').onclick=()=>{ST.submitted[ST.hosp]=1;audit(`Dr Priya Sharma submitted a complete pack to ${HOSP[ST.hosp].n}`);toast(`One complete pack sent to ${HOSP[ST.hosp].n}.`);changed()};
+listeners.push(()=>{if(ST.ran[ST.hosp])ckRevealed=Math.max(ckRevealed,999);renderCk()});
+
+/* ---------- find a doctor ---------- */
+const DOCS=[
+{n:'Dr Priya Sharma',sp:'Emergency',km:40,a:200,av:'now',cred:'priya',worked:1,train:0},
+{n:'Dr Tom Nguyen',sp:'Emergency',km:95,a:30,av:'now',cred:'ok',worked:0,train:1},
+{n:'Dr Ben Carter',sp:'Rural generalist',km:22,a:320,av:'now',cred:'miss',worked:1,train:1},
+{n:'Dr Aisha Rahman',sp:'Anaesthetics',km:130,a:110,av:'next',next:'Thu 10 Dec',cred:'ok',worked:0,train:0},
+{n:'Dr Grace O’Neil',sp:'Emergency',km:210,a:260,av:'next',next:'Wed 9 Dec',cred:'ok',worked:1,train:1},
+{n:'Dr Sam Okafor',sp:'General medicine',km:75,a:150,av:'now',cred:'ok',worked:0,train:1},
+{n:'Dr Mei Lin',sp:'Obstetrics',km:160,a:350,av:'now',cred:'ok',worked:1,train:0},
+{n:'Dr Jack Hollis',sp:'Psychiatry',km:280,a:70,av:'next',next:'Mon 14 Dec',cred:'ok',worked:0,train:0},
+{n:'Dr Leah Mortimer',sp:'Emergency',km:265,a:5,av:'now',cred:'ok',worked:0,train:0}];
+const WT=[['spec','Specialty and scope',5],['dist','Distance',3],['avail','Availability',4],['cred','Credentials valid to shift end',5],['worked','Worked here before',2],['train','Our training done',2]];
+const W={};WT.forEach(w=>W[w[0]]=w[2]);
+$('#wts').innerHTML=WT.map(w=>`<div><label for="w_${w[0]}">${w[1]}: <b id="wv_${w[0]}">${w[2]}</b></label><input type="range" min="0" max="5" value="${w[2]}" id="w_${w[0]}" data-w="${w[0]}"></div>`).join('');
+$('#wts').addEventListener('input',e=>{const k=e.target.dataset.w;if(!k)return;W[k]=+e.target.value;$('#wv_'+k).textContent=W[k];renderFind()});
+const scoreDoc=(d,spec)=>{const cred=d.cred==='priya'?priyaCred():d.cred;
+const f={spec:spec==='Any'||d.sp===spec?1:(d.sp==='Rural generalist'&&spec==='Emergency'?.6:0),dist:Math.max(0,1-d.km/300),avail:d.av==='now'?1:.6,cred:cred==='ok'?1:cred==='warn'?.3:0,worked:d.worked,train:d.train};
+const tw=Object.values(W).reduce((a,b)=>a+b,0)||1;const s=Math.round(WT.reduce((a,w)=>a+W[w[0]]*f[w[0]],0)/tw*100);
+const why=[];if(f.spec===1&&spec!=='Any')why.push(d.sp);else if(f.spec>0)why.push(d.sp+', close scope');
+why.push(`${d.km} km away`);if(d.worked)why.push('worked here before');if(d.train)why.push('our training done');
+if(cred==='ok')why.push('credentials valid to 20 Dec');
+return{s,why,cred,f}};
+let shortlist=new Set();
+const mapS=$('#map');
+const renderFind=()=>{const spec=$('#fSpec').value,km=+$('#fKm').value;$('#fKmv').textContent=km;
+const res=DOCS.map(d=>({d,...scoreDoc(d,spec)}));
+const vis=res.filter(r=>r.d.km<=km&&r.f.spec>0).sort((a,b)=>(a.d.av==='now'?0:1)-(b.d.av==='now'?0:1)||b.s-a.s);
+const urg=$('#fUrg').checked;
+$('#dList').innerHTML=vis.length?vis.map((r,i)=>`<div class="dcard ${i<(urg?3:1)?'top':''}"><div class="row" style="justify-content:space-between;align-items:start"><div><b>${r.d.n}</b><div class="note">${r.d.sp} · ${r.d.av==='now'?'Available now':'Available from '+r.d.next}</div></div><div class="score" aria-label="Match score">${r.s}</div></div>
+<p style="font-size:14px;margin:6px 0">${r.why.join(', ')}</p>${r.cred!=='ok'?`<div class="badge ${r.cred==='warn'?'b-warn':'b-miss'}" style="margin-bottom:6px">${r.cred==='warn'?'Indemnity and ALS expire before shift ends':'Hep B serology missing'}</div>`:''}
+<div class="row"><button class="sm" data-sl="${i}">${shortlist.has(r.d.n)?'Shortlisted':'Shortlist'}</button><button class="sm pri" data-rq="${i}">${urg&&i<3?'Send urgent request':'Request shift'}</button></div></div>`).join(''):'<p class="note">No available doctors match. Widen the distance or change the specialty.</p>';
+$('#dList').onclick=e=>{const s=e.target.closest('[data-sl]'),q=e.target.closest('[data-rq]');if(s){const n=vis[+s.dataset.sl].d.n;shortlist.has(n)?shortlist.delete(n):shortlist.add(n);renderFind()}
+if(q){const r=vis[+q.dataset.rq];toast(urg?`Urgent request sent to the top 3. First to accept gets the shift; the others are told it's filled.`:`Request sent to ${r.d.n}: Emergency, Mon 7 to Sun 20 Dec. Reason: ED cover while our staff specialist is on leave.`);audit(`Redgum Plains requested ${urg?'top 3 doctors':r.d.n} for Emergency, 7 to 20 Dec`)}};
+drawMap(res,vis,km)};
+const drawMap=(res,vis,km)=>{const Wd=mapS.clientWidth,H=mapS.clientHeight;if(!Wd)return;const cx=Wd/2,cy=H/2,R=Math.min(Wd,H)/2-24,rr=k=>R*Math.sqrt(k/300);
+let g=`<rect width="${Wd}" height="${H}" rx="14" fill="var(--soft)"/>`;
+[50,100,200,300].forEach(k=>{g+=`<circle cx="${cx}" cy="${cy}" r="${rr(k)}" fill="none" stroke="var(--line)" stroke-width="1.5"/><text x="${cx+4}" y="${cy-rr(k)+14}" font-size="12" fill="var(--mute)">${k} km</text>`});
+g+=`<circle cx="${cx}" cy="${cy}" r="${rr(km)}" fill="var(--bright)" fill-opacity=".1" stroke="var(--bright)" stroke-dasharray="4 5"/>`;
+const top=new Set(vis.slice(0,$('#fUrg').checked?3:1).map(r=>r.d.n));
+res.forEach(r=>{const a=r.d.a*Math.PI/180,x=cx+rr(r.d.km)*Math.cos(a),y=cy+rr(r.d.km)*Math.sin(a),on=vis.includes(r),t=top.has(r.d.n);
+const ini=r.d.n.replace('Dr ','').split(' ').map(s=>s[0]).join('');
+g+=`<g opacity="${on?1:.25}"><circle cx="${x}" cy="${y}" r="${t?17:14}" fill="${t?'var(--teal)':'var(--card)'}" stroke="${t?'var(--bright)':'var(--acc)'}" stroke-width="2"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="12" font-weight="700" fill="${t?'#fff':'var(--ink)'}">${ini}</text></g>`});
+g+=`<rect x="${cx-9}" y="${cy-9}" width="18" height="18" rx="4" fill="var(--deep)" stroke="#fff" stroke-width="2"/><rect x="${cx-2}" y="${cy-6}" width="4" height="12" fill="#14B8A6"/><rect x="${cx-6}" y="${cy-2}" width="12" height="4" fill="#14B8A6"/>`;
+g+=`<text x="${cx}" y="${cy+28}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)" style="paint-order:stroke;stroke:var(--soft);stroke-width:4px">Redgum Plains</text>`;
+mapS.innerHTML=g};
+['#fSpec','#fKm','#fUrg'].forEach(s=>$(s).addEventListener('input',renderFind));
+const mapRO=new ResizeObserver(()=>renderFind());mapRO.observe(mapS);
+listeners.push(renderFind);
+
+/* ---------- admin ---------- */
+const AD=[
+{n:'Dr Tom Nguyen',sp:'Emergency',st:'Ready',v:12,fl:[]},
+{n:'Dr Aisha Rahman',sp:'Anaesthetics',st:'Flagged',v:11,fl:['National Police Check issued Jan 2023. Redgum asks for one under 3 years old.']},
+{n:'Dr Ben Carter',sp:'Rural generalist',st:'Missing',v:10,fl:['Hepatitis B serology not uploaded. Doctor reminded 2 days ago.','Redgum orientation module not started.']},
+{n:'Dr Grace O’Neil',sp:'Emergency',st:'Ready',v:12,fl:[]},
+{n:'Dr Priya Sharma',sp:'Emergency',st:'priya',v:0,fl:[]}];
+let adTab='All',adOpen=null;const approved=new Set();
+const auditL=[['08:12','Redgum Plains admin viewed Dr Tom Nguyen’s pack'],['08:15','Dr Grace O’Neil submitted a complete pack']];
+const audit=t=>{auditL.unshift([now(),t]);$('#audit').innerHTML=auditL.slice(0,12).map(a=>`<div><b>${a[0]}</b> ${esc(a[1])}</div>`).join('')};
+const adStatus=r=>{if(approved.has(r.n))return'Approved';if(r.st!=='priya')return r.st;return ST.submitted.redgum?(priyaCred()==='ok'?'Ready':'Flagged'):'In progress'};
+const renderAdmin=()=>{const rows=AD.map(r=>({...r,s:adStatus(r)}));const tabs=['All','Ready','Flagged','Missing','Approved'];
+$('#adTabs').innerHTML=tabs.map(t=>`<button class="sm" aria-pressed="${t===adTab}" data-t="${t}">${t} ${t==='All'?rows.length:rows.filter(r=>r.s===t).length}</button>`).join('');
+$('#adCount').textContent=`${rows.filter(r=>r.s==='Ready').length} ready to approve`;
+const cls={Ready:'b-ok',Approved:'b-ok',Flagged:'b-warn',Missing:'b-bad','In progress':'b-miss'};
+$('#adList').innerHTML=rows.filter(r=>adTab==='All'||r.s===adTab).map(r=>`<div class="dcard"><div class="row" style="justify-content:space-between"><div><b>${r.n}</b><div class="note">${r.sp}</div></div><div class="row"><span class="badge ${cls[r.s]}">${r.s}</span><button class="sm" data-open="${r.n}" aria-expanded="${adOpen===r.n}">${adOpen===r.n?'Close':'Open pack'}</button>${r.s==='Ready'?`<button class="sm pri" data-ok="${r.n}">Approve</button>`:''}</div></div>
+${adOpen===r.n?`<div style="margin-top:10px;font-size:14px">${r.st==='priya'?(ST.submitted.redgum?`<p>12 items verified from her Satchel. 2 Redgum modules done. 2 protocols acknowledged.</p>`:'<p class="note">Pack not submitted yet. Finish step 2 above.</p>'):`<p>${r.v} items verified automatically.</p>`}${r.fl.map(f=>`<p class="badge b-warn" style="white-space:normal;border-radius:10px;padding:6px 10px">${f}</p>`).join('')}${r.st==='priya'&&ST.submitted.redgum&&priyaCred()!=='ok'?'<p class="badge b-warn" style="white-space:normal">Indemnity or ALS expires before 20 Dec.</p>':''}${r.s==='Approved'?'<p class="note">Approved by admin. Sent to the credentialling committee for final sign-off.</p>':''}</div>`:''}</div>`).join('')||'<p class="note">Nobody in this pile.</p>'};
+$('#adTabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){adTab=b.dataset.t;renderAdmin()}});
+$('#adList').addEventListener('click',e=>{const o=e.target.closest('[data-open]'),k=e.target.closest('[data-ok]');
+if(o){adOpen=adOpen===o.dataset.open?null:o.dataset.open;if(adOpen)audit(`Redgum Plains admin viewed ${adOpen}’s pack`);renderAdmin()}
+if(k){approved.add(k.dataset.ok);audit(`Redgum Plains admin approved ${k.dataset.ok}. Sent to committee`);toast(`${k.dataset.ok} approved in one click. The committee makes the final decision.`);renderAdmin()}});
+listeners.push(renderAdmin);
+
+/* ---------- Gale-Shapley ---------- */
+const GD={'Dr Priya':['Saltbush ED','Redgum ED'],'Dr Tom':['Saltbush ED','Redgum ED','Ironbark anaes'],'Dr Aisha':['Ironbark anaes','Redgum ED'],'Dr Ben':['Redgum ED','Saltbush ED','Ironbark anaes']};
+const GS={'Redgum ED':['Dr Priya','Dr Ben','Dr Tom','Dr Aisha'],'Saltbush ED':['Dr Tom','Dr Priya','Dr Ben'],'Ironbark anaes':['Dr Aisha','Dr Ben','Dr Tom']};
+const SHIFT={'Redgum ED':'Mon to Wed, $2,100/day, 40 km','Saltbush ED':'Thu to Sun, $2,300/day, 85 km','Ironbark anaes':'Weekend, $2,400/day, 130 km'};
+let gs;
+const gsReset=()=>{gs={next:Object.fromEntries(Object.keys(GD).map(d=>[d,0])),hold:{},free:Object.keys(GD),log:[],done:false};gsRender()};
+const gsStep=()=>{if(gs.done)return;const d=gs.free.find(x=>gs.next[x]<GD[x].length);
+if(!d){gs.done=true;gs.log.push(`No one has anyone left to ask. ${gs.free.length?gs.free.join(', ')+' goes on standby.':''} Done.`);return}
+const s=GD[d][gs.next[d]++];const cur=gs.hold[s];const rk=x=>{const i=GS[s].indexOf(x);return i<0?99:i};
+if(rk(d)===99){gs.log.push(`${d} asks ${s}. Not suitable, turned down.`);return}
+if(!cur){gs.hold[s]=d;gs.free=gs.free.filter(x=>x!==d);gs.log.push(`${d} asks ${s}. Free, so it holds ${d}.`)}
+else if(rk(d)<rk(cur)){gs.hold[s]=d;gs.free=gs.free.filter(x=>x!==d).concat(cur);gs.log.push(`${d} asks ${s}. It prefers ${d} and lets ${cur} go.`)}
+else gs.log.push(`${d} asks ${s}. It keeps ${cur}, turns ${d} down.`)};
+const blocking=()=>{const m=Object.fromEntries(Object.entries(gs.hold).map(([s,d])=>[d,s]));let n=0;
+for(const d in GD)for(const s of GD[d]){const mine=m[d],better=!mine||GD[d].indexOf(s)<GD[d].indexOf(mine);const h=gs.hold[s],r=GS[s];if(better&&r.includes(d)&&(!h||r.indexOf(d)<r.indexOf(h))&&s!==mine)n++}return n};
+const gsRender=()=>{$('#gsD').innerHTML=Object.entries(GD).map(([d,l])=>`<div style="margin-bottom:6px"><b style="color:var(--ink)">${d}</b><br>${l.map((s,i)=>`${i+1}. ${s}`).join('<br>')}</div>`).join('');
+$('#gsS').innerHTML=Object.entries(GS).map(([s,l])=>`<div style="margin-bottom:6px"><b style="color:var(--ink)">${s}</b> <span>${SHIFT[s]}</span><br>${l.join(', ')}</div>`).join('');
+$('#gsLog').innerHTML=gs.log.length?gs.log.map((l,i)=>`<div>${i+1}. ${esc(l)}</div>`).join(''):'<div>Press Next proposal to start.</div>';$('#gsLog').scrollTop=1e5;
+$('#gsOut').innerHTML=Object.keys(GS).map(s=>`<div class="pair"><span>${s}</span><span>${gs.hold[s]||'open'}</span></div>`).join('')+(gs.done?`<p class="badge b-ok" style="white-space:normal;margin-top:6px">Stable: ${blocking()} pairs would rather swap.</p>`:'');
+$('#gsStep').disabled=$('#gsAll').disabled=gs.done};
+$('#gsStep').onclick=()=>{gsStep();gsRender()};$('#gsAll').onclick=()=>{let i=0;while(!gs.done&&i++<50)gsStep();gsRender()};$('#gsReset').onclick=gsReset;gsReset();
+
+/* ---------- protocols ---------- */
+const PROT=[
+{t:'ED Protocol 14: Chest pain and STEMI',p:3,k:'stemi chest pain heart attack cardiology call pci thrombolysis st elevation',a:'Call the Ironbark Base cardiology registrar through the retrieval line, extension 4400. If PCI cannot happen within 120 minutes of first contact, thrombolyse here unless contraindicated, then arrange transfer.'},
+{t:'Adult sepsis pathway',p:2,k:'sepsis septic antibiotics infection lactate fever adult first line',a:'Recognise and start the pathway: cultures, lactate, then IV antibiotics within 60 minutes. First-line choice depends on source; see the table on page 4. Escalate to the Ironbark ICU registrar if lactate is above 4.'},
+{t:'Snakebite and envenomation',p:1,k:'snake bite snakebite antivenom envenomation venom',a:'Pressure bandage with immobilisation, keep the patient still. Antivenom is stored in ED fridge 2; the clotting tests to send are listed on page 2. Call the Poisons Information Centre, 13 11 26, for advice.'},
+{t:'Paediatric fever, under 3 months',p:1,k:'paediatric infant baby fever child under 3 months neonate',a:'Every infant under 3 months with a temperature of 38 or more needs senior review and a full septic workup. Discuss with Ironbark paediatrics before discharge.'},
+{t:'Retrieval and escalation',p:5,k:'retrieval transfer escalate ambulance aeromedical intubate anaesthetist airway after hours',a:'After hours there is no anaesthetist on site. For a difficult airway, call the retrieval coordination line first, then the on-call anaesthetist at Ironbark Base by phone.'},
+{t:'Acute agitation in ED',p:2,k:'agitation agitated aggressive sedation behaviour code grey',a:'Call a Code Grey. Try de-escalation first. The local sedation steps and doses are on page 3, with monitoring rules for after sedation.'}];
+const STOP=new Set('who what when where how do i is the a an for to of in on at with my here this does call give'.split(' '));
+const askP=q=>{const w=q.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(x=>x&&!STOP.has(x));
+const r=PROT.map(p=>({p,s:w.filter(x=>p.k.split(' ').some(k=>k.startsWith(x)||x.startsWith(k)&&k.length>3)).length})).sort((a,b)=>b.s-a.s)[0];
+$('#pAns').innerHTML=r&&r.s>0?`<div class="dcard"><span class="label">Answer, from this hospital's protocols only</span><p style="margin:8px 0;font-size:17px">${esc(r.p.a)}</p><span class="badge b-ok" style="white-space:normal">Source: ${esc(r.p.t)}, page ${r.p.p}</span></div>`:`<div class="dcard"><p style="margin:0;font-size:17px"><b>Not found in Redgum Plains' protocols.</b></p><p class="note" style="margin:6px 0 0">Satchel won't guess. Ask the nurse in charge or follow your usual national guideline.</p></div>`};
+const PRE=['Who do I call for a STEMI?','Sepsis antibiotics first line?','Where is the antivenom?','Fever in a 6 week old baby','Is there an anaesthetist after hours?','Drone delivery of blood?'];
+$('#pPre').innerHTML=PRE.map(p=>`<button class="sm" data-q="${esc(p)}">${esc(p)}</button>`).join('');
+$('#pPre').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b){$('#pQ').value=b.dataset.q;askP(b.dataset.q)}});
+$('#pForm').addEventListener('submit',e=>{e.preventDefault();askP($('#pQ').value)});askP($('#pQ').value);
+
+/* ---------- transfer ---------- */
+const TX=[['This is Priya at Redgum Plains ED. I have ',0],['John Mitchell',1],[', date of birth ',0],['14 March 1958',1],[', Medicare ',0],['2950 41827 1',1],['. He’s 68, chest pain since 2 am, inferior ST elevation, thrombolysed at 3:40 but still has pain and his BP is 95 on 60. He needs PCI and a CCU bed tonight, critical care retrieval. Our reference is RP-24113.',0]];
+const STEPS=['Requested','Accepted','Bed confirmed','Transport booked','On the way','Arrived','Closed'];
+const BEDS0=[['Ironbark CCU',2,6],['Ironbark ICU',1,8],['Coolabah CCU',3,4],['Redgum ED resus',1,2]];
+let tx;
+const txReset=()=>{tx={made:false,step:-1,to:'Ironbark Base',beds:BEDS0.map(b=>[...b]),log:[]};txRender()};
+const txRender=()=>{$('#tTx').innerHTML='“'+TX.map(([t,p])=>p&&tx.made?`<mark title="Removed">${esc(t)}</mark>`:esc(t)).join('')+'”';
+$('#tStruct').disabled=tx.made;
+$('#tTicket').innerHTML=tx.made?`<dl class="kv" style="margin-top:14px"><dt>Urgency</dt><dd><span class="badge b-bad">Time critical</span></dd><dt>Age range</dt><dd>60 to 69</dd><dt>Problem</dt><dd>Inferior STEMI, thrombolysed 03:40, ongoing pain, BP 95/60</dd><dt>Needs</dt><dd>PCI, CCU bed, cardiology</dd><dt>Transport</dt><dd>Critical care retrieval</dd><dt>Reference</dt><dd>RP-24113 (Redgum's own)</dd><dt>Sent to</dt><dd>${tx.to} cardiology registrar, retrieval coordination, ${tx.to} CCU nurse in charge</dd></dl><p class="note" style="margin-top:8px">Name, date of birth and Medicare number removed before sending.</p>`:'';
+$('#tTrack').innerHTML=STEPS.map((s,i)=>`<div class="${i<=tx.step?'on':''} ${i===tx.step?'cur':''}"><i></i>${s}</div>`).join('');
+$('#tNext').disabled=!tx.made||tx.step>=STEPS.length-1;$('#tNoBed').disabled=!tx.made||tx.step>=2;
+$('#tLog').innerHTML=tx.log.length?tx.log.map(l=>`<div><b>${l[0]}</b> ${esc(l[1])}</div>`).join(''):'<div>Waiting for a ticket.</div>';
+$('#tBoardH').textContent='(updates itself when a bed is confirmed)';
+$('#tBeds').innerHTML=tx.beds.map((b,i)=>`<div class="ward"><div class="label">${b[0]}</div><b>${b[1]}</b> <span class="note">of ${b[2]} free</span><div class="row" style="gap:6px;margin-top:6px"><button class="sm" data-bd="${i}" data-d="-1" aria-label="One fewer free bed">−</button><button class="sm" data-bd="${i}" data-d="1" aria-label="One more free bed">+</button></div></div>`).join('')};
+$('#tStruct').onclick=async()=>{$('#tStruct').textContent='Listening…';await wait(900);$('#tStruct').textContent='Turn into ticket';tx.made=true;tx.step=0;tx.log.unshift([now(),`Ticket RP-24113 sent to 3 teams at once`]);txRender()};
+$('#tNext').onclick=()=>{tx.step++;const s=STEPS[tx.step];
+if(s==='Bed confirmed'){const b=tx.beds.find(b=>b[0]===tx.to.split(' ')[0]+' CCU');if(b&&b[1]>0)b[1]--}
+if(s==='Closed'){tx.log.unshift([now(),'Closed. Clinical details deleted; only the timeline is kept for reporting.'])}else tx.log.unshift([now(),`${s}${s==='Accepted'?' by '+tx.to+' cardiology':''}`]);
+txRender();if(s==='Closed')toast('Transfer closed with zero phone calls. Clinical details deleted.')};
+$('#tNoBed').onclick=()=>{tx.log.unshift([now(),`${tx.to}: no bed available. Moved to the next hospital on the list`]);tx.to=tx.to==='Ironbark Base'?'Coolabah Regional':'Ironbark Base';tx.step=0;tx.log.unshift([now(),`Ticket re-sent to ${tx.to}`]);txRender()};
+$('#tBeds').addEventListener('click',e=>{const b=e.target.closest('[data-bd]');if(!b)return;const w=tx.beds[+b.dataset.bd];w[1]=Math.min(w[2],Math.max(0,w[1]+ +b.dataset.d));txRender()});
+$('#tReset').onclick=txReset;txReset();
+
+/* ---------- competition ---------- */
+const C=[
+['Profile owned by the doctor',[0,'h',1,0,0,'f'],['Paper and email, repeated','Clinician keeps a profile, shares it with services that use eCredential','Profile inside the marketplace','Agency holds the file','Run for payers and provider groups','Doctor owns it and chooses who sees it']],
+['Reused across hospitals',[0,'h','h','h','h','f'],['Starts from zero each time','Among health services on the platform','For shifts booked through the app','For that agency’s clients','US payer clearinghouse','Any hospital, any state']],
+['AI reads documents and tracks expiry',[0,'h',0,0,'f','f'],['Manual','Alerts and workflow tracking','Upload only','Manual','AI automation','AI reads, doctor confirms, alerts at 90/60/30/7 days']],
+['Find and book a doctor directly',[0,0,'f','f',0,'f'],['Phone and agencies','No','Shift marketplace','With a commission','','Ranked with reasons, plus stable matching']],
+['Hospital protocols at the bedside',['h',0,0,0,0,'f'],['Intranet search, ask a nurse','','','','','Answers from local PDFs, with page']],
+['Patient transfer coordination',[0,0,0,0,0,'f'],['5 to 8 phone calls','','','','','One de-identified ticket, shared tracker']]];
+const heads=['Today: forms, email, phone','Equifax eCredential (Mercury)','StatDoctor','Locum agencies','Medallion (US)','Satchel'];
+$('#cmpBody').innerHTML=C.map(r=>`<tr><td data-l="What it does"><b>${r[0]}</b></td>${r[1].map((v,i)=>`<td data-l="${heads[i]}"><span><span class="dot ${v==='f'||v===1?'f':v==='h'?'h':''}"></span>${esc(r[2][i]||'Not found')}</span></td>`).join('')}</tr>`).join('');
+
+/* ---------- impact ---------- */
+const IM=[['Doctor paperwork per hospital','3 to 5 hours',100,'about 10 min',4],['Time to first shift','2 to 4 weeks',100,'days',14],['Calls per transfer','5 to 8 calls',100,'1 ticket',15],['Finding the right protocol','search 1,000+ PDFs',100,'seconds, with the page',3]];
+$('#dumbs').innerHTML='<h3>Before and after, per hospital</h3>'+IM.map(m=>`<div class="dumb"><span><b>${m[0]}</b></span><div><div class="tr"><div class="b4" style="width:${m[2]}%">${m[1]}</div></div><div class="tr" style="margin-top:6px"><div class="af" style="width:${m[4]}%">${m[3]}</div></div></div></div>`).join('')+'<p class="note">Red: today. Teal: Satchel target.</p>';
+
+/* ---------- privacy ---------- */
+const see=()=>{const on=$('#avail').checked;$('#seeKv').innerHTML=`<dt>On the map</dt><dd>${on?'Yes, approximate live location':'No, invisible'}</dd><dt>In search</dt><dd>${on?'Yes, ranked with reasons':'No'}</dd><dt>Calendar</dt><dd>${on?'Free or busy only':'Hidden'}</dd><dt>Documents</dt><dd>Only hospitals she has joined</dd><dt>Patient data</dt><dd>Never stored</dd>`};
+$('#avail').addEventListener('change',see);see();
+
+/* ---------- build status ---------- */
+const BUILD=[['Doctor profile and documents (S3)','Live upload, AI-read fields, status badges'],['Join hospital checklist (S7)','Auto-filled checklist, flags, submit pack'],['Find a doctor (S11)','Map, ranked list, reasons, request'],['Onboarding dashboard (S13)','Ready, Flagged, Missing, approve'],['Transfer ticket and tracker (S9)','Voice to ticket, tracker, bed board'],['Protocol search','Answers with source page'],['Match the week','Gale-Shapley on seeded shifts'],['Real Ahpra, bed-system integrations','Mocked; roadmap']];
+const LAB=['Built and live','Clickable mock-up','Roadmap'];
+let bs;try{bs=JSON.parse(localStorage.getItem('satchel-build')||'null')}catch(e){}
+if(!Array.isArray(bs))bs=[1,1,1,1,1,1,1,2];
+const renderBuild=()=>{$('#build').innerHTML=BUILD.map((b,i)=>`<tr><td data-l="Piece"><b>${b[0]}</b></td><td data-l="What judges see">${b[1]}</td><td data-l="Status"><button class="chip" data-s="${bs[i]}" data-b="${i}">${LAB[bs[i]]}</button></td></tr>`).join('')};
+$('#build').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;const i=+b.dataset.b;bs[i]=(bs[i]+1)%3;try{localStorage.setItem('satchel-build',JSON.stringify(bs))}catch(e){}renderBuild()});renderBuild();
+
+/* ---------- flywheel ---------- */
+const flyS=$('#fly');
+const flyDraw=()=>{const W=flyS.clientWidth,H=flyS.clientHeight,cx=W/2,cy=H/2,R=Math.min(W,H)/2-60;
+const n=['More doctors keep a Satchel','Better, faster search for hospitals','More hospitals join','More shifts and protocols for doctors'];
+let g=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--bright)" stroke-width="10" stroke-opacity=".25"/>`;
+for(let i=0;i<4;i++){const a1=-Math.PI/2+i*Math.PI/2+.32,a2=a1+Math.PI/2-.64;g+=`<path d="M${cx+R*Math.cos(a1)} ${cy+R*Math.sin(a1)} A${R} ${R} 0 0 1 ${cx+R*Math.cos(a2)} ${cy+R*Math.sin(a2)}" fill="none" stroke="var(--teal)" stroke-width="10" stroke-linecap="round"/>`;
+const ax=cx+R*Math.cos(a2),ay=cy+R*Math.sin(a2),t=a2+Math.PI/2;g+=`<path d="M${ax+12*Math.cos(t)} ${ay+12*Math.sin(t)} L${ax+10*Math.cos(t-2.2)} ${ay+10*Math.sin(t-2.2)} L${ax+10*Math.cos(t+2.2)} ${ay+10*Math.sin(t+2.2)}Z" fill="var(--teal)"/>`}
+n.forEach((t,i)=>{const a=-Math.PI/2+i*Math.PI/2,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);const words=t.split(' '),half=Math.ceil(words.length/2);const l1=words.slice(0,half).join(' '),l2=words.slice(half).join(' ');const bw=Math.min(W*.42,190);
+g+=`<rect x="${x-bw/2}" y="${y-24}" width="${bw}" height="48" rx="12" fill="var(--card)" stroke="var(--line)"/><text x="${x}" y="${y-3}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">${l1}</text><text x="${x}" y="${y+14}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">${l2}</text>`});
+g+=`<use href="#mark" x="${cx-34}" y="${cy-34}" width="68" height="68"/>`;flyS.innerHTML=g};
+const flyRO=new ResizeObserver(flyDraw);flyRO.observe(flyS);
+
+/* ---------- run sheet ---------- */
+const RUN=[['0:00','Hook: Dr Anu, 30+ hospitals, nothing stays with the doctor','#problem'],['0:20','One profile, three jobs','#solution'],['0:35','Live: Priya renews indemnity, joins Redgum in 10 min','#join'],['1:20','Live: Redgum finds her, ranked with reasons; admin approves','#find'],['1:55','Live: voice note becomes one transfer ticket','#transfer'],['2:25','Why not eCredential: doctor-owned, plus work, protocols, transfers','#competition'],['2:45','Hospitals pay, pilot with one district. The ask.','#ask']];
+$('#runsheet tbody').innerHTML=RUN.map(r=>`<tr><td class="num" style="color:#7ee7d6;font-weight:800;border-color:#1d4a46">${r[0]}</td><td style="border-color:#1d4a46"><a href="${r[2]}" style="color:#eafaf6">${r[1]}</a></td></tr>`).join('');
+
+/* ---------- scorecard ---------- */
+const SC=[['Innovation',5,'Does the approach meaningfully improve on current alternatives?','Solution, Competition, Match the week','#competition',4,'eCredential already offers a shareable profile. Our edge is doctor ownership plus work, protocols and transfers in one place.'],
+['Usefulness',10,'Does it address a real user need and a material problem?','Problem, Join a hospital, Protocols, Transfers, Impact','#problem',5,'Comes straight from a practising rural doctor with numbers from 30+ sites; every demo maps to one of his three pains.'],
+['Viability',10,'Is it scalable, cost-effective and easy to adopt?','Admin, Privacy, Tech, Sustainability','#privacy',4,'No hospital IT change to start, cents of AI per document, no patient data. Integrations and certification come later.'],
+['Technical',10,'What has been built, and is the technical vision feasible?','Profile, Find a doctor, Match the week, Tech and build status','#tech',4,'Standard stack, deterministic matching, AI with human confirmation. Score depends on how much is live on the day.'],
+['Business',10,'Could it be implemented and attract support or funding?','Business, The ask','#business',4,'Real spend figures, a payer, a pilot path and named funders. Price is still a hypothesis.'],
+['Sustainability',5,'Will it create lasting social or environmental impact, and will it endure?','Impact, Sustainability','#sustain',4,'Network effects and low running cost; rural towns keep doctors and patients move sooner.']];
+let tot=0;$('#score').innerHTML=SC.map(s=>{const pts=s[5]*s[1]/5;tot+=pts;return`<tr><td data-l="Criterion"><b>${s[0]}</b><br><span class="note">${s[1]} pts</span></td><td data-l="Judges look for">${s[2]}</td><td data-l="Where"><a href="${s[4]}">${s[3]}</a><br><span class="note">${s[6]}</span></td><td class="num" data-l="Score">${s[5]} / 5</td><td class="num" data-l="Points">${pts} / ${s[1]}</td></tr>`}).join('')+`<tr class="tot"><td data-l="Criterion">Total</td><td></td><td></td><td></td><td class="num" data-l="Points">${tot} / 50</td></tr>`;
+const GAPS=[['Innovation','Our PRD said eCredential is "locked inside each hospital group". Its public pages say clinicians can share one profile with health services, so that line would fail under questioning.','Rewrote the competition section and the Q&A answer: we differ on doctor ownership, finding work, protocols and transfers.'],
+['Business','The PRD had no market evidence or price.','Added NSW agency commissions, the Commonwealth locum report, hospital counts, a pricing hypothesis and named funders.'],
+['Technical','Easy to overclaim what was built in one day.','Added a build-status table the team updates on the day, and labelled every mock-up.'],
+['Usefulness','The brief asks teams to pick one problem; three can look unfocused.','Framed all three as one root cause, and the run sheet leads with credentialling.'],
+['Sustainability','Social impact was one line.','Added the rural-towns impact, the locum-remoteness finding and the flywheel.']];
+$('#gaps').innerHTML=GAPS.map(g=>`<details><summary>${g[0]}</summary><p style="margin-top:6px"><b>Gap:</b> ${esc(g[1])}</p><p><b>Fix:</b> ${esc(g[2])}</p></details>`).join('');
+
+/* ---------- Q&A ---------- */
+const QA=[['Innovation','Doesn’t this already exist? eCredential does shared profiles.','Partly, yes. Equifax eCredential, used by NSW Health as Mercury, lets clinicians share one profile with health services that subscribe. It is the hospital’s compliance tool. Satchel is the doctor’s: the same profile also finds them work, carries protocols and sends transfer tickets.'],
+['Innovation','Couldn’t an incumbent just add this?','They could add a feature. A two-sided network of doctors and rural hospitals is much harder to copy, and doctors keep Satchel current because it gets them shifts.'],
+['Usefulness','How do you know it’s a real problem?','It comes from Dr Anu, who has worked across 30+ facilities: 3 to 5 hours and 2 to 4 weeks per hospital, 1,000+ protocol PDFs at one site, 5 to 8 calls per transfer. The Commonwealth’s 2025 locum analysis also heard that differing admin rules across sites are a barrier.'],
+['Usefulness','Where do the 3 to 5 hours go?','Digging up documents, typing the same details into new forms, chasing referees and immunisation records, and redoing the same online modules at each hospital.'],
+['Viability','Do hospitals have to change their IT?','No. They receive a complete, verified pack and a dashboard. Integrations come later.'],
+['Viability','What does it cost to run?','A few cents of AI per document. No patient records, so storage and security costs stay low.'],
+['Viability','What if a bed board is wrong?','The receiving hospital taps "No bed available" and the ticket moves to the next hospital. Later we read counts from systems they already use, such as the Patient Flow Portal in NSW.'],
+['Technical','How do you pick the best doctor?','A weighted score on specialty, distance, availability, valid credentials, past work there and training done, with weights the hospital controls and a reason on every card. For many shifts at once, Gale-Shapley gives a stable match.'],
+['Technical','Why not let AI pick?','Hospitals need to explain the choice. A clear score and a proven algorithm can be explained; a black box can’t.'],
+['Technical','What if AI misreads a document?','The doctor confirms every field. The admin reviews flags. The committee makes the final decision.'],
+['Business','Who pays?','Hospitals and health districts, from savings in admin time and agency fees. NSW Health alone paid about $37M in locum agency commissions in 2022-23. Doctors use it free.'],
+['Business','What’s the pilot?','One rural health district, a handful of locums and one referral hospital. Measure time to first shift and calls per transfer, before and after.'],
+['Sustainability','Will it last past the weekend?','The network grows as people join, it’s cheap to run, and Dr Anu is a real first user ready to pilot it.'],
+['Privacy','Can hospitals track doctors?','Only while "Available for shifts" is on. It’s off by default and the doctor controls it.'],
+['Privacy','Are you storing patient data?','No. Tickets carry no identifying details and are deleted on close. We don’t move patient records, we move the request.']];
+$('#qaList').innerHTML=QA.map(q=>`<details><summary><span class="badge b-ok" style="margin-right:8px">${q[0]}</span>${esc(q[1])}</summary><p style="margin-top:8px">${esc(q[2])}</p></details>`).join('');
+
+/* ---------- boot ---------- */
+audit('Redgum Plains opened 3 Emergency shifts for 7 to 20 Dec');
+changed();
+}
+</script>
+</body>
+</html>
