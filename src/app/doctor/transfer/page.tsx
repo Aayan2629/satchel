@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { Activity, AlertTriangle, Ambulance, BedDouble, Car, Check, ChevronLeft, ChevronRight, Clock, FileText, Loader2, Mic, Pill, Plane, ShieldCheck, Sparkles, Square, Users, Wand2, Wrench } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { IsbarReview } from "@/components/Isbar";
+import { FollowUpCalls } from "@/components/FollowUpCall";
 import { AcceptedLine, BedsideHandover, ContactsCard, EscalationNudge, FlowChecklist, Tracker } from "@/components/TransferFlow";
 import { currentStage } from "@/lib/flow";
 import { Button, Crest, Empty, cn } from "@/components/ui";
@@ -332,6 +333,7 @@ function TicketCard({ t }: { t: TransferTicket }) {
           <div className="mt-3">
             <FlowChecklist t={t} from={from} to={to} doctor={doctor} />
           </div>
+          <FollowUpCalls t={t} from={from} to={to} doctor={doctor} />
           <BedsideHandover t={t} doctor={doctor} />
           <ContactsCard to={to} className="mt-3 bg-slate-50 ring-0" />
         </>
