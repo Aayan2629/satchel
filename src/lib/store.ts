@@ -41,7 +41,10 @@ interface State {
   createTicket: (t: Omit<TransferTicket, "id" | "ref" | "step" | "timeline" | "declinedBy" | "createdAt" | "closed"> & { ref?: string }) => string;
   advanceTicket: (id: string) => void;
   tickTask: (id: string, task: FlowTask, by: string) => void;
-  noBed: (id: string) => void;
+  noBed: (id: string, why?: "no bed" | "escalated") => void;
+  acceptTicket: (id: string, by: string, withinMins: number) => void;
+  signHandover: (id: string, side: "sending" | "retrieval", by: string) => void;
+  markArrived: (id: string, by: string) => void;
   teamReady: (id: string, index: number) => void;
   sendMessage: (threadId: string, from: Message["from"], text: string) => void;
   readThread: (threadId: string, side: "doctor" | "hospital") => void;
@@ -333,7 +336,29 @@ export const useStore = create<State>()(
           if (ready === team.length) post((x) => x.ticketId === id, () => ({ id: uid("th"), kind: "transfer", doctorId: t.doctorId, hospitalId: t.toHospitalId, title: H(t.toHospitalId).short, ticketId: id }), [msg("hospital", `Whole team is ready: ${team.map((m) => m.role.toLowerCase()).join(", ")}. We're waiting for you.`)]);
           if (ready === team.length) notify(`doctor:${t.doctorId}`, `${H(t.toHospitalId).short} team is ready for ${t.ref}. Everyone is waiting.`, "/doctor/transfer");
         },
-        noBed: (id) => {
+        acceptTicket: (id, by, withinMins) => {
+          const t = get().tickets.find((x) => x.id === id);
+          if (!t || t.closed || t.step > 0) return;
+          set((s) => ({ tickets: s.tickets.map((x) => (x.id === id ? { ...x, accepted: { by, at: now(), withinMins } } : x)) }));
+          get().advanceTicket(id);
+        },
+        signHandover: (id, side, by) => {
+          const t = get().tickets.find((x) => x.id === id);
+          if (!t || t.closed || t.handover?.[side]) return;
+          const handover = { ...t.handover, [side]: { by, at: now() } };
+          set((s) => ({ tickets: s.tickets.map((x) => (x.id === id ? { ...x, handover } : x)) }));
+          // both signed: responsibility passes to the retrieval team and the patient is on the way
+          if (handover.sending && handover.retrieval) {
+            while (get().tickets.find((x) => x.id === id)!.step < 4) get().advanceTicket(id);
+          }
+        },
+        markArrived: (id, by) => {
+          const t = get().tickets.find((x) => x.id === id);
+          if (!t || t.closed || t.step !== 4) return;
+          set((s) => ({ tickets: s.tickets.map((x) => (x.id === id ? { ...x, arrived: { by, at: now() } } : x)) }));
+          get().advanceTicket(id);
+        },
+        noBed: (id, why = "no bed") => {
           const t = get().tickets.find((x) => x.id === id)!;
           const declined = [...t.declinedBy, t.toHospitalId];
           const from = H(t.fromHospitalId);
@@ -341,10 +366,11 @@ export const useStore = create<State>()(
             .filter((h) => !declined.includes(h.id))
             .filter((h) => get().wards.some((w) => w.hospitalId === h.id && w.bedType === t.bedType && w.free > 0));
           const nextH = options[0];
-          set((s) => ({ tickets: s.tickets.map((x) => (x.id === id ? { ...x, declinedBy: declined, toHospitalId: nextH ? nextH.id : x.toHospitalId } : x)) }));
-          if (nextH) {
+          if (!nextH) return;
+          set((s) => ({ tickets: s.tickets.map((x) => (x.id === id ? { ...x, declinedBy: declined, toHospitalId: nextH.id, movedAt: now() } : x)) }));
+          {
             notify(`hospital:${nextH.id}`, `Transfer ${t.ref} passed on to you: ${t.problem}. Needs a ${t.bedType.toLowerCase()} bed.`, "/hospital/transfers");
-            notify(`doctor:${t.doctorId}`, `${H(t.toHospitalId).short} has no bed. Transfer ${t.ref} moved to ${nextH.short}.`, "/doctor/transfer");
+            notify(`doctor:${t.doctorId}`, why === "escalated" ? `Transfer ${t.ref} moved from ${H(t.toHospitalId).short} to ${nextH.short}.` : `${H(t.toHospitalId).short} has no bed. Transfer ${t.ref} moved to ${nextH.short}.`, "/doctor/transfer");
           }
         },
         adjustWard: (id, delta) => set((s) => ({ wards: s.wards.map((w) => (w.id === id ? { ...w, free: Math.max(0, Math.min(w.total, w.free + delta)) } : w)) })),

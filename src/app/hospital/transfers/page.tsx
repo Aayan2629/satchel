@@ -11,11 +11,11 @@ import { identifyLines } from "@/lib/handover";
 import { fmtMins } from "@/lib/patients";
 import { useStore } from "@/lib/store";
 import { TICKET_STEPS, type TransferTicket } from "@/lib/types";
-import { ContactsCard, Tracker } from "@/components/TransferFlow";
+import { AcceptPanel, AcceptedLine, ContactsCard, Tracker } from "@/components/TransferFlow";
 
 const DoctorMap = dynamic(() => import("@/components/DoctorMap"), { ssr: false, loading: () => <div className="shimmer h-full w-full" /> });
 
-const NEXT_ACTION = ["Accept transfer", "Confirm bed", "Transport booked", "Patient on the way", "Patient arrived", "Close and delete details"];
+const NEXT_ACTION = ["Accept transfer", "Confirm bed", "Transport booked", "Patient on the way", "Ward: patient arrived", "Close and delete details"];
 
 export default function TransfersPage() {
   const { me, tickets, hospitals } = useStore();
@@ -65,7 +65,7 @@ export default function TransfersPage() {
 }
 
 function TicketRow({ t, incoming }: { t: TransferTicket; incoming: boolean }) {
-  const { hospitals, doctors, wards, advanceTicket, noBed, teamReady } = useStore();
+  const { hospitals, doctors, wards, advanceTicket, noBed, teamReady, markArrived } = useStore();
   const from = hospitals.find((x) => x.id === t.fromHospitalId)!;
   const to = hospitals.find((x) => x.id === t.toHospitalId)!;
   const doc = doctors.find((x) => x.id === t.doctorId);
@@ -89,7 +89,9 @@ function TicketRow({ t, incoming }: { t: TransferTicket; incoming: boolean }) {
             {!t.closed && (
               <>
                 <p className="mt-1 text-sm text-muted">{t.patientLabel ?? `Age ${t.ageRange}`} · from {doc?.name} · {t.transport}</p>
-                {t.isbar && (
+                <AcceptedLine t={t} to={to} />
+                {/* before acceptance the incoming side reads the handover in the acceptance panel instead */}
+                {t.isbar && !(incoming && t.step === 0) && (
                   <div className="mt-4 rounded-2xl bg-white/70 p-4 ring-1 ring-line">
                     <p className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm font-bold">
                       ISBAR handover
@@ -163,17 +165,23 @@ function TicketRow({ t, incoming }: { t: TransferTicket; incoming: boolean }) {
 
             {t.declinedBy.length > 0 && <p className="mt-3 text-xs text-muted">Moved on from {t.declinedBy.map((d) => hospitals.find((x) => x.id === d)?.short).join(", ")} (no bed).</p>}
 
+            {incoming && !t.closed && t.step === 0 && <AcceptPanel t={t} from={from} to={to} doctor={doc} />}
             {incoming && !t.closed && (
-              <div className="mt-5 flex flex-wrap gap-2">
-                <Button
-                  onClick={() => {
-                    advanceTicket(t.id);
-                    toast(t.step + 1 === 2 ? `Bed confirmed. ${to.short} ${t.bedType.toLowerCase()} count updated` : t.step + 1 >= 6 ? "Closed. Clinical details deleted" : TICKET_STEPS[t.step + 1]);
-                  }}
-                  variant={t.step === 5 ? "dark" : "primary"}
-                >
-                  {t.step === 5 ? <Trash2 className="size-4" /> : <Check className="size-4" />} {NEXT_ACTION[t.step]}
-                </Button>
+              <div className="mt-5 flex flex-wrap items-center gap-2">
+                {t.step === 3 ? (
+                  <p className="text-sm font-semibold text-muted">Waiting for the bedside handover. Both teams sign at {from.short}, then the patient is on the way.</p>
+                ) : t.step > 0 && (
+                  <Button
+                    onClick={() => {
+                      if (t.step === 4) markArrived(t.id, `${to.short} ward nurse in charge`);
+                      else advanceTicket(t.id);
+                      toast(t.step + 1 === 2 ? `Bed confirmed. ${to.short} ${t.bedType.toLowerCase()} count updated` : t.step + 1 >= 6 ? "Closed. Clinical details deleted" : TICKET_STEPS[t.step + 1]);
+                    }}
+                    variant={t.step === 5 ? "dark" : "primary"}
+                  >
+                    {t.step === 5 ? <Trash2 className="size-4" /> : <Check className="size-4" />} {NEXT_ACTION[t.step]}
+                  </Button>
+                )}
                 {t.step < 2 && (
                   <Button
                     variant="ghost"

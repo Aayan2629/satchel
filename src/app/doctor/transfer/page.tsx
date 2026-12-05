@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { Activity, AlertTriangle, Ambulance, BedDouble, Car, Check, ChevronLeft, ChevronRight, Clock, FileText, Loader2, Mic, Pill, Plane, ShieldCheck, Sparkles, Square, Users, Wand2, Wrench } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { IsbarReview } from "@/components/Isbar";
-import { ContactsCard, FlowChecklist, Tracker } from "@/components/TransferFlow";
+import { AcceptedLine, BedsideHandover, ContactsCard, EscalationNudge, FlowChecklist, Tracker } from "@/components/TransferFlow";
 import { currentStage } from "@/lib/flow";
 import { Button, Crest, Empty, cn } from "@/components/ui";
 import { toast } from "@/components/Toaster";
@@ -307,6 +307,8 @@ function TicketCard({ t }: { t: TransferTicket }) {
       {t.approvedBy && t.approvedAt && (
         <p className="mt-1.5 flex items-center gap-1.5 text-[12px] font-semibold text-ok"><ShieldCheck className="size-3.5" /> ISBAR approved by {t.approvedBy} at {new Date(t.approvedAt).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" })}</p>
       )}
+      <AcceptedLine t={t} to={to} />
+      <EscalationNudge t={t} from={from} to={to} />
       {t.team && !t.closed && (
         <div className="mt-3 rounded-2xl bg-slate-50 p-3">
           <p className="flex items-center justify-between text-[12px] font-bold">
@@ -330,6 +332,7 @@ function TicketCard({ t }: { t: TransferTicket }) {
           <div className="mt-3">
             <FlowChecklist t={t} from={from} to={to} doctor={doctor} />
           </div>
+          <BedsideHandover t={t} doctor={doctor} />
           <ContactsCard to={to} className="mt-3 bg-slate-50 ring-0" />
         </>
       )}
