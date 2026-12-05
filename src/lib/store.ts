@@ -6,6 +6,7 @@ import { HOSPITALS, WARDS, seedDoctors, seedDocuments, seedShifts } from "./data
 import { type Message, type Thread, STAFF, msg, seedThreads, welcomeMessages } from "./messages";
 import { DEFAULT_WEIGHTS, scoreDoctor, transferTargets, uid, type Weights } from "./logic";
 import type { AppNotification, CallLog, CallTarget, Checklist, Doctor, DoctorDocument, FlowTask, Hospital, Shift, ShiftRequest, TransferTicket, Ward } from "./types";
+import { SEED_TICKET_IDS, seedTransfers } from "./seed-transfers";
 
 interface State {
   doctors: Doctor[];
@@ -76,6 +77,7 @@ function bourkeRequest(doctors: Doctor[], documents: DoctorDocument[], shifts: S
 const bourkeNotice = (date: string): AppNotification => ({ id: "n1", to: "doctor:sam", text: `Bourke District Hospital asked you to cover emergency on ${date}.`, at: now(), read: false, href: "/doctor/shifts" });
 
 function seed() {
+  const transfers = seedTransfers();
   const doctors = seedDoctors();
   const documents = seedDocuments(doctors);
   const shifts = seedShifts();
@@ -89,9 +91,10 @@ function seed() {
     requests: (req ? [req] : []) as ShiftRequest[],
     shortlist: {} as Record<string, string[]>,
     checklists: [] as Checklist[],
-    tickets: [] as TransferTicket[],
+    tickets: transfers.tickets as TransferTicket[],
     threads: seedThreads(),
     notifications: [
+      ...transfers.notifications,
       ...(req ? [bourkeNotice(shifts.find((x) => x.id === req.shiftId)!.date)] : []),
       { id: "n0", to: "doctor:sam", text: "Your indemnity insurance expires in 5 days. Renew it to stay ready for shifts.", at: now(), read: false, href: "/doctor" },
     ] as AppNotification[],
@@ -387,11 +390,12 @@ export const useStore = create<State>()(
     },
     {
       name: "satchel-demo-v8",
-      version: 5,
+      version: 6,
       // v2: Dr Ben Carter became a medical oncologist, and Orange Hospital lists oncology
       // v3: Bourke's request to Sam for its weekend ED shift
       // v4: Sam lives in North Bourke, close to Bourke District Hospital
       // v5: Sarah, Aisha, Amara and Arjun live near Bourke too
+      // v6: a transfer out of Bourke and one coming in from Cobar
       migrate: (persisted, version) => {
         const s = persisted as State;
         if (version < 2) {
@@ -429,6 +433,11 @@ export const useStore = create<State>()(
             const f = moved.includes(d.id) && fresh.find((x) => x.id === d.id);
             return f ? { ...d, town: f.town, lat: f.lat, lng: f.lng } : d;
           });
+        }
+        if (version < 6 && !s.tickets.some((t) => SEED_TICKET_IDS.includes(t.id))) {
+          const transfers = seedTransfers();
+          s.tickets = [...transfers.tickets, ...s.tickets];
+          s.notifications = [...transfers.notifications, ...s.notifications];
         }
         return s;
       },
