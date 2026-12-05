@@ -3,17 +3,37 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Activity, Ambulance, ArrowRight, BedDouble, Car, Check, Clock, Eye, Plane, ShieldCheck, Trash2, Users, XCircle } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { IsbarView } from "@/components/Isbar";
 import { Button, Card, Crest, Empty, cn } from "@/components/ui";
 import { toast } from "@/components/Toaster";
 import { identifyLines } from "@/lib/handover";
+import { km } from "@/lib/logic";
 import { fmtMins } from "@/lib/patients";
 import { useStore } from "@/lib/store";
-import { TICKET_STEPS, type TransferTicket } from "@/lib/types";
+import { TICKET_STEPS, type Hospital, type TransferTicket } from "@/lib/types";
 import { AcceptPanel, AcceptedLine, ContactsCard, Tracker } from "@/components/TransferFlow";
 
 const DoctorMap = dynamic(() => import("@/components/DoctorMap"), { ssr: false, loading: () => <div className="shimmer h-full w-full" /> });
+
+/* Where the retrieval plane is: flying out to collect the patient once transport is booked,
+   then back with the patient once they're on the way. Position comes from the time since that
+   step and a flight time from the distance; it never lands until the ward marks the patient arrived. */
+function flightPosition(t: TransferTicket, from: Hospital, to: Hospital, now: number) {
+  const flying = t.mode === "Plane" || /aero|plane|air/i.test(t.transport);
+  if (!flying || t.closed || (t.step !== 3 && t.step !== 4)) return null;
+  const since = t.timeline.find((e) => e.step === t.step)?.at;
+  if (!since) return null;
+  const [a, b] = t.step === 3 ? [to, from] : [from, to];
+  const flightMins = Math.max(15, Math.round((km(from, to) / 340) * 60));
+  const done = Math.min(0.97, Math.max(0.03, (now - Date.parse(since)) / 60000 / flightMins));
+  const lat = a.lat + (b.lat - a.lat) * done;
+  const lng = a.lng + (b.lng - a.lng) * done;
+  const heading = (Math.atan2((b.lng - a.lng) * Math.cos((lat * Math.PI) / 180), b.lat - a.lat) * 180) / Math.PI;
+  const left = Math.max(1, Math.round(flightMins * (1 - done)));
+  const label = t.step === 3 ? `Retrieval plane flying to ${from.short}, about ${left} min out` : `Patient on board, landing at ${to.short} in about ${left} min`;
+  return { lat, lng, heading, label };
+}
 
 const NEXT_ACTION = ["Accept transfer", "Confirm bed", "Transport booked", "Patient on the way", "Ward: patient arrived", "Close and delete details"];
 
@@ -71,6 +91,15 @@ function TicketRow({ t, incoming }: { t: TransferTicket; incoming: boolean }) {
   const doc = doctors.find((x) => x.id === t.doctorId);
   const free = wards.filter((w) => w.hospitalId === to.id && w.bedType === t.bedType).reduce((a, w) => a + w.free, 0);
   const seen = (i: number) => t.step >= i;
+  const [now, setNow] = useState<number | null>(null);
+  const inFlight = !t.closed && (t.step === 3 || t.step === 4);
+  useEffect(() => {
+    if (!inFlight) return;
+    setNow(Date.now());
+    const id = setInterval(() => setNow(Date.now()), 20000);
+    return () => clearInterval(id);
+  }, [inFlight, t.step]);
+  const plane = now ? flightPosition(t, from, to, now) : null;
 
   return (
     <motion.div layout initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
@@ -223,6 +252,7 @@ function TicketRow({ t, incoming }: { t: TransferTicket; incoming: boolean }) {
                 { id: to.id, lat: to.lat, lng: to.lng, label: to.name, kind: "hospital" },
               ]}
               lines={[[[from.lat, from.lng], [to.lat, to.lng]]]}
+              vehicle={plane}
             />
           </div>
         </div>

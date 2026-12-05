@@ -49,6 +49,26 @@ function pinIcon(p: MapPin) {
   });
 }
 
+/* a moving vehicle on a transfer route, such as the retrieval plane */
+export interface MapVehicle {
+  lat: number;
+  lng: number;
+  heading: number; // degrees clockwise from north
+  label: string;
+}
+
+const PLANE = "M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z";
+
+function planeIcon(heading: number) {
+  // the plane drawing points north-east, so turn it 45 degrees less than the heading
+  return L.divIcon({
+    className: "",
+    iconSize: [38, 38],
+    iconAnchor: [19, 19],
+    html: `<div style="width:38px;height:38px;border-radius:999px;background:#6F52E6;border:3px solid #fff;box-shadow:0 6px 14px -4px rgba(27,22,38,.5);display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="20" height="20" fill="#fff" stroke="#fff" stroke-width="1.2" stroke-linejoin="round" style="transform:rotate(${heading - 45}deg)"><path d="${PLANE}"/></svg></div>`,
+  });
+}
+
 function Fit({ pins }: { pins: MapPin[] }) {
   const map = useMap();
   useEffect(() => {
@@ -85,7 +105,7 @@ export function Basemap() {
   ) : null;
 }
 
-export default function DoctorMap({ pins, onSelect, lines = [] }: { pins: MapPin[]; onSelect?: (id: string) => void; lines?: [number, number][][] }) {
+export default function DoctorMap({ pins, onSelect, lines = [], vehicle }: { pins: MapPin[]; onSelect?: (id: string) => void; lines?: [number, number][][]; vehicle?: MapVehicle | null }) {
   return (
     <MapContainer center={[-32, 147]} zoom={6} scrollWheelZoom className="h-full w-full" zoomControl={false} attributionControl>
       <Basemap />
@@ -99,6 +119,11 @@ export default function DoctorMap({ pins, onSelect, lines = [] }: { pins: MapPin
           </Tooltip>
         </Marker>
       ))}
+      {vehicle && (
+        <Marker position={[vehicle.lat, vehicle.lng]} icon={planeIcon(vehicle.heading)} zIndexOffset={1500}>
+          <Tooltip direction="top" offset={[0, -20]}>{vehicle.label}</Tooltip>
+        </Marker>
+      )}
       <Fit pins={pins} />
     </MapContainer>
   );
