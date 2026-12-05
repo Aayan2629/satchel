@@ -322,10 +322,11 @@ export const useStore = create<State>()(
     },
     {
       name: "satchel-demo-v8",
-      version: 4,
+      version: 5,
       // v2: Dr Ben Carter became a medical oncologist, and Orange Hospital lists oncology
       // v3: Bourke's request to Sam for its weekend ED shift
       // v4: Sam lives in North Bourke, close to Bourke District Hospital
+      // v5: Sarah, Aisha, Amara and Arjun live near Bourke too
       migrate: (persisted, version) => {
         const s = persisted as State;
         if (version < 2) {
@@ -355,6 +356,14 @@ export const useStore = create<State>()(
               return { ...r, score: m.score, reason: m.reason };
             });
           }
+        }
+        if (version < 5) {
+          const fresh = seedDoctors();
+          const moved = ["sarah", "aisha", "mei", "james"];
+          s.doctors = s.doctors.map((d) => {
+            const f = moved.includes(d.id) && fresh.find((x) => x.id === d.id);
+            return f ? { ...d, town: f.town, lat: f.lat, lng: f.lng } : d;
+          });
         }
         return s;
       },
