@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, BadgeCheck, BedDouble, Building2, CalendarCheck2, Check, ChevronDown, Clock3, FileCheck2, MapPin, Mic, PhoneOff, ShieldCheck, Sparkles, Stethoscope, Truck, Users } from "lucide-react";
+import { ArrowRight, BadgeCheck, BedDouble, Building2, CalendarCheck2, Check, ChevronDown, Clock3, FileCheck2, MapPin, Mic, PhoneOff, ShieldCheck, Stethoscope, Truck, Users } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Avatar, Button, Logo, Mark, StatusBadge, cn } from "@/components/ui";
@@ -76,9 +76,6 @@ function Hero() {
       <div className="absolute top-[-200px] left-1/2 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-teal-bright/20 blur-[120px]" aria-hidden />
       <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pt-16 pb-20 md:pt-24 lg:grid-cols-[1.1fr_.9fr]">
         <div>
-          <motion.div {...fade} className="mb-6 inline-flex items-center gap-2 rounded-full border border-teal-brand/15 bg-white/80 px-3.5 py-1.5 text-[13px] font-medium text-teal-brand shadow-soft">
-            <Sparkles className="size-3.5" /> Built for rural health at Hacks of Kindness 2026
-          </motion.div>
           <motion.h1 {...fade} transition={{ ...fade.transition, delay: 0.05 }} className="text-[52px] leading-[0.98] font-bold tracking-tightest text-deep sm:text-[72px]">
             Credentialled once.
             <br />
