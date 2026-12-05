@@ -174,7 +174,7 @@ export default function DoctorHome() {
         <div className="mt-4 flex items-center gap-3 rounded-2xl bg-white/10 p-3 ring-1 ring-white/15 backdrop-blur">
           <div className="min-w-0 flex-1">
             <p className="text-[14px] font-semibold">Open to shifts</p>
-            <p className="truncate text-[12.5px] text-white/70">{doctor.available ? `Hospitals within ${doctor.maxKm} km can find you` : "Hidden from hospitals"}</p>
+            <p className="truncate text-[12.5px] text-white/70">{doctor.available ? "Hospitals within 50 km can find you" : "Hidden from hospitals"}</p>
           </div>
           <Switch
             label="Open to shifts"
