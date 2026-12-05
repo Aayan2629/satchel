@@ -181,7 +181,10 @@ export interface TransferTicket {
   patientLabel?: string;
   reason?: string;
   vitals?: { label: string; value: string; flag?: boolean }[];
+  obsAt?: string;
   findings?: string[];
+  meds?: string[];
+  allergies?: string;
   team?: { role: string; ready: boolean }[];
   mode?: "Plane" | "Road";
   etaMins?: number;

@@ -33,6 +33,20 @@ export interface Patient {
 
 export const PATIENTS: Patient[] = [
   {
+    id: "p0", hospitalId: "bourke", bed: "Resus 1", initials: "MC", age: 34, sex: "M", arrived: clockAgo(52),
+    condition: "Multi-system trauma (high-speed MVA)",
+    summary: "Single-vehicle rollover on Mitchell Hwy. Haemorrhagic shock, positive FAST, unstable pelvis and open left tibial fracture.",
+    vitals: [{ label: "HR", value: "126", flag: true }, { label: "BP", value: "88/54", flag: true }, { label: "SpO2", value: "93%", flag: true }, { label: "GCS", value: "13", flag: true }],
+    obsAt: clockAgo(6),
+    findings: ["FAST positive in Morrison's pouch (free intra-abdominal fluid)", "Pelvic binder applied · Right chest reduced air entry, needle decompressed", "Open left tibial fracture splinted and dressed · Lactate 4.8 mmol/L"],
+    meds: ["2 units O-negative packed red cells transfused", "Tranexamic acid 1 g IV bolus + infusion running", "IV fentanyl 100 mcg titrated · IV cephazolin 2 g"],
+    allergies: "Nil known (confirmed with next of kin)",
+    needService: "General surgery", gap: "Surgery",
+    reason: "No CT scanner, surgical theatre or ICU at Bourke. Suspected splenic injury and unstable pelvis need urgent trauma surgery and intensive care.",
+    bedType: "ICU", urgency: "Immediate", windowMins: 120,
+    team: ["Trauma team leader", "General surgeon", "ICU registrar & bed", "CT & theatre standby"],
+  },
+  {
     id: "p1", hospitalId: "bourke", bed: "ED 2", initials: "JS", age: 67, sex: "M", arrived: clockAgo(70),
     condition: "Heart attack (STEMI)",
     summary: "Crushing chest pain for 2 hours. ECG shows an inferior STEMI.",

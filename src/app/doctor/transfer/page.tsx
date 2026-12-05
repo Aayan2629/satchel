@@ -118,7 +118,7 @@ export default function TransferPage() {
       fromHospitalId: fromId, toHospitalId: to, doctorId: doctor.id, urgency: t.urgency, ageRange: t.ageRange, problem: t.problem, needs: t.needs, bedType: t.bedType, transport: t.transport, redactions: redactionKinds(t.redactions),
       ref, isbar: draft.isbar, approvedBy: doctor.name, approvedAt: new Date().toISOString(),
       ...(patient && plan
-        ? { patientId: patient.id, patientLabel: `${ageRange(patient.age)} ${patient.sex} · ${patient.bed}`, reason: patient.reason, vitals: patient.vitals, findings: patient.findings, team: patient.team.map((role) => ({ role, ready: false })), mode: plan.mode, etaMins: plan.eta, windowMins: patient.windowMins }
+        ? { patientId: patient.id, patientLabel: `${ageRange(patient.age)} ${patient.sex} · ${patient.bed}`, reason: patient.reason, vitals: patient.vitals, obsAt: patient.obsAt, findings: patient.findings, meds: patient.meds, allergies: patient.allergies, team: patient.team.map((role) => ({ role, ready: false })), mode: plan.mode, etaMins: plan.eta, windowMins: patient.windowMins }
         : {}),
     });
     toast(`Approved and sent to ${hospitals.find((h) => h.id === to)?.short}. Everyone has the same handover`);
