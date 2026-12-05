@@ -14,25 +14,48 @@ import { useStore } from "@/lib/store";
 import { TICKET_STEPS, type Hospital, type TransferTicket } from "@/lib/types";
 import { AcceptPanel, AcceptedLine, ContactsCard, Tracker } from "@/components/TransferFlow";
 
+import type { MapVehicle } from "@/components/DoctorMap";
+import { roadRoute } from "@/lib/roadRoutes";
+
 const DoctorMap = dynamic(() => import("@/components/DoctorMap"), { ssr: false, loading: () => <div className="shimmer h-full w-full" /> });
 
-/* Where the retrieval plane is: flying out to collect the patient once transport is booked,
-   then back with the patient once they're on the way. Position comes from the time since that
-   step and a flight time from the distance; it never lands until the ward marks the patient arrived. */
-function flightPosition(t: TransferTicket, from: Hospital, to: Hospital, now: number) {
-  const flying = t.mode === "Plane" || /aero|plane|air/i.test(t.transport);
-  if (!flying || t.closed || (t.step !== 3 && t.step !== 4)) return null;
+const isFlight = (t: TransferTicket) => t.mode === "Plane" || /aero|plane|air/i.test(t.transport);
+
+/* a point part way along a path, by distance, and the heading there */
+function along(path: [number, number][], done: number) {
+  const seg = path.slice(1).map((p, i) => Math.hypot(p[0] - path[i][0], (p[1] - path[i][1]) * Math.cos((p[0] * Math.PI) / 180)));
+  let left = seg.reduce((a, b) => a + b, 0) * done;
+  for (let i = 0; i < seg.length; i++) {
+    if (left <= seg[i] || i === seg.length - 1) {
+      const f = seg[i] ? Math.min(1, left / seg[i]) : 0;
+      const [a, b] = [path[i], path[i + 1]];
+      const lat = a[0] + (b[0] - a[0]) * f;
+      const lng = a[1] + (b[1] - a[1]) * f;
+      const heading = (Math.atan2((b[1] - a[1]) * Math.cos((lat * Math.PI) / 180), b[0] - a[0]) * 180) / Math.PI;
+      return { lat, lng, heading };
+    }
+    left -= seg[i];
+  }
+  return { lat: path[0][0], lng: path[0][1], heading: 0 };
+}
+
+/* Where the transport is, worked out from the time since its step; it never arrives until the
+   ward marks the patient arrived. A retrieval plane flies out to collect the patient once
+   transport is booked, then back with them. A road ambulance shows once the patient is on the
+   way, driving the road route. */
+function vehiclePosition(t: TransferTicket, from: Hospital, to: Hospital, road: ReturnType<typeof roadRoute>, now: number): MapVehicle | null {
+  if (t.closed) return null;
+  const flight = isFlight(t);
+  if (flight ? t.step !== 3 && t.step !== 4 : t.step !== 4 || !road) return null;
   const since = t.timeline.find((e) => e.step === t.step)?.at;
   if (!since) return null;
-  const [a, b] = t.step === 3 ? [to, from] : [from, to];
-  const flightMins = Math.max(15, Math.round((km(from, to) / 340) * 60));
-  const done = Math.min(0.97, Math.max(0.03, (now - Date.parse(since)) / 60000 / flightMins));
-  const lat = a.lat + (b.lat - a.lat) * done;
-  const lng = a.lng + (b.lng - a.lng) * done;
-  const heading = (Math.atan2((b.lng - a.lng) * Math.cos((lat * Math.PI) / 180), b.lat - a.lat) * 180) / Math.PI;
-  const left = Math.max(1, Math.round(flightMins * (1 - done)));
+  const tripMins = flight ? Math.max(15, Math.round((km(from, to) / 340) * 60)) : road!.mins;
+  const done = Math.min(0.97, Math.max(0.03, (now - Date.parse(since)) / 60000 / tripMins));
+  const left = Math.max(1, Math.round(tripMins * (1 - done)));
+  if (!flight) return { kind: "ambulance", ...along(road!.path, done), label: `Ambulance on the way to ${to.short}, about ${fmtMins(left)} out` };
+  const path: [number, number][] = t.step === 3 ? [[to.lat, to.lng], [from.lat, from.lng]] : [[from.lat, from.lng], [to.lat, to.lng]];
   const label = t.step === 3 ? `Retrieval plane flying to ${from.short}, about ${left} min out` : `Patient on board, landing at ${to.short} in about ${left} min`;
-  return { lat, lng, heading, label };
+  return { kind: "plane", ...along(path, done), label };
 }
 
 const NEXT_ACTION = ["Accept transfer", "Confirm bed", "Transport booked", "Patient on the way", "Ward: patient arrived", "Close and delete details"];
@@ -99,7 +122,8 @@ function TicketRow({ t, incoming }: { t: TransferTicket; incoming: boolean }) {
     const id = setInterval(() => setNow(Date.now()), 20000);
     return () => clearInterval(id);
   }, [inFlight, t.step]);
-  const plane = now ? flightPosition(t, from, to, now) : null;
+  const road = isFlight(t) ? null : roadRoute(from.id, to.id);
+  const vehicle = now ? vehiclePosition(t, from, to, road, now) : null;
 
   return (
     <motion.div layout initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
@@ -251,8 +275,8 @@ function TicketRow({ t, incoming }: { t: TransferTicket; incoming: boolean }) {
                 { id: from.id, lat: from.lat, lng: from.lng, label: from.name, kind: "hospital" },
                 { id: to.id, lat: to.lat, lng: to.lng, label: to.name, kind: "hospital" },
               ]}
-              lines={[[[from.lat, from.lng], [to.lat, to.lng]]]}
-              vehicle={plane}
+              lines={[road ? road.path : [[from.lat, from.lng], [to.lat, to.lng]]]}
+              vehicle={vehicle}
             />
           </div>
         </div>

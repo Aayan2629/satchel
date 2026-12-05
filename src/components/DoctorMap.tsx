@@ -51,6 +51,7 @@ function pinIcon(p: MapPin) {
 
 /* a moving vehicle on a transfer route, such as the retrieval plane */
 export interface MapVehicle {
+  kind: "plane" | "ambulance";
   lat: number;
   lng: number;
   heading: number; // degrees clockwise from north
@@ -59,14 +60,21 @@ export interface MapVehicle {
 
 const PLANE = "M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z";
 
-function planeIcon(heading: number) {
-  // the plane drawing points north-east, so turn it 45 degrees less than the heading
+const AMBULANCE = `<path d="M10 10H6"/><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.28a1 1 0 0 0-.684-.948l-1.923-.641a1 1 0 0 1-.578-.502l-1.539-3.076A1 1 0 0 0 16.382 8H14"/><path d="M8 8v4"/><path d="M9 18h6"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>`;
+
+function vehicleIcon(v: MapVehicle) {
+  // the plane drawing points north-east, so turn it 45 degrees less than the heading;
+  // the ambulance is drawn side-on facing east, so mirror it when heading west
+  const glyph =
+    v.kind === "plane"
+      ? `<svg viewBox="0 0 24 24" width="20" height="20" fill="#fff" stroke="#fff" stroke-width="1.2" stroke-linejoin="round" style="transform:rotate(${v.heading - 45}deg)"><path d="${PLANE}"/></svg>`
+      : `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform:scaleX(${v.heading < 0 ? -1 : 1})">${AMBULANCE}</svg>`;
   return L.divIcon({
     className: "",
     iconSize: [38, 38],
     iconAnchor: [19, 19],
     // the position is worked out from times and distance, not tracked, so say so under the plane
-    html: `<div style="position:relative;width:38px;height:38px;border-radius:999px;background:#6F52E6;border:3px solid #fff;box-shadow:0 6px 14px -4px rgba(27,22,38,.5);display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="20" height="20" fill="#fff" stroke="#fff" stroke-width="1.2" stroke-linejoin="round" style="transform:rotate(${heading - 45}deg)"><path d="${PLANE}"/></svg><span style="position:absolute;top:40px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:1px 6px;border-radius:999px;background:rgba(255,255,255,.8);color:#6B6478;font:500 10.5px var(--font-dm),sans-serif">Estimated position</span></div>`,
+    html: `<div style="position:relative;width:38px;height:38px;border-radius:999px;background:#6F52E6;border:3px solid #fff;box-shadow:0 6px 14px -4px rgba(27,22,38,.5);display:flex;align-items:center;justify-content:center">${glyph}<span style="position:absolute;top:40px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:1px 6px;border-radius:999px;background:rgba(255,255,255,.8);color:#6B6478;font:500 10.5px var(--font-dm),sans-serif">Estimated position</span></div>`,
   });
 }
 
@@ -121,7 +129,7 @@ export default function DoctorMap({ pins, onSelect, lines = [], vehicle }: { pin
         </Marker>
       ))}
       {vehicle && (
-        <Marker position={[vehicle.lat, vehicle.lng]} icon={planeIcon(vehicle.heading)} zIndexOffset={1500}>
+        <Marker position={[vehicle.lat, vehicle.lng]} icon={vehicleIcon(vehicle)} zIndexOffset={1500}>
           <Tooltip direction="top" offset={[0, -20]}>{vehicle.label}</Tooltip>
         </Marker>
       )}
