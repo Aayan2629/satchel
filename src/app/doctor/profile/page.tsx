@@ -178,14 +178,6 @@ function DoctorProfile() {
             ))}
           </div>
 
-          <button onClick={() => setEditing({ kind: "prefs" })} className="mt-3 flex w-full cursor-pointer items-center gap-3 rounded-2xl bg-ok-fill p-3 text-left ring-1 ring-ok/15">
-            <span className={cn("size-2.5 shrink-0 rounded-full", doctor.available ? "bg-ok shadow-[0_0_0_4px_rgba(53,107,23,.18)]" : "bg-slate-300")} />
-            <div className="min-w-0 flex-1">
-              <p className="text-[14px] font-semibold">{doctor.available ? "Open to shifts" : "Not visible to hospitals"}</p>
-              <p className="truncate text-[12.5px] text-night/70">{doctor.available ? `Within ${doctor.maxKm} km · from $${doctor.minRate}/h` : "Tap to switch on and set your preferences"}</p>
-            </div>
-            <ChevronRight className="size-4 text-violet-ink" />
-          </button>
         </div>
       </motion.section>
 
