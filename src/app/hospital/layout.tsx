@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Ambulance, ArrowRight, BedDouble, Building2, ClipboardCheck, LayoutGrid, LogOut, MessageCircle, Network, Plus, RotateCcw, Search, Send, Smartphone, UserRound } from "lucide-react";
+import { Ambulance, ArrowRight, BedDouble, Building2, ClipboardCheck, LayoutGrid, LogOut, Mail, Network, Plus, RotateCcw, Search, Send, Smartphone, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -18,7 +18,7 @@ const NAV = [
   { href: "/hospital/onboarding", label: "Onboarding", Icon: ClipboardCheck },
   { href: "/hospital/beds", label: "Bed board", Icon: BedDouble },
   { href: "/hospital/transfers", label: "Transfers", Icon: Ambulance },
-  { href: "/hospital/messages", label: "Messages", Icon: MessageCircle },
+  { href: "/hospital/messages", label: "Emails", Icon: Mail },
   { href: "/hospital/match", label: "Match the week", Icon: Network },
   { href: "/hospital/profile", label: "Hospital profile", Icon: Building2 },
 ];
@@ -31,7 +31,7 @@ const TITLES: Record<string, [string, string]> = {
   "/hospital/beds": ["Bed board", "Free and taken beds, updated as you go."],
   "/hospital/transfers": ["Transfers", "One ticket instead of eight phone calls."],
   "/hospital/match": ["Match the week", "Fill every open shift at once."],
-  "/hospital/messages": ["Messages", "Every doctor and transfer conversation in one place."],
+  "/hospital/messages": ["Emails", "Referral emails that have come through."],
   "/hospital/profile": ["Hospital profile", "What doctors see before they arrive."],
 };
 
@@ -81,7 +81,7 @@ export default function HospitalLayout({ children }: { children: React.ReactNode
           <nav className="mt-4 space-y-1" aria-label="Hospital dashboard">
             {NAV.map((n) => {
               const active = n.href === "/hospital" ? path === "/hospital" : path.startsWith(n.href);
-              const badge = n.label === "Onboarding" ? toReview : n.label === "Transfers" ? incoming : n.label === "Messages" ? unread : 0;
+              const badge = n.label === "Onboarding" ? toReview : n.label === "Transfers" ? incoming : n.label === "Emails" ? unread : 0;
               return (
                 <Link key={n.href} href={n.href} title={n.label} className={cn("relative flex h-[46px] items-center gap-3.5 rounded-full px-[17px] text-[14.5px] transition-colors duration-200", active ? "font-bold text-night" : "font-semibold text-night/70 hover:bg-white/40 hover:text-night")}>
                   {active && <motion.span layoutId="nav-pill" className="glass-pill absolute inset-0 rounded-full" transition={{ type: "spring", stiffness: 420, damping: 30, mass: 0.9 }} />}
