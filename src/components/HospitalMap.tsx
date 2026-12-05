@@ -2,7 +2,8 @@
 
 import L from "leaflet";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { MapContainer, Marker, TileLayer, useMap } from "react-leaflet";
+import { MapContainer, Marker, useMap } from "react-leaflet";
+import { Basemap } from "./DoctorMap";
 import { VIOLET, pinSvg, type HospitalPin, type Me } from "./hospitalPins";
 
 type Props = { pins: HospitalPin[]; me: Me; selected: string | null; onSelect: (id: string) => void };
@@ -254,7 +255,7 @@ function LeafletHospitalMap({ pins, me, selected, onSelect }: Props) {
   return (
     <MapContainer center={[me.lat, me.lng]} zoom={6} zoomSnap={0.25} scrollWheelZoom className="h-full w-full" zoomControl={false} attributionControl>
       <PixelNudges pins={pins} me={me} onChange={setOff} />
-      <TileLayer url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png" attribution="&copy; OpenStreetMap contributors &copy; CARTO" maxZoom={18} />
+      <Basemap />
       {pins.map((p) => {
         const active = p.id === selected;
         const { w, h, svg } = pinSvg(p, active);
