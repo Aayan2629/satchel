@@ -434,7 +434,7 @@ function Footer() {
       </div>
       <div className="mx-auto max-w-6xl px-5 pb-8 text-[12px] leading-relaxed text-muted">
         <p className="font-semibold text-night/70">Where the data comes from</p>
-        <p className="mt-1">Doctor photos: Unsplash. Map: OpenStreetMap contributors and CARTO. Hospital names are real NSW sites, but crests, staff and shifts are our own demo designs, not their official branding. Ahpra register checks and NSW bed-state feeds are simulated in this demo and planned for the real build. Doctors and credentials shown are samples.</p>
+        <p className="mt-1">Doctor photos: Unsplash. Map: Esri and OpenStreetMap contributors. Hospital names are real NSW sites, but crests, staff and shifts are our own demo designs, not their official branding. Ahpra register checks and NSW bed-state feeds are simulated in this demo and planned for the real build. Doctors and credentials shown are samples.</p>
       </div>
     </footer>
   );
