@@ -1,0 +1,130 @@
+SATCHEL: PATIENT TRANSFER WORKFLOW
+Step by step, what happens and who does it
+NSW, urgent (Priority 2) case. Demo data is fictional.
+
+THE SETUP
+---------
+Many small hospitals, one main hospital. Patients only ever go to the main hospital.
+
+   Hospital B --+
+   Hospital C --+
+   Hospital D --+-->  WESTERN BASE HOSPITAL (main hospital: ICU, bed manager)  -->  Metro City Hospital
+   Hospital E --+                                                                  (only if needed)
+   Hospital F --+
+
+Example below: a patient at Hospital B (small) needs the ICU at Western Base (main).
+
+
+THE WORKFLOW
+------------
+
+[1] PATIENT GETS WORSE AT HOSPITAL B
+    The doctor (Dr Priya) decides the patient needs the main hospital's ICU.
+        |
+        v
+[2] DOCTOR SPEAKS, AI DRAFTS
+    Priya taps "Transfer patient" and records a 30-second voice note.
+    The AI writes the handover in ISBAR format (Identify, Situation,
+    Background, Assessment, Recommendation) and removes the patient's name.
+    It flags anything missing, e.g. "latest obs missing".
+    Status: DRAFTED
+        |
+        v
+[3] DOCTOR CHECKS AND APPROVES   (required, always)
+    Priya fills the gaps and reads every section.
+    The Approve button stays grey until she has seen them all. Then one tap.
+    Nothing leaves Satchel before this tap.
+    Status: APPROVED
+        |
+        v
+[4] CRITICAL CARE ADVICE   (optional)
+    The district's critical care advice point gets a link to the ticket.
+    Priya makes a short call if she needs advice.
+    Status: ADVICE SOUGHT
+        |
+        v
+[5] MAIN HOSPITAL ICU ACCEPTS   (required, always)
+    The ICU doctor at Western Base opens the same link.
+    They accept in the app, or after a short call, and agree the timeframe
+    (e.g. "within 2 hours").
+    Satchel records who accepted and when, ready to copy into the medical record.
+    Status: ACCEPTED BY ICU
+        |
+        |   If the ICU says no --> Satchel offers the backup main hospital.
+        |                          Never another small hospital.
+        |
+        v
+[6] DOCTOR CALLS THE AEROMEDICAL CONTROL CENTRE (ACC)
+    Priya rings 1800 650 004. It's a 2-minute call because the handover
+    is already written. She can ask for a conference call with the ICU
+    and the retrieval consultant.
+    Satchel sends the ACC the ticket link.
+    Status: ACC CALLED
+        |
+        v
+[7] PARAMEDICS / RETRIEVAL CREW GET THE LINK
+    The ACC picks the crew (road ambulance, plane, helicopter or RFDS)
+    and passes them the link by text or app notification.
+    The crew opens it and enters a one-time code, so a forwarded link
+    won't open for anyone else.
+    They see, read-only: the handover, pickup point, timing, equipment needed.
+    Nothing is saved on their phone or tablet.
+        |
+        v
+[8] AT THE SAME TIME, AUTOMATICALLY:
+        |
+        +--> BED MANAGER at Western Base gets a message with the link.
+        |    They tap "Bed confirmed". ICU count drops (2 of 6 free -> 1 of 6).
+        |    If nobody responds, the AI follow-up call rings them.
+        |
+        +--> PATIENT FLOW PORTAL form is pre-filled.
+        |    Priya checks it, copies it in and submits it in the Portal.
+        |
+        +--> FAMILY reminder pops up for Priya.
+             Satchel stores nothing about the family.
+        |
+        v
+[9] EVERYONE WATCHES ONE TRACKER
+    The doctor, the ICU, the bed manager and the crew all see the same status.
+    If acceptance stalls or the timeframe is running out, Satchel nudges
+    Priya to escalate, with the escalation contact already filled in.
+        |
+        v
+[10] CREW ARRIVES AT HOSPITAL B: BEDSIDE HANDOVER
+    The patient's name and identity are handed over in person
+    (wristband and paper notes), not through Satchel.
+    Priya and the crew both tap to sign the handover.
+    Responsibility now passes to the crew.
+    Status: RETRIEVAL AT BEDSIDE  -->  ON THE WAY
+        |
+        v
+[11] PATIENT ARRIVES AT WESTERN BASE
+    The ward taps "Arrived".
+    Status: ARRIVED
+        |
+        v
+[12] TICKET CLOSES
+    Clinical details are deleted. Only the timeline is kept.
+    Every link (including the crew's) stops working.
+    Status: CLOSED
+
+
+WHO DOES WHAT (SUMMARY)
+-----------------------
+Sending doctor (Hospital B) ... records, approves, makes every clinical call, submits Portal form, tells family
+AI ......................... drafts the handover, flags gaps, pre-fills the Portal, follows up unanswered messages
+Advice point ............... gets a link, gives advice if asked
+ICU doctor (main hospital) . accepts or declines, agrees the timeframe
+ACC ........................ books retrieval, passes the link to the crew
+Paramedics / crew .......... read-only link, sign the bedside handover
+Bed manager ................ confirms the bed
+Ward (main hospital) ....... marks the patient arrived
+
+THE RULES
+---------
+- Two approvals, always by people: the sending doctor (step 3) and the ICU doctor (step 5).
+- Doctors make every clinical call. The AI never calls a doctor or the ACC, never gives clinical advice, never approves anything.
+- No patient name, date of birth, Medicare number or address is ever stored or sent. Age is a range.
+- All data stays in Australia.
+- If Satchel or the network goes down, every ticket shows the phone numbers, so the normal phone process carries on.
+- Time-critical (Priority 1) case: the ACC number is at the top of the ticket from the start, so the doctor can call straight away.
