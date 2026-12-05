@@ -50,7 +50,6 @@ export default function DoctorHome() {
 
   const first = doctor.name.replace(/^Dr\.?\s+/, "").split(" ")[0];
   const prog = profileProgress(documents, doctor.id);
-  const ready = prog.reqDone === prog.reqTotal;
 
   /* everything that needs the doctor, most urgent first */
   const items: Item[] = [];
@@ -153,13 +152,7 @@ export default function DoctorHome() {
 
       {/* status hero */}
       <motion.section initial={{ opacity: 0, y: 14, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }} className="lg-deep relative overflow-hidden p-5">
-        <div className="flex items-center justify-between">
-          <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-bold", ready ? "bg-ok-fill text-ok" : "bg-warn-fill text-warn")}>
-            <span className={cn("relative size-2 rounded-full", ready ? "bg-ok" : "bg-warn")}>
-              <span className={cn("absolute inset-0 animate-ping rounded-full", ready ? "bg-ok" : "bg-warn")} />
-            </span>
-            {ready ? "Ready to work" : "Not ready yet"}
-          </span>
+        <div className="flex items-center justify-end">
           <span className="flex items-center gap-1 text-[12px] font-semibold text-white/70"><ShieldCheck className="size-3.5" /> Verified</span>
         </div>
 
