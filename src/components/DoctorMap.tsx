@@ -15,15 +15,22 @@ export interface MapPin {
   score?: number;
   kind: "doctor" | "hospital";
   active?: boolean;
+  /* the signed-in hospital: a larger pin with its name always shown */
+  home?: boolean;
 }
 
 function pinIcon(p: MapPin) {
   if (p.kind === "hospital") {
+    const w = p.home ? 56 : 40;
+    const h = Math.round(w * 1.2);
+    const ring = p.home
+      ? `<span style="position:absolute;left:50%;bottom:-10px;width:44px;height:16px;transform:translateX(-50%);border-radius:999px;background:rgba(111,82,230,.22);box-shadow:0 0 0 6px rgba(111,82,230,.1)"></span>`
+      : "";
     return L.divIcon({
       className: "",
-      iconSize: [44, 52],
-      iconAnchor: [22, 50],
-      html: `<svg viewBox="0 0 120 120" width="44" height="52" style="filter:drop-shadow(0 6px 8px rgba(27,22,38,.35))"><path d="M60 112 C60 112 22 74 22 48 a38 38 0 0 1 76 0 C98 74 60 112 60 112 Z" fill="#1B1626"/><path d="M50 40 v-3 a6 6 0 0 1 6 -6 h8 a6 6 0 0 1 6 6 v3" fill="none" stroke="#E4D8FB" stroke-width="5" stroke-linecap="round"/><rect x="36" y="38" width="48" height="36" rx="13" fill="#1B1626" stroke="#E4D8FB" stroke-width="3"/><path d="M49 54 c7 6 15 6 22 0" fill="none" stroke="#F2896A" stroke-width="5" stroke-linecap="round"/></svg>`,
+      iconSize: [w, h],
+      iconAnchor: [w / 2, h - 2],
+      html: `<div style="position:relative;width:${w}px;height:${h}px">${ring}<svg viewBox="0 0 100 120" width="${w}" height="${h}" style="position:relative;filter:drop-shadow(0 6px 8px rgba(27,22,38,.35))"><path d="M50 116 C50 116 10 76 10 48 a40 40 0 0 1 80 0 C90 76 50 116 50 116 Z" fill="${p.home ? "#6F52E6" : "#1B1626"}" stroke="#fff" stroke-width="5"/><path d="M42 28 h16 v14 h14 v16 h-14 v14 h-16 v-14 h-14 v-16 h14 Z" fill="#fff"/></svg></div>`,
     });
   }
   const size = p.active ? 52 : 42;
@@ -56,8 +63,10 @@ export default function DoctorMap({ pins, onSelect, lines = [] }: { pins: MapPin
         <Polyline key={i} positions={l} pathOptions={{ color: "#6F52E6", weight: 2, dashArray: "6 6", opacity: 0.7 }} />
       ))}
       {pins.map((p) => (
-        <Marker key={p.id} position={[p.lat, p.lng]} icon={pinIcon(p)} eventHandlers={{ click: () => onSelect?.(p.id) }} zIndexOffset={p.kind === "hospital" ? 1000 : p.active ? 900 : 0}>
-          <Tooltip direction="top" offset={[0, p.kind === "hospital" ? -46 : -20]}>{p.label}</Tooltip>
+        <Marker key={p.id} position={[p.lat, p.lng]} icon={pinIcon(p)} eventHandlers={{ click: () => onSelect?.(p.id) }} zIndexOffset={p.active ? 1200 : p.home ? 1100 : p.kind === "hospital" ? 1000 : 0}>
+          <Tooltip direction="top" offset={[0, p.kind === "hospital" ? (p.home ? -66 : -46) : -20]} permanent={p.home} className={p.home ? "font-bold" : undefined}>
+            {p.label}
+          </Tooltip>
         </Marker>
       ))}
       <Fit pins={pins} />
