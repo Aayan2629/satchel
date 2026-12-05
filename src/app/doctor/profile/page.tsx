@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { BadgeCheck, Camera, ChevronRight, Eye, MapPin, Pencil, Plus, Share2, ShieldCheck, Sparkles, Star, Trash2, X } from "lucide-react";
+import { BadgeCheck, Camera, ChevronDown, ChevronRight, Eye, MapPin, Pencil, Plus, Share2, ShieldCheck, Star, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState, type ReactNode } from "react";
@@ -28,15 +28,29 @@ type Editing =
 
 const hueOf = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
 
-function Card({ title, sub, onEdit, editLabel = "Edit", onAdd, children, delay = 0 }: { title: string; sub?: string; onEdit?: () => void; editLabel?: string; onAdd?: () => void; children: ReactNode; delay?: number }) {
+function Card({ title, count, sub, summary, collapsible, onEdit, editLabel = "Edit", onAdd, children, delay = 0 }: { title: string; count?: number; sub?: string; summary?: string; collapsible?: boolean; onEdit?: () => void; editLabel?: string; onAdd?: () => void; children: ReactNode; delay?: number }) {
+  const [open, setOpen] = useState(!collapsible);
+  const heading = (
+    <div className="min-w-0">
+      <h2 className="text-[18px] font-bold tracking-tight">
+        {title}
+        {count !== undefined && <span className="font-semibold text-muted"> · {count}</span>}
+      </h2>
+      {collapsible && !open && summary ? <p className="truncate text-[12.5px] text-muted">{summary}</p> : sub && <p className="text-[12.5px] text-muted">{sub}</p>}
+    </div>
+  );
   return (
-    <motion.section initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay, duration: 0.45, ease: [0.16, 1, 0.3, 1] }} className="lg px-4 pt-4 pb-2">
-      <div className="mb-1 flex items-start justify-between gap-2">
-        <div>
-          <h2 className="text-[18px] font-bold tracking-tight">{title}</h2>
-          {sub && <p className="text-[12.5px] text-muted">{sub}</p>}
-        </div>
-        <div className="flex gap-1">
+    <motion.section initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay, duration: 0.45, ease: [0.16, 1, 0.3, 1] }} className={cn("lg px-4 pt-4", collapsible && !open ? "pb-4" : "pb-2")}>
+      <div className={cn("flex items-center justify-between gap-2", (!collapsible || open) && "mb-1")}>
+        {collapsible ? (
+          <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left">
+            <ChevronDown className={cn("size-5 shrink-0 text-violet-ink transition-transform duration-200", !open && "-rotate-90")} />
+            {heading}
+          </button>
+        ) : (
+          heading
+        )}
+        <div className="flex shrink-0 gap-1">
           {onAdd && (
             <button onClick={onAdd} aria-label={`Add to ${title}`} className="lg-chip flex size-9 cursor-pointer items-center justify-center rounded-full text-violet-ink transition hover:scale-105">
               <Plus className="size-[18px]" />
@@ -49,7 +63,13 @@ function Card({ title, sub, onEdit, editLabel = "Edit", onAdd, children, delay =
           )}
         </div>
       </div>
-      {children}
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div initial={collapsible ? { height: 0, opacity: 0 } : false} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }} className="overflow-hidden">
+            {children}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.section>
   );
 }
@@ -181,30 +201,20 @@ function DoctorProfile() {
         </div>
       </motion.section>
 
-      {/* strength */}
-      <Card title="Profile strength" delay={0.05}>
-        <div className="flex items-center justify-between">
-          <p className="text-[14px] font-semibold text-acc">{strength}</p>
-          <span className="text-[12px] text-muted">{prog.reqDone + prog.optDone} of {prog.reqTotal + prog.optTotal} documents</span>
-        </div>
-        <div className="mt-2 grid grid-cols-5 gap-1">
-          {[0.2, 0.4, 0.6, 0.8, 1].map((t, i) => (
-            <motion.span key={t} initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 0.2 + i * 0.08 }} style={{ originX: 0 }} className={cn("h-2 rounded-full", pct >= t - 0.19 ? "bg-violet" : "bg-slate-200/80")} />
+      {/* strength, one line */}
+      <Link href={nextMissing ? `/doctor/documents/${nextMissing.id}?return=/doctor/profile` : "#"} className="lg flex items-center gap-3 px-4 py-3">
+        <span className="text-[14px] font-semibold">Profile strength</span>
+        <span className="text-[14px] font-semibold text-acc">{strength}</span>
+        <div className="ml-auto grid w-20 grid-cols-5 gap-0.5">
+          {[0.2, 0.4, 0.6, 0.8, 1].map((t) => (
+            <span key={t} className={cn("h-1.5 rounded-full", pct >= t - 0.19 ? "bg-violet" : "bg-slate-200/80")} />
           ))}
         </div>
-        {nextMissing ? (
-          <Link href={`/doctor/documents/${nextMissing.id}?return=/doctor/profile`} className="lg-row -mx-1 mt-3 mb-2 flex items-center gap-3 rounded-2xl p-2">
-            <span className="flex size-9 items-center justify-center rounded-xl bg-lavender-mist text-violet-ink"><Sparkles className="size-4" /></span>
-            <span className="flex-1 text-[13.5px]"><span className="font-semibold">Add your {nextMissing.short.toLowerCase()}</span> <span className="text-muted">so hospitals don&rsquo;t have to ask</span></span>
-            <ChevronRight className="size-4 text-muted" />
-          </Link>
-        ) : (
-          <div className="h-2" />
-        )}
-      </Card>
+        {nextMissing && <ChevronRight className="size-4 text-muted" />}
+      </Link>
 
       {/* about */}
-      <Card title="About" onEdit={() => setEditing({ kind: "about" })} delay={0.08}>
+      <Card title="About" collapsible summary={doctor.bio ? doctor.bio : "Add a short description"} onEdit={() => setEditing({ kind: "about" })} delay={0.08}>
         {doctor.bio ? (
           <p className="pb-3 text-[14px] leading-relaxed text-night/85">{doctor.bio}</p>
         ) : (
@@ -215,7 +225,7 @@ function DoctorProfile() {
       </Card>
 
       {/* experience */}
-      <Card title="Experience" onAdd={() => setEditing({ kind: "exp", index: null })} delay={0.1}>
+      <Card title="Experience" count={doctor.experience.length} collapsible summary={doctor.experience.length ? `${doctor.experience[0].role}, ${doctor.experience[0].org}${doctor.experience.length > 1 ? ` · +${doctor.experience.length - 1} more` : ""}` : "Add where you've worked"} onAdd={() => setEditing({ kind: "exp", index: null })} delay={0.1}>
         <ul className="divide-y divide-night/[.06]">
           {doctor.experience.map((e, i) => {
             const h = hospitals.find((x) => x.id === e.hospitalId);
@@ -237,7 +247,7 @@ function DoctorProfile() {
       </Card>
 
       {/* education */}
-      <Card title="Education" onAdd={() => setEditing({ kind: "edu", index: null })} delay={0.12}>
+      <Card title="Education" count={doctor.education.length} collapsible summary={doctor.education.length ? `${doctor.education[0].degree}, ${doctor.education[0].school}` : "Add your degree"} onAdd={() => setEditing({ kind: "edu", index: null })} delay={0.12}>
         <ul className="divide-y divide-night/[.06]">
           {doctor.education.map((e, i) => (
             <li key={e.school + i}>
@@ -256,7 +266,7 @@ function DoctorProfile() {
       </Card>
 
       {/* skills */}
-      <Card title="Skills and procedures" onEdit={() => setEditing({ kind: "skills" })} delay={0.14}>
+      <Card title="Skills and procedures" count={doctor.skills.length} collapsible summary={doctor.skills.length ? doctor.skills.slice(0, 3).join(", ") + (doctor.skills.length > 3 ? ` · +${doctor.skills.length - 3} more` : "") : "Add your procedures"} onEdit={() => setEditing({ kind: "skills" })} delay={0.14}>
         <div className="flex flex-wrap gap-2 pt-1 pb-3">
           {doctor.skills.map((s, i) => (
             <span key={s} className="lg-chip inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold">
@@ -269,7 +279,7 @@ function DoctorProfile() {
       </Card>
 
       {/* credentials */}
-      <Card title="Licences and certifications" sub="Checked once, shared with the hospitals you choose." onAdd={() => setAddOpen(true)} delay={0.16}>
+      <Card title="Licences and certifications" sub="Checked once, shared with the hospitals you choose." collapsible summary={`${verifiedCount} of ${creds.length} verified`} onAdd={() => setAddOpen(true)} delay={0.16}>
         <ul className="divide-y divide-night/[.06]">
           <AnimatePresence initial={false}>
             {shownCreds.map(({ t, doc }) => {

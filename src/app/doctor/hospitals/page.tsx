@@ -1,18 +1,39 @@
 "use client";
 
-import { Check, ChevronRight, Clock, MapPin } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Check, ChevronRight, Clock, ExternalLink, MapPin, X } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Button, Crest, SectionTitle, cn } from "@/components/ui";
-import { km } from "@/lib/logic";
+import { useCallback, useMemo, useState } from "react";
+import { PIN_STYLE, type HospitalPin, type PinKind } from "@/components/hospitalPins";
+import { Button, cn } from "@/components/ui";
+import { toast } from "@/components/Toaster";
+import { fmtDate, km } from "@/lib/logic";
 import { useStore } from "@/lib/store";
+
+const HospitalMap = dynamic(() => import("@/components/HospitalMap"), { ssr: false, loading: () => <div className="shimmer h-full w-full" /> });
 
 export default function HospitalsPage() {
   const router = useRouter();
-  const { me, doctors, hospitals, checklists, joinHospital } = useStore();
+  const { me, doctors, hospitals, checklists, shifts, requests, joinHospital } = useStore();
   const doctor = doctors.find((d) => d.id === me.doctorId)!;
-  const mine = hospitals.filter((h) => doctor.workedAt.includes(h.id) || checklists.some((c) => c.doctorId === doctor.id && c.hospitalId === h.id));
-  const others = hospitals.filter((h) => !mine.includes(h)).sort((a, b) => km(doctor, a) - km(doctor, b));
+  const [selected, setSelected] = useState<string | null>(null);
+
+  const joined = useCallback((hid: string) => doctor.workedAt.includes(hid) || checklists.some((c) => c.doctorId === doctor.id && c.hospitalId === hid), [doctor, checklists]);
+  const pins = useMemo<HospitalPin[]>(
+    () =>
+      hospitals.map((h) => {
+        const asks = requests.filter((r) => r.doctorId === doctor.id && r.status === "pending").map((r) => shifts.find((x) => x.id === r.shiftId)).filter((x) => x?.hospitalId === h.id);
+        const c = checklists.find((x) => x.doctorId === doctor.id && x.hospitalId === h.id);
+        const approved = c?.approved || (!c && doctor.workedAt.includes(h.id));
+        const kind: PinKind = asks.some((x) => x?.urgent) ? "urgent" : asks.length ? "request" : approved ? "approved" : c ? "joined" : "join";
+        return { id: h.id, name: h.name, lat: h.lat, lng: h.lng, kind, requests: asks.length, main: /referral/i.test(h.type) };
+      }),
+    [hospitals, requests, shifts, checklists, doctor],
+  );
+  const home = useMemo(() => ({ lat: doctor.lat, lng: doctor.lng, initials: doctor.initials, photo: doctor.photo }), [doctor.lat, doctor.lng, doctor.initials, doctor.photo]);
+  const onSelect = useCallback((id: string) => setSelected(id), []);
 
   const status = (hid: string) => {
     const c = checklists.find((x) => x.doctorId === doctor.id && x.hospitalId === hid);
@@ -21,45 +42,99 @@ export default function HospitalsPage() {
     return { label: "Checklist to finish", cls: "bg-lavender-mist text-violet-ink", Icon: Clock };
   };
 
+  const h = hospitals.find((x) => x.id === selected);
+  const isMine = h ? joined(h.id) : false;
+  const s = h && isMine ? status(h.id) : null;
+  const open = h ? shifts.filter((x) => x.hospitalId === h.id && x.status === "open") : [];
+  const byDistance = [...hospitals].sort((a, b) => km(doctor, a) - km(doctor, b));
+  const gmaps = h ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${h.name}, ${h.town} NSW`)}` : "#";
+
   return (
     <div className="px-4 pt-12 lg:pt-14">
       <h1 className="px-1 text-[30px] font-bold tracking-tightest">Hospitals</h1>
-      <p className="px-1 text-sm text-muted">Checklists, local protocols and your first-day guide.</p>
+      
+      <div className="relative mt-4 h-[calc(100dvh-330px)] min-h-[380px] overflow-hidden rounded-[28px] shadow-[0_18px_40px_-20px_rgba(27,22,38,.45)] ring-1 ring-night/10 lg:h-[500px]">
+        <HospitalMap pins={pins} me={home} selected={selected} onSelect={onSelect} />
 
-      <div className="mt-5">
-        <SectionTitle>Your hospitals</SectionTitle>
-        <div className="space-y-2.5">
-          {mine.map((h) => {
-            const s = status(h.id);
-            return (
-              <Link key={h.id} href={`/doctor/hospitals/${h.id}`} className="lg flex items-center gap-3 p-4 transition">
-                <Crest name={h.name} short={h.short} hue={h.hue} size={48} />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-semibold">{h.name}</p>
-                  <span className={cn("mt-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold", s.cls)}><s.Icon className="size-3" /> {s.label}</span>
-                </div>
-                <ChevronRight className="size-5 text-slate-300" />
-              </Link>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="mt-7">
-        <SectionTitle>Explore</SectionTitle>
-        <div className="space-y-2.5">
-          {others.map((h) => (
-            <div key={h.id} className="lg flex items-center gap-3 p-4">
-              <Crest name={h.name} short={h.short} hue={h.hue} size={48} />
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-semibold">{h.name}</p>
-                <p className="flex items-center gap-1 text-xs text-muted"><MapPin className="size-3" /> {km(doctor, h)} km · {h.type}</p>
-              </div>
-              <Button size="sm" variant="soft" onClick={() => { joinHospital(doctor.id, h.id); router.push(`/doctor/hospitals/${h.id}`); }}>Join</Button>
-            </div>
+        <div className="pointer-events-none absolute top-3 left-3 z-[500] flex max-w-[calc(100%-24px)] flex-wrap gap-1 text-[10.5px] font-bold">
+          <span className="flex items-center gap-1 rounded-full bg-white/95 px-2 py-1 shadow"><span className="size-2.5 rounded-full bg-violet ring-2 ring-violet/30" /> You</span>
+          {(["approved", "join", "request", "urgent"] as PinKind[]).map((k) => (
+            <span key={k} className="flex items-center gap-1 rounded-full bg-white/95 px-2 py-1 shadow">
+              <span className="size-2.5 rounded-full" style={{ background: PIN_STYLE[k].fill, boxShadow: `inset 0 0 0 2px ${PIN_STYLE[k].stroke}` }} /> {PIN_STYLE[k].label}
+            </span>
           ))}
         </div>
+
+        <AnimatePresence>
+          {h && (
+            <motion.div
+              key={h.id}
+              initial={{ y: 40, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: 40, opacity: 0 }}
+              transition={{ type: "spring", stiffness: 380, damping: 32 }}
+              className="absolute inset-x-3 bottom-3 z-[500] rounded-[22px] bg-white p-4 shadow-[0_20px_40px_-16px_rgba(27,22,38,.5)]"
+            >
+              <button onClick={() => setSelected(null)} aria-label="Close" className="absolute top-3 right-3 flex size-8 cursor-pointer items-center justify-center rounded-full bg-slate-100 text-night">
+                <X className="size-4" />
+              </button>
+              <p className="pr-9 text-[17px] leading-tight font-bold">{h.name}</p>
+              <p className="mt-1 flex items-center gap-1 text-[12.5px] text-muted">
+                <MapPin className="size-3" /> {km(doctor, h)} km · {h.type}
+              </p>
+              {open.length > 0 && (
+                <p className="mt-1 text-[12.5px] font-semibold text-violet-ink">
+                  {open.length} open {open.length === 1 ? "shift" : "shifts"} · next {fmtDate(open.map((x) => x.date).sort()[0], { weekday: "short", day: "numeric", month: "short" })}
+                </p>
+              )}
+              {s && (
+                <span className={cn("mt-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold", s.cls)}>
+                  <s.Icon className="size-3" /> {s.label}
+                </span>
+              )}
+              <div className="mt-3 flex gap-2">
+                <a href={gmaps} target="_blank" rel="noreferrer" className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-2xl bg-slate-100 text-[13.5px] font-semibold text-night">
+                  <ExternalLink className="size-4" /> Google Maps
+                </a>
+                {isMine ? (
+                  <Link href={`/doctor/hospitals/${h.id}`} className="btn-grad flex h-11 flex-[1.4] items-center justify-center gap-1 rounded-2xl text-[14px] font-bold">
+                    Open <ChevronRight className="size-4" />
+                  </Link>
+                ) : (
+                  <Button
+                    className="h-11 flex-[1.4]"
+                    onClick={() => {
+                      joinHospital(doctor.id, h.id);
+                      toast(`Joined ${h.short}. Your checklist is ready`);
+                      router.push(`/doctor/hospitals/${h.id}`);
+                    }}
+                  >
+                    Join
+                  </Button>
+                )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
+
+      <ul className="lg mt-4 divide-y divide-night/[.06] overflow-hidden">
+        {byDistance.map((x) => (
+          <li key={x.id}>
+            <button onClick={() => setSelected(x.id)} className={cn("lg-row flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left", selected === x.id && "bg-lavender-mist/70")}>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[14.5px] font-semibold">{x.name}</p>
+                <p className="text-[12.5px] text-muted">{km(doctor, x)} km</p>
+              </div>
+              {joined(x.id) ? (
+                <span className="flex items-center gap-1 text-[12px] font-bold text-ok"><Check className="size-4" /> Joined</span>
+              ) : (
+                <span className="text-[12px] font-bold text-violet-ink">Join</span>
+              )}
+            </button>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
