@@ -301,7 +301,7 @@ export const useStore = create<State>()(
                     step,
                     closed,
                     timeline: [...x.timeline, { step, at: now() }],
-                    ...(closed ? { problem: "Clinical details deleted after close", needs: [], ageRange: "Removed", redactions: [], vitals: undefined, findings: undefined, reason: undefined, patientLabel: undefined, isbar: undefined, patientId: undefined } : {}),
+                    ...(closed ? { problem: "Clinical details deleted after close", needs: [], ageRange: "Removed", redactions: [], vitals: undefined, obsAt: undefined, findings: undefined, meds: undefined, allergies: undefined, reason: undefined, patientLabel: undefined, isbar: undefined, patientId: undefined } : {}),
                   }
                 : x,
             ),
@@ -418,7 +418,7 @@ export const useStore = create<State>()(
     },
     {
       name: "satchel-demo-v8",
-      version: 9,
+      version: 10,
       // v2: Dr Ben Carter became a medical oncologist, and Orange Hospital lists oncology
       // v3: Bourke's request to Sam for its weekend ED shift
       // v4: Sam lives in North Bourke, close to Bourke District Hospital
@@ -428,6 +428,7 @@ export const useStore = create<State>()(
       // v8: protocol titles no longer start with the town name
       // v9: the stroke transfer to Dubbo starts on the way, with every step before it done,
       //     and both seeded transfers have the Portal submitted and the family told
+      // v10: Bourke -> Dubbo transfer updated to multi-system trauma with vitals, meds and critical health data
       migrate: (persisted, version) => {
         const s = persisted as State;
         if (version < 2) {
@@ -456,6 +457,23 @@ export const useStore = create<State>()(
               const m = scoreDoctor(sam, shift, hospital, s.documents);
               return { ...r, score: m.score, reason: m.reason };
             });
+          }
+        }
+        if (version < 10) {
+          const seeded = seedTransfers().tickets;
+          const trauma = seeded.find((t) => t.id === "tkt-bourke-out");
+          const inbound = seeded.find((t) => t.id === "tkt-cobar-in");
+          if (trauma) {
+            s.tickets = s.tickets.some((t) => t.id === trauma.id)
+              ? s.tickets.map((t) => (t.id === trauma.id && !t.closed ? trauma : t))
+              : [trauma, ...s.tickets];
+          }
+          if (inbound) {
+            s.tickets = s.tickets.map((t) =>
+              t.id === inbound.id && !t.closed
+                ? { ...inbound, ...t, vitals: t.vitals ?? inbound.vitals, obsAt: t.obsAt ?? inbound.obsAt, findings: t.findings ?? inbound.findings, meds: t.meds ?? inbound.meds, allergies: t.allergies ?? inbound.allergies, reason: t.reason ?? inbound.reason, patientLabel: t.patientLabel ?? inbound.patientLabel, etaMins: t.etaMins ?? inbound.etaMins }
+                : t,
+            );
           }
         }
         if (version < 9) {

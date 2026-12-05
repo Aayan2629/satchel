@@ -54,7 +54,7 @@ export function Tracker({ t, compact }: { t: TransferTicket; compact?: boolean }
           <span className={cn("mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full", s.at ? "bg-violet text-white" : "ring-1 ring-slate-300")}>{s.at && <Check className="size-2.5" strokeWidth={3.5} />}</span>
           <span className="min-w-0">
             <span className={cn("block text-[12px] leading-tight font-semibold", s.at ? "text-night" : "text-slate-400")}>{s.stage}</span>
-            {s.at && <span className="block text-[11px] text-muted">{time(s.at)}</span>}
+            {s.at && <span className="block truncate text-[11px] text-muted">{time(s.at)}{s.by ? ` · ${s.by}` : ""}</span>}
           </span>
         </li>
       ))}
