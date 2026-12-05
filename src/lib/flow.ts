@@ -12,7 +12,7 @@ export interface Contact {
 }
 
 // numbers are fictional (02 5550 range), except the ACC line from the PRD, which the demo never dials
-export function transferContacts(to: Hospital): Record<"advice" | "acc" | "icu" | "bedManager" | "ward", Contact> {
+export function transferContacts(to: Hospital): Record<"advice" | "acc" | "icu" | "bedManager" | "ward" | "escalation", Contact> {
   const n = (k: number) => `02 5550 ${String(1000 + ((to.hue * 37 + k * 211) % 9000)).padStart(4, "0")}`;
   return {
     advice: { role: "Critical care advice", name: `${to.district} critical care advice line`, phone: n(1) },
@@ -20,6 +20,7 @@ export function transferContacts(to: Hospital): Record<"advice" | "acc" | "icu" 
     icu: { role: "ICU on call", name: `${to.short} ICU registrar on call`, phone: n(2) },
     bedManager: { role: "Bed manager", name: `${to.short} patient flow team`, phone: n(3) },
     ward: { role: "Nurse in charge", name: `${to.short} receiving ward nurse in charge`, phone: n(4) },
+    escalation: { role: "Escalation", name: `${to.short} ICU director on call`, phone: n(5) },
   };
 }
 
@@ -64,14 +65,14 @@ export function tracker(t: TransferTicket): { stage: Stage; at?: string; by?: st
     { stage: "Drafted", at: t.createdAt },
     { stage: "Approved", at: t.approvedAt ?? t.createdAt, by: t.approvedBy },
     { stage: "Advice sought", ...task("advice") },
-    { stage: "Accepted by ICU", at: atStep(1) },
+    { stage: "Accepted by ICU", at: t.accepted?.at ?? atStep(1), by: t.accepted?.by },
     { stage: "ACC called", ...task("acc") },
     { stage: "Bed manager notified", ...task("bedManager") },
     { stage: "Portal submitted", ...task("portal") },
     { stage: "Family told", ...task("family") },
-    { stage: "Handover signed", at: atStep(4) },
+    { stage: "Handover signed", at: t.handover?.sending && t.handover.retrieval ? [t.handover.sending.at, t.handover.retrieval.at].sort()[1] : atStep(4) },
     { stage: "On the way", at: atStep(4) },
-    { stage: "Arrived", at: atStep(5) },
+    { stage: "Arrived", at: t.arrived?.at ?? atStep(5), by: t.arrived?.by },
     { stage: "Closed", at: t.closed ? atStep(6) : undefined },
   ];
 }
@@ -105,7 +106,34 @@ export function recordNote(t: TransferTicket, from: Hospital, to: Hospital): str
   const lines = [
     `Inter-hospital transfer ${t.ref}: ${from.name} to ${to.name}. ${t.urgency}.`,
     t.approvedBy ? `ISBAR handover approved by ${t.approvedBy} at ${time(t.approvedAt)}.` : "",
+    t.accepted ? `Accepted by ${t.accepted.by} at ${to.short} at ${time(t.accepted.at)}. Agreed to transfer within ${mins(t.accepted.withinMins)}.` : "",
     ...FLOW.filter((f) => t.done?.[f.id]).map((f) => `${f.doneLabel} at ${time(t.done![f.id]!.at)}.`),
+    t.handover?.sending ? `Bedside handover signed by ${t.handover.sending.by} (sending team) at ${time(t.handover.sending.at)}.` : "",
+    t.handover?.retrieval ? `Bedside handover signed by ${t.handover.retrieval.by} (retrieval team) at ${time(t.handover.retrieval.at)}.` : "",
+    t.arrived ? `Arrived at ${to.short}, confirmed by ${t.arrived.by} at ${time(t.arrived.at)}.` : "",
   ];
   return lines.filter(Boolean).join("\n");
+}
+
+export const mins = (m: number) => (m < 60 ? `${m} min` : m % 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m / 60} h`);
+
+// timeframes the receiving ICU doctor can agree to
+export const TIMEFRAMES = [30, 60, 120, 240];
+
+// how long to wait for the ICU to accept before nudging. Short so the demo shows the nudge
+export const ACCEPT_WITHIN: Record<TransferTicket["urgency"], number> = { Immediate: 2, Urgent: 5, "Semi-urgent": 15 };
+
+// FR-11.6: what is overdue, if anything
+export function overdue(t: TransferTicket, nowMs: number): { kind: "accept" | "timeframe"; late: number } | null {
+  if (t.closed) return null;
+  const since = (iso: string) => Math.floor((nowMs - new Date(iso).getTime()) / 60000);
+  if (t.step === 0) {
+    const waited = since(t.movedAt ?? t.approvedAt ?? t.createdAt);
+    return waited >= ACCEPT_WITHIN[t.urgency] ? { kind: "accept", late: waited } : null;
+  }
+  if (t.accepted && t.step < 4) {
+    const waited = since(t.accepted.at);
+    return waited >= t.accepted.withinMins ? { kind: "timeframe", late: waited - t.accepted.withinMins } : null;
+  }
+  return null;
 }

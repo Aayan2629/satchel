@@ -1,11 +1,15 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, ChevronDown, ClipboardCopy, MessageSquare, Phone, Users } from "lucide-react";
-import { useState } from "react";
+import { AlertTriangle, ArrowRight, Check, ChevronDown, ClipboardCopy, Handshake, MessageSquare, Phone, ShieldCheck, Users } from "lucide-react";
+import { useEffect, useState } from "react";
+import { IsbarReview } from "@/components/Isbar";
+import { Button } from "@/components/ui";
+import { identifyLines, ISBAR } from "@/lib/handover";
+import { transferTargets } from "@/lib/logic";
 import { toast } from "@/components/Toaster";
 import { cn } from "@/components/ui";
-import { FLOW, STAGES, currentStage, portalFields, recordNote, tracker, transferContacts, type Contact } from "@/lib/flow";
+import { FLOW, STAGES, TIMEFRAMES, currentStage, mins, overdue, portalFields, recordNote, tracker, transferContacts, type Contact } from "@/lib/flow";
 import { useStore } from "@/lib/store";
 import type { Doctor, Hospital, TransferTicket } from "@/lib/types";
 
@@ -170,6 +174,138 @@ export function ContactsCard({ to, className }: { to: Hospital; className?: stri
           </li>
         ))}
       </ul>
+    </div>
+  );
+}
+
+/* FR-11.4d: the receiving ICU doctor reads the handover, agrees a timeframe and accepts. A person, never the AI. */
+export function AcceptPanel({ t, from, to, doctor }: { t: TransferTicket; from: Hospital; to: Hospital; doctor?: Pick<Doctor, "name"> }) {
+  const acceptTicket = useStore((s) => s.acceptTicket);
+  const [seen, setSeen] = useState<Set<(typeof ISBAR)[number]["key"]>>(new Set());
+  const [within, setWithin] = useState<number | null>(null);
+  const [by, setBy] = useState("");
+  const readAll = !t.isbar || seen.size === ISBAR.length;
+  const ready = readAll && within !== null && by.trim().length > 2;
+  const hint = !readAll ? `${ISBAR.length - seen.size} of ${ISBAR.length} sections still to read` : within === null ? "Agree a timeframe for transfer" : !ready ? "Add the name of the ICU doctor accepting" : "Your acceptance is recorded with the time.";
+
+  return (
+    <div className="mt-5 rounded-2xl bg-lavender-mist/60 p-4 ring-1 ring-violet/15">
+      <p className="flex items-center gap-1.5 text-sm font-bold"><ShieldCheck className="size-4 text-violet-ink" /> ICU acceptance</p>
+      <p className="mt-0.5 text-[13px] text-muted">The ICU doctor on call reads the handover, agrees a timeframe and accepts. Or call {transferContacts(to).icu.phone} to accept by phone.</p>
+      {t.isbar && (
+        <div className="mt-3">
+          <IsbarReview isbar={t.isbar} identify={identifyLines({ from, to, doctor, ref: t.ref, urgency: t.urgency })} seen={seen} onOpen={(k) => setSeen((x) => new Set(x).add(k))} />
+        </div>
+      )}
+      <p className="mt-4 text-[13px] font-bold">Transfer within</p>
+      <div className="mt-1.5 flex flex-wrap gap-2">
+        {TIMEFRAMES.map((m) => (
+          <button key={m} onClick={() => setWithin(m)} className={cn("cursor-pointer rounded-full px-3.5 py-1.5 text-[13px] font-semibold ring-1 transition", within === m ? "bg-night text-white ring-night" : "bg-white ring-line hover:ring-violet/40")}>
+            {mins(m)}
+          </button>
+        ))}
+      </div>
+      <label className="mt-4 block text-[13px] font-bold" htmlFor={`acc-${t.id}`}>Accepted by</label>
+      <input id={`acc-${t.id}`} value={by} onChange={(e) => setBy(e.target.value)} placeholder="ICU doctor's name, e.g. Dr Lee" className="field mt-1.5 h-10 w-full max-w-sm !py-0 text-[14px]" />
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <Button
+          disabled={!ready}
+          onClick={() => {
+            acceptTicket(t.id, by.trim(), within!);
+            toast(`Accepted. Transfer within ${mins(within!)}`);
+          }}
+        >
+          <Check className="size-4" /> Accept transfer
+        </Button>
+        <span className="text-[12.5px] text-muted">{hint}</span>
+      </div>
+    </div>
+  );
+}
+
+export function AcceptedLine({ t, to }: { t: TransferTicket; to: Hospital }) {
+  if (!t.accepted) return null;
+  return (
+    <p className="mt-1.5 flex items-center gap-1.5 text-[12px] font-semibold text-ok">
+      <ShieldCheck className="size-3.5" /> Accepted by {t.accepted.by} at {to.short}, {time(t.accepted.at)} · within {mins(t.accepted.withinMins)}
+    </p>
+  );
+}
+
+/* FR-11.4c: at the bedside both teams sign before responsibility passes to the retrieval team. */
+export function BedsideHandover({ t, doctor }: { t: TransferTicket; doctor: Pick<Doctor, "name"> }) {
+  const signHandover = useStore((s) => s.signHandover);
+  const [crew, setCrew] = useState("");
+  if (t.step < 1 || t.step > 3) return null;
+  const h = t.handover ?? {};
+  return (
+    <div className="mt-3 rounded-2xl bg-slate-50 p-3">
+      <p className="flex items-center gap-1.5 text-[13px] font-bold"><Handshake className="size-4 text-violet-ink" /> Bedside handover</p>
+      <p className="mt-0.5 text-[12.5px] text-muted">When the retrieval team arrives, both teams sign. Responsibility then passes to the retrieval team.</p>
+      <div className="mt-2.5 space-y-2">
+        {h.sending ? (
+          <p className="flex items-center gap-1.5 text-[12.5px] font-semibold text-ok"><Check className="size-3.5" strokeWidth={3} /> Sending team: {h.sending.by}, {time(h.sending.at)}</p>
+        ) : (
+          <Button size="sm" className="w-full" onClick={() => signHandover(t.id, "sending", doctor.name)}>Sign for the sending team</Button>
+        )}
+        {h.retrieval ? (
+          <p className="flex items-center gap-1.5 text-[12.5px] font-semibold text-ok"><Check className="size-3.5" strokeWidth={3} /> Retrieval team: {h.retrieval.by}, {time(h.retrieval.at)}</p>
+        ) : (
+          <div className="flex gap-2">
+            <input value={crew} onChange={(e) => setCrew(e.target.value)} placeholder="Retrieval doctor or nurse" aria-label="Retrieval team member's name" className="field h-9 min-w-0 flex-1 !py-0 text-[13.5px]" />
+            <Button size="sm" variant="dark" disabled={crew.trim().length < 3} onClick={() => { signHandover(t.id, "retrieval", crew.trim()); toast(h.sending ? "Handover signed. Patient on the way" : "Retrieval team signed"); }}>Sign</Button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// re-renders every few seconds so nudges appear without a reload
+function useNow(ms = 5000) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const i = setInterval(() => setNow(Date.now()), ms);
+    return () => clearInterval(i);
+  }, [ms]);
+  return now;
+}
+
+/* FR-11.6: nudge the sending doctor to escalate or try the backup hospital. */
+export function EscalationNudge({ t, from, to }: { t: TransferTicket; from: Hospital; to: Hospital }) {
+  const now = useNow();
+  const { hospitals, wards, noBed } = useStore();
+  const late = overdue(t, now);
+  if (!late) return null;
+  const c = transferContacts(to);
+  const backup = late.kind === "accept"
+    ? transferTargets(from, hospitals).find((h) => h.id !== to.id && !t.declinedBy.includes(h.id) && wards.some((w) => w.hospitalId === h.id && w.bedType === t.bedType && w.free > 0))
+    : undefined;
+  return (
+    <div role="alert" className="mt-3 rounded-2xl bg-warn-fill p-3 ring-1 ring-warn/25">
+      <p className="flex items-start gap-1.5 text-[13.5px] font-bold text-warn">
+        <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+        {late.kind === "accept" ? `${to.short} ICU hasn't accepted after ${late.late} min` : `${mins(late.late || 1)} past the agreed timeframe`}
+      </p>
+      <p className="mt-0.5 text-[12.5px] text-night/70">{late.kind === "accept" ? "Call the ICU on call, escalate, or send to the backup hospital." : "The patient isn't on the way yet. Escalate to get things moving."}</p>
+      <div className="mt-2.5 flex flex-wrap gap-2">
+        {(late.kind === "accept" ? [c.icu, c.escalation] : [c.escalation, c.acc]).map((x) => (
+          <button key={x.role} onClick={() => dial(x)} className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-night px-3 py-1.5 text-[12.5px] font-semibold text-white">
+            <Phone className="size-3.5" /> {x.role}
+          </button>
+        ))}
+        {backup && (
+          <button
+            onClick={() => {
+              noBed(t.id, "escalated");
+              toast(`Sent to ${backup.short}. Same handover, same tracker`);
+            }}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[12.5px] font-semibold text-night ring-1 ring-line"
+          >
+            Try {backup.short} <ArrowRight className="size-3.5" />
+          </button>
+        )}
+      </div>
     </div>
   );
 }

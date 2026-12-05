@@ -182,6 +182,13 @@ export interface TransferTicket {
   approvedBy?: string;
   // the sending doctor's NSW flow checklist (see lib/flow.ts), who ticked each step and when
   done?: Partial<Record<FlowTask, { at: string; by: string }>>;
+  // the receiving ICU doctor's acceptance, with the agreed timeframe for transfer
+  accepted?: { by: string; at: string; withinMins: number };
+  // bedside handover: both teams sign before responsibility passes to the retrieval team
+  handover?: Partial<Record<"sending" | "retrieval", { by: string; at: string }>>;
+  arrived?: { by: string; at: string };
+  // when the ticket last moved to another hospital, so the wait for acceptance starts again
+  movedAt?: string;
   approvedAt?: string;
 }
 

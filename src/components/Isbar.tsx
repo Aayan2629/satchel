@@ -18,7 +18,7 @@ function Letter({ letter, done }: { letter: string; done?: boolean }) {
 }
 
 /* Read-then-approve: every section has to be opened before the doctor can approve. */
-export function IsbarReview({ isbar, identify, seen, onOpen, onEdit }: { isbar: Isbar; identify: string[]; seen: Set<Key>; onOpen: (k: Key) => void; onEdit: (k: IsbarSection, v: string) => void }) {
+export function IsbarReview({ isbar, identify, seen, onOpen, onEdit }: { isbar: Isbar; identify: string[]; seen: Set<Key>; onOpen: (k: Key) => void; onEdit?: (k: IsbarSection, v: string) => void }) {
   const [open, setOpen] = useState<Key | null>(null);
   return (
     <div className="lg divide-y divide-line overflow-hidden">
@@ -45,7 +45,9 @@ export function IsbarReview({ isbar, identify, seen, onOpen, onEdit }: { isbar: 
               {isOpen && (
                 <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
                   <div className="px-4 pb-4">
-                    {s.key === "identify" ? (
+                    {s.key !== "identify" && !onEdit ? (
+                      <p className="rounded-2xl bg-slate-50 p-3 text-[14px] leading-relaxed">{isbar[s.key] || <span className="text-muted">Not given</span>}</p>
+                    ) : s.key === "identify" ? (
                       <ul className="space-y-1 rounded-2xl bg-slate-50 p-3 text-[14px]">
                         {identify.map((l) => <li key={l}>{l}</li>)}
                         <li className="pt-1 text-[12px] text-muted">The patient is never named on the ticket.</li>
@@ -53,7 +55,7 @@ export function IsbarReview({ isbar, identify, seen, onOpen, onEdit }: { isbar: 
                     ) : (
                       <textarea
                         value={isbar[s.key]}
-                        onChange={(e) => onEdit(s.key as IsbarSection, e.target.value)}
+                        onChange={(e) => onEdit?.(s.key as IsbarSection, e.target.value)}
                         rows={Math.max(3, Math.ceil(isbar[s.key].length / 38))}
                         placeholder="Nothing yet. Type here if it matters for the handover."
                         className="w-full rounded-2xl bg-slate-50 p-3 text-[14.5px] leading-relaxed outline-none focus:ring-2 focus:ring-violet"
