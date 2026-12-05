@@ -7,9 +7,11 @@ Built at MLAI x Web Directions **Hacks of Kindness 2026** for the rural healthca
 ## Run it
 
 ```bash
-npm install
-npm run dev        # http://localhost:3000
+pnpm install
+pnpm dev           # http://localhost:3000
 ```
+
+`pnpm dev` runs `scripts/dev.mjs`, which wraps `next dev`. Source changes hot-reload as usual. Changes to `next.config.ts`, `postcss.config.mjs`, `tsconfig.json`, `package.json`, `pnpm-lock.yaml` or `.env*` restart the server. If `.next` is deleted or replaced while the server runs (for example by a `next build` in the same folder), it restarts on a clean `.next`. It also restarts if `next dev` crashes. Extra arguments go to `next dev` (`pnpm dev -p 3100`); `pnpm dev:next` runs plain `next dev`.
 
 Optional: real AI. Without a key, the demo uses offline logic that behaves the same.
 
