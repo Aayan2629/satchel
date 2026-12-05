@@ -38,7 +38,7 @@ interface State {
   acknowledge: (checklistId: string, protocolId: string) => void;
   submitChecklist: (id: string) => void;
   approveChecklist: (id: string) => void;
-  createTicket: (t: Omit<TransferTicket, "id" | "ref" | "step" | "timeline" | "declinedBy" | "createdAt" | "closed">) => string;
+  createTicket: (t: Omit<TransferTicket, "id" | "ref" | "step" | "timeline" | "declinedBy" | "createdAt" | "closed"> & { ref?: string }) => string;
   advanceTicket: (id: string) => void;
   noBed: (id: string) => void;
   teamReady: (id: string, index: number) => void;
@@ -50,6 +50,9 @@ interface State {
 }
 
 const now = () => new Date().toISOString();
+
+// the sending hospital's own reference for a transfer
+export const newRef = (h: Hospital) => `${h.short.slice(0, 3).toUpperCase()}-${Math.floor(10000 + Math.random() * 89999)}`;
 
 // the fields that changed on Dr Ben Carter in v2, so other edits are kept
 const pick = (d: Doctor) => ({ title: d.title, specialty: d.specialty, specialties: d.specialties, bio: d.bio, experience: d.experience, skills: d.skills });
@@ -240,7 +243,7 @@ export const useStore = create<State>()(
         },
         createTicket: (t) => {
           const id = uid("tkt");
-          const ref = `${H(t.fromHospitalId).short.slice(0, 3).toUpperCase()}-${Math.floor(10000 + Math.random() * 89999)}`;
+          const ref = t.ref ?? newRef(H(t.fromHospitalId));
           set((s) => ({ tickets: [{ ...t, id, ref, step: 0, timeline: [{ step: 0, at: now() }], declinedBy: [], createdAt: now(), closed: false }, ...s.tickets] }));
           post(
             (x) => x.ticketId === id,

@@ -13,7 +13,11 @@ export interface Patient {
   summary: string;
   arrived: string;
   vitals: { label: string; value: string; flag?: boolean }[];
+  obsAt?: string; // time of the latest obs; missing when not recorded
   findings: string[];
+  meds: string[]; // given so far
+  allergies?: string; // missing when not recorded
+  weightKg?: number;
   needService: string;
   gap: "Equipment" | "Specialist" | "No beds" | "Surgery";
   reason: string;
@@ -29,7 +33,9 @@ export const PATIENTS: Patient[] = [
     condition: "Heart attack (STEMI)",
     summary: "Crushing chest pain for 2 hours. ECG shows an inferior STEMI.",
     vitals: [{ label: "HR", value: "104", flag: true }, { label: "BP", value: "98/60", flag: true }, { label: "SpO2", value: "94%" }, { label: "Pain", value: "8/10", flag: true }],
-    findings: ["ST elevation II, III, aVF", "Troponin rising", "Aspirin and heparin given"],
+    obsAt: "08:20",
+    findings: ["ST elevation II, III, aVF", "Troponin rising"],
+    meds: ["Aspirin 300 mg", "Heparin 5,000 units IV"],
     needService: "Cardiac cath lab", gap: "Equipment",
     reason: "Bourke has no cath lab. He needs a stent within 120 minutes of the ECG.",
     bedType: "Coronary care", urgency: "Immediate", windowMins: 120,
@@ -40,7 +46,10 @@ export const PATIENTS: Patient[] = [
     condition: "Suspected stroke",
     summary: "Right-sided weakness and slurred speech, started 50 minutes ago.",
     vitals: [{ label: "HR", value: "88" }, { label: "BP", value: "178/96", flag: true }, { label: "SpO2", value: "97%" }, { label: "GCS", value: "14" }],
+    obsAt: "08:25",
     findings: ["Face, arm and speech deficits", "Blood sugar normal", "On no blood thinners"],
+    meds: [],
+    allergies: "Nil known",
     needService: "Stroke team", gap: "Equipment",
     reason: "No CT scanner at Bourke. Clot-busting treatment only works within 4.5 hours of onset.",
     bedType: "Medical", urgency: "Immediate", windowMins: 220,
@@ -52,6 +61,8 @@ export const PATIENTS: Patient[] = [
     summary: "Oxygen needs climbing overnight. Likely to need a ventilator.",
     vitals: [{ label: "RR", value: "32", flag: true }, { label: "SpO2", value: "88%", flag: true }, { label: "HR", value: "118", flag: true }, { label: "Temp", value: "39.1" }],
     findings: ["Both lungs on X-ray", "On 15 L oxygen", "Lactate 3.2"],
+    meds: ["IV ceftriaxone and azithromycin", "IV fluids 1 L"],
+    allergies: "Penicillin (rash)",
     needService: "Intensive care", gap: "No beds",
     reason: "Bourke has no ICU or ventilator beds. He needs intensive care today.",
     bedType: "ICU", urgency: "Urgent",
@@ -62,7 +73,10 @@ export const PATIENTS: Patient[] = [
     condition: "Appendicitis",
     summary: "Right lower belly pain since last night, fever, vomiting.",
     vitals: [{ label: "HR", value: "122", flag: true }, { label: "Temp", value: "38.6" }, { label: "BP", value: "102/64" }, { label: "Pain", value: "7/10" }],
-    findings: ["Tender at McBurney's point", "White cells raised", "Nil by mouth, fluids running"],
+    obsAt: "08:30",
+    findings: ["Tender at McBurney's point", "White cells raised", "Nil by mouth"],
+    meds: ["IV fluids running", "Paracetamol"],
+    allergies: "Nil known",
     needService: "Paediatric surgery", gap: "Surgery",
     reason: "No surgeon or children's theatre at Bourke. She needs an operation in the next few hours.",
     bedType: "Paediatric", urgency: "Urgent",
@@ -73,7 +87,10 @@ export const PATIENTS: Patient[] = [
     condition: "Broken thigh bone",
     summary: "Fell from a ute. Closed fracture of the left femur, splinted.",
     vitals: [{ label: "HR", value: "110", flag: true }, { label: "BP", value: "126/80" }, { label: "SpO2", value: "98%" }, { label: "Pain", value: "6/10" }],
+    obsAt: "08:15",
     findings: ["Mid-shaft femur fracture on X-ray", "Traction splint on", "Pulses fine below"],
+    meds: ["IV fentanyl for pain"],
+    allergies: "Nil known",
     needService: "Orthopaedics", gap: "Surgery",
     reason: "No orthopaedic surgeon at Cobar. The bone needs fixing in theatre.",
     bedType: "Surgical", urgency: "Semi-urgent",
@@ -84,7 +101,10 @@ export const PATIENTS: Patient[] = [
     condition: "Chest pain, possible heart attack",
     summary: "Chest tightness on and off since 4am. ECG changing.",
     vitals: [{ label: "HR", value: "96" }, { label: "BP", value: "142/88" }, { label: "SpO2", value: "96%" }, { label: "Pain", value: "5/10" }],
-    findings: ["ST depression V4 to V6", "First troponin high", "Aspirin given"],
+    obsAt: "07:50",
+    findings: ["ST depression V4 to V6", "First troponin high"],
+    meds: ["Aspirin 300 mg"],
+    allergies: "Sulfa drugs",
     needService: "Cardiology", gap: "Specialist",
     reason: "No cardiologist at Walgett. She needs review and an angiogram within 24 hours.",
     bedType: "Coronary care", urgency: "Urgent",

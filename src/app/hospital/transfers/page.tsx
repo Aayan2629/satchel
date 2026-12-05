@@ -4,8 +4,10 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Activity, Ambulance, ArrowRight, BedDouble, Car, Check, Clock, Eye, Plane, ShieldCheck, Trash2, Users, XCircle } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useState } from "react";
+import { IsbarView } from "@/components/Isbar";
 import { Button, Card, Crest, Empty, cn } from "@/components/ui";
 import { toast } from "@/components/Toaster";
+import { identifyLines } from "@/lib/handover";
 import { fmtMins } from "@/lib/patients";
 import { useStore } from "@/lib/store";
 import { TICKET_STEPS, type TransferTicket } from "@/lib/types";
@@ -86,6 +88,17 @@ function TicketRow({ t, incoming }: { t: TransferTicket; incoming: boolean }) {
             {!t.closed && (
               <>
                 <p className="mt-1 text-sm text-muted">{t.patientLabel ?? `Age ${t.ageRange}`} · from {doc?.name} · {t.transport}</p>
+                {t.isbar && (
+                  <div className="mt-4 rounded-2xl bg-white/70 p-4 ring-1 ring-line">
+                    <p className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm font-bold">
+                      ISBAR handover
+                      {t.approvedBy && t.approvedAt && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-ok-fill px-2.5 py-1 text-xs text-ok"><ShieldCheck className="size-3.5" /> Approved by {t.approvedBy} at {new Date(t.approvedAt).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" })}</span>
+                      )}
+                    </p>
+                    <IsbarView isbar={t.isbar} identify={identifyLines({ from, to, doctor: doc, ref: t.ref, urgency: t.urgency })} />
+                  </div>
+                )}
                 {t.reason && <p className="mt-3 rounded-2xl bg-bad-fill px-3.5 py-2.5 text-sm font-semibold text-bad ring-1 ring-bad/20">{t.reason}</p>}
                 {t.vitals && (
                   <div className="mt-3 flex flex-wrap gap-2">

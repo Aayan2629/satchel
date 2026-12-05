@@ -132,6 +132,18 @@ export interface Checklist {
   createdAt: string;
 }
 
+// ISBAR clinical handover (NSW). Identify is built from the ticket itself and never names the patient.
+export type IsbarSection = "situation" | "background" | "assessment" | "recommendation";
+export type Isbar = Record<IsbarSection, string>;
+
+// something missing from the handover that the doctor fills in or marks as not known
+export interface HandoverGap {
+  id: string;
+  label: string;
+  section: IsbarSection;
+  prompt: string;
+}
+
 export const TICKET_STEPS = ["Requested", "Accepted", "Bed confirmed", "Transport booked", "On the way", "Arrived", "Closed"] as const;
 export type TicketStep = (typeof TICKET_STEPS)[number];
 
@@ -163,6 +175,10 @@ export interface TransferTicket {
   mode?: "Plane" | "Road";
   etaMins?: number;
   windowMins?: number;
+  // the de-identified ISBAR handover, and the sending doctor's approval of it
+  isbar?: Isbar;
+  approvedBy?: string;
+  approvedAt?: string;
 }
 
 export interface AppNotification {
