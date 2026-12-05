@@ -15,22 +15,30 @@ export const DEMO_TRANSCRIPT =
 
 export type StructuredTicket = Pick<TransferTicket, "urgency" | "ageRange" | "problem" | "needs" | "bedType" | "transport" | "redactions">;
 
-export function mockStructure(transcript: string): StructuredTicket {
+// strips names, birth dates and ID numbers from spoken or typed notes
+export function redact(transcript: string) {
   const redactions: string[] = [];
   let text = transcript;
-  const patterns = [
-    /\b(?:Mr|Mrs|Ms|Miss|Master)\.?\s+[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?/g,
-    /\bnamed\s+[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?/g,
-    /\bborn\s+(?:on\s+)?[\w\s]*?\d{4}/gi,
-    /\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/g,
-    /\bMedicare(?:\s+number)?\s*[\d\s]{8,}/gi,
-  ];
-  for (const p of patterns) {
+  for (const p of PATTERNS) {
     text = text.replace(p, (m) => {
       redactions.push(m.trim());
       return "";
     });
   }
+  return { text: text.replace(/\s+([,.])/g, "$1").replace(/^[\s,.]+/, "").replace(/\s{2,}/g, " ").trim(), redactions };
+}
+
+const PATTERNS = [
+  /\b(?:Mr|Mrs|Ms|Miss|Master)\.?\s+[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?/g,
+  /\bnamed\s+[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?/g,
+  /\bborn\s+(?:on\s+)?[\w\s]*?\d{4}/gi,
+  /\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/g,
+  /\bMedicare(?:\s+number)?\s*[\d\s]{8,}/gi,
+  /\bMRN\s*:?\s*\w+/gi,
+];
+
+export function mockStructure(transcript: string): StructuredTicket {
+  const { text, redactions } = redact(transcript);
   const lower = transcript.toLowerCase();
   const ageMatch = lower.match(/(\d{1,3})\s*(?:-|\s)?\s*(?:year|yr|yo)/);
   const age = ageMatch ? parseInt(ageMatch[1]) : undefined;

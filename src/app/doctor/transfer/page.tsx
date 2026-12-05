@@ -1,15 +1,26 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Activity, Ambulance, BedDouble, Car, Check, ChevronLeft, ChevronRight, Clock, Loader2, Mic, Plane, ShieldCheck, Sparkles, Square, Users, Wand2, Wrench } from "lucide-react";
+import { Activity, AlertTriangle, Ambulance, BedDouble, Car, Check, ChevronLeft, ChevronRight, Clock, FileText, Loader2, Mic, Pill, Plane, ShieldCheck, Sparkles, Square, Users, Wand2, Wrench } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { IsbarReview } from "@/components/Isbar";
 import { Button, Crest, Empty, cn } from "@/components/ui";
 import { toast } from "@/components/Toaster";
 import { DEMO_TRANSCRIPT, type StructuredTicket } from "@/lib/ai-mock";
+import { ISBAR, ageRange, fillGap, identifyLines, redactionKinds, type RecordForHandover } from "@/lib/handover";
 import { km, transferTargets } from "@/lib/logic";
 import { PATIENTS, fmtMins, planTransfer, type Patient } from "@/lib/patients";
-import { useStore } from "@/lib/store";
-import { TICKET_STEPS, type TransferTicket } from "@/lib/types";
+import { newRef, useStore } from "@/lib/store";
+import { TICKET_STEPS, type HandoverGap, type Hospital, type Isbar, type TransferTicket } from "@/lib/types";
+
+type Draft = { ticket: StructuredTicket; isbar: Isbar; gaps: HandoverGap[] };
+type IsbarKey = (typeof ISBAR)[number]["key"];
+
+// only the de-identified parts of the record leave the hospital
+const recordOf = (p: Patient): RecordForHandover => ({
+  ageRange: ageRange(p.age), sex: p.sex, condition: p.condition, summary: p.summary, vitals: p.vitals.map(({ label, value }) => ({ label, value })),
+  obsAt: p.obsAt, findings: p.findings, meds: p.meds, allergies: p.allergies, weightKg: p.weightKg, reason: p.reason, needService: p.needService, child: p.age < 16,
+});
 
 type SR = { start: () => void; stop: () => void; onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void; onend: () => void; continuous: boolean; interimResults: boolean; lang: string };
 
@@ -18,12 +29,16 @@ export default function TransferPage() {
   const doctor = doctors.find((d) => d.id === me.doctorId)!;
   const myHospitals = hospitals.filter((h) => PATIENTS.some((p) => p.hospitalId === h.id) || doctor.workedAt.includes(h.id) || checklists.some((c) => c.doctorId === doctor.id && c.hospitalId === h.id));
   const [fromId, setFromId] = useState(myHospitals.find((h) => h.id === "bourke")?.id ?? myHospitals[0]?.id ?? "bourke");
-  const [stage, setStage] = useState<"list" | "patient" | "record" | "thinking" | "review">("list");
+  const [stage, setStage] = useState<"list" | "patient" | "note" | "thinking" | "review">("list");
   const [patient, setPatient] = useState<Patient | null>(null);
   const [pickId, setPickId] = useState("");
+  const [plan, setPlan] = useState<Plan | null>(null);
   const [text, setText] = useState("");
   const [listening, setListening] = useState(false);
-  const [ticket, setTicket] = useState<StructuredTicket | null>(null);
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const [answered, setAnswered] = useState<Record<string, true>>({});
+  const [seen, setSeen] = useState<Set<IsbarKey>>(new Set());
+  const [ref, setRef] = useState("");
   const [toId, setToId] = useState<string>("");
   const rec = useRef<SR | null>(null);
   const typing = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -66,17 +81,42 @@ export default function TransferPage() {
     }, 22);
   }
 
-  async function structure() {
+  async function draftHandover() {
     rec.current?.stop();
+    setListening(false);
     setStage("thinking");
     const started = Date.now();
-    const res = await fetch("/api/ai", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "structure", transcript: text }) });
-    const out: StructuredTicket = await res.json();
+    const base: StructuredTicket | undefined =
+      patient && plan
+        ? { urgency: patient.urgency, ageRange: ageRange(patient.age), problem: patient.condition, needs: [patient.needService], bedType: patient.bedType, transport: plan.mode === "Plane" ? "Aeromedical retrieval" : "Road ambulance", redactions: ["Name", "MRN", "Date of birth", "Address"] }
+        : undefined;
+    const res = await fetch("/api/ai", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "handover", record: patient ? recordOf(patient) : null, note: text, base }) });
+    const out: Draft = await res.json();
     await new Promise((r) => setTimeout(r, Math.max(0, 1400 - (Date.now() - started))));
-    setTicket(out);
-    const dest = destinations(out.bedType);
-    setToId(dest[0]?.h.id ?? "");
+    setDraft(out);
+    setAnswered({});
+    setSeen(new Set());
+    setRef(newRef(from));
+    if (!patient) setToId(destinations(out.ticket.bedType)[0]?.h.id ?? "");
     setStage("review");
+  }
+
+  function approve() {
+    if (!draft) return;
+    const t = draft.ticket;
+    const to = toId || from.referralId || "dubbo";
+    createTicket({
+      fromHospitalId: fromId, toHospitalId: to, doctorId: doctor.id, urgency: t.urgency, ageRange: t.ageRange, problem: t.problem, needs: t.needs, bedType: t.bedType, transport: t.transport, redactions: redactionKinds(t.redactions),
+      ref, isbar: draft.isbar, approvedBy: doctor.name, approvedAt: new Date().toISOString(),
+      ...(patient && plan
+        ? { patientId: patient.id, patientLabel: `${ageRange(patient.age)} ${patient.sex} · ${patient.bed}`, reason: patient.reason, vitals: patient.vitals, findings: patient.findings, team: patient.team.map((role) => ({ role, ready: false })), mode: plan.mode, etaMins: plan.eta, windowMins: patient.windowMins }
+        : {}),
+    });
+    toast(`Approved and sent to ${hospitals.find((h) => h.id === to)?.short}. Everyone has the same handover`);
+    setPatient(null);
+    setPlan(null);
+    setDraft(null);
+    setStage("list");
   }
 
   function destinations(bedType: TransferTicket["bedType"]) {
@@ -131,7 +171,7 @@ export default function TransferPage() {
               );
             })}
           </div>
-          <button onClick={() => { setText(""); setStage("record"); }} className="mt-3 flex w-full cursor-pointer items-center justify-center gap-1.5 py-2 text-[13px] font-semibold text-violet-ink">
+          <button onClick={() => { setPatient(null); setPlan(null); setText(""); setStage("note"); }} className="mt-3 flex w-full cursor-pointer items-center justify-center gap-1.5 py-2 text-[13px] font-semibold text-violet-ink">
             <Mic className="size-4" /> Patient not listed? Say the handover instead
           </button>
 
@@ -156,37 +196,46 @@ export default function TransferPage() {
           pickId={pickId}
           setPickId={setPickId}
           onBack={() => setStage("list")}
-          onSend={(plan) => {
-            createTicket({
-              fromHospitalId: fromId, toHospitalId: plan.h.id, doctorId: doctor.id, urgency: patient.urgency,
-              ageRange: `${patient.age}${patient.sex}`, problem: patient.condition, needs: [patient.needService],
-              bedType: patient.bedType, transport: plan.mode === "Plane" ? "Aeromedical retrieval" : "Road ambulance", redactions: ["Name", "MRN", "Date of birth", "Address"],
-              patientId: patient.id, patientLabel: `${patient.age}${patient.sex} · ${patient.bed}`, reason: patient.reason, vitals: patient.vitals, findings: patient.findings,
-              team: patient.team.map((role) => ({ role, ready: false })), mode: plan.mode, etaMins: plan.eta, windowMins: patient.windowMins,
-            });
-            toast(`Sent to ${plan.h.short}. ${patient.team.length} people notified at once`);
-            setStage("list");
+          onNext={(pl) => {
+            setPlan(pl);
+            setToId(pl.h.id);
+            setText("");
+            setStage("note");
           }}
         />
       )}
 
       {stage !== "list" && stage !== "patient" && (
-        <button onClick={() => { rec.current?.stop(); setStage("list"); }} className="-ml-2 inline-flex cursor-pointer items-center gap-0.5 rounded-full px-2 py-1.5 text-[15px] font-semibold text-violet-ink">
-          <ChevronLeft className="size-5" /> Transfers
+        <button
+          onClick={() => {
+            rec.current?.stop();
+            setListening(false);
+            setStage(stage === "review" ? "note" : patient ? "patient" : "list");
+          }}
+          className="-ml-2 inline-flex cursor-pointer items-center gap-0.5 rounded-full px-2 py-1.5 text-[15px] font-semibold text-violet-ink"
+        >
+          <ChevronLeft className="size-5" /> {stage === "review" ? "Notes" : patient ? patient.condition : "Transfers"}
         </button>
       )}
 
-      {stage === "record" && (
+      {stage === "note" && (
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-2">
-          <h1 className="text-[28px] font-bold tracking-tightest">Transfer a patient</h1>
-          <label className="mt-3 block">
-            <span className="text-xs font-semibold text-muted">Sending from</span>
-            <select value={fromId} onChange={(e) => setFromId(e.target.value)} className="mt-1 h-11 w-full rounded-xl border border-line bg-white px-3 font-medium">
-              {myHospitals.map((h) => (
-                <option key={h.id} value={h.id}>{h.name}</option>
-              ))}
-            </select>
-          </label>
+          <h1 className="text-[28px] font-bold tracking-tightest">{patient ? "Add your notes" : "Transfer a patient"}</h1>
+          {patient ? (
+            <>
+              <p className="text-sm text-muted">The record is already in. Say or type anything it doesn&rsquo;t have.</p>
+              <RecordCard p={patient} from={from.short} />
+            </>
+          ) : (
+            <label className="mt-3 block">
+              <span className="text-xs font-semibold text-muted">Sending from</span>
+              <select value={fromId} onChange={(e) => setFromId(e.target.value)} className="mt-1 h-11 w-full rounded-xl border border-line bg-white px-3 font-medium">
+                {myHospitals.map((h) => (
+                  <option key={h.id} value={h.id}>{h.name}</option>
+                ))}
+              </select>
+            </label>
+          )}
           <div className="mt-6 flex flex-col items-center">
             <motion.button
               whileTap={{ scale: 0.94 }}
@@ -197,13 +246,13 @@ export default function TransferPage() {
               {listening && <span className="pulse-ring absolute inset-0 rounded-full text-bad" />}
               <span className="relative">{listening ? <Square className="size-9 fill-white" /> : <Mic className="size-11" />}</span>
             </motion.button>
-            <p className="mt-3 text-sm font-semibold">{listening ? "Listening…" : "Tap and say the handover once"}</p>
-            <button onClick={demoType} className="mt-2 inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-violet-ink"><Wand2 className="size-3.5" /> Use the demo handover</button>
+            <p className="mt-3 text-sm font-semibold">{listening ? "Listening…" : patient ? "Tap to add a voice note (optional)" : "Tap and say the handover once"}</p>
+            {!patient && <button onClick={demoType} className="mt-2 inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-violet-ink"><Wand2 className="size-3.5" /> Use the demo handover</button>}
           </div>
-          <textarea value={text} onChange={(e) => setText(e.target.value)} rows={6} placeholder="Your words appear here. You can edit them." className="mt-5 w-full rounded-3xl border border-line bg-white p-4 text-[15px] leading-relaxed shadow-soft outline-none focus:border-violet" />
-          <p className="mt-2 flex items-start gap-2 text-xs text-muted"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-violet-ink" /> AI removes names, birth dates and ID numbers before anything is sent. Records stay in your hospital&rsquo;s own system.</p>
-          <Button size="lg" className="mt-4 w-full" disabled={text.trim().length < 15} onClick={structure}>
-            <Sparkles className="size-4" /> Make the ticket
+          <textarea value={text} onChange={(e) => setText(e.target.value)} rows={patient ? 3 : 6} placeholder={patient ? "For example: family on the way, patient wants to go by road." : "Your words appear here. You can edit them."} className="mt-5 w-full rounded-3xl border border-line bg-white p-4 text-[15px] leading-relaxed shadow-soft outline-none focus:border-violet" />
+          <p className="mt-2 flex items-start gap-2 text-xs text-muted"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-violet-ink" /> Names, birth dates and ID numbers are removed before anything is sent. Records stay in your hospital&rsquo;s own system.</p>
+          <Button size="lg" className="mt-4 w-full" disabled={!patient && text.trim().length < 15} onClick={draftHandover}>
+            <Sparkles className="size-4" /> Draft the handover
           </Button>
         </motion.div>
       )}
@@ -211,72 +260,30 @@ export default function TransferPage() {
       {stage === "thinking" && (
         <div className="mt-16 flex flex-col items-center text-center">
           <Loader2 className="size-10 animate-spin text-violet-ink" />
-          <p className="mt-4 font-semibold">Writing one handover for everyone</p>
-          <p className="mt-1 text-sm text-muted">Removing identifying details</p>
+          <p className="mt-4 font-semibold">Drafting the ISBAR handover</p>
+          <p className="mt-1 text-sm text-muted">Checking for gaps and removing identifying details</p>
         </div>
       )}
 
-      {stage === "review" && ticket && (
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-2 space-y-4">
-          <h1 className="text-[28px] font-bold tracking-tightest">Check the ticket</h1>
-          <div className="lg p-5">
-            <div className="flex items-center gap-2">
-              <span className={cn("rounded-full px-2.5 py-1 text-xs font-bold", ticket.urgency === "Immediate" ? "bg-bad text-white" : ticket.urgency === "Urgent" ? "bg-bad-fill text-bad" : "bg-warn-fill text-warn")}>{ticket.urgency}</span>
-              <span className="text-xs font-semibold text-muted">Age {ticket.ageRange}</span>
-            </div>
-            <p className="mt-3 text-xl leading-tight font-bold tracking-tight">{ticket.problem}</p>
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {ticket.needs.map((n) => (
-                <span key={n} className="rounded-full bg-lavender-mist px-2.5 py-1 text-xs font-semibold text-violet-ink">{n}</span>
-              ))}
-            </div>
-            <dl className="mt-4 grid grid-cols-2 gap-2 text-sm">
-              <div className="rounded-2xl bg-slate-50 p-3"><dt className="text-xs text-muted">Bed needed</dt><dd className="font-bold">{ticket.bedType}</dd></div>
-              <div className="rounded-2xl bg-slate-50 p-3"><dt className="text-xs text-muted">Transport</dt><dd className="font-bold">{ticket.transport}</dd></div>
-            </dl>
-            {ticket.redactions.length > 0 && (
-              <div className="mt-4 rounded-2xl bg-ok-fill p-3">
-                <p className="flex items-center gap-1.5 text-xs font-bold text-ok"><ShieldCheck className="size-4" /> Removed before sending</p>
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {ticket.redactions.map((r) => (
-                    <span key={r} className="rounded-md bg-white px-2 py-1 text-xs text-slate-500 line-through">{r}</span>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-
-          <div>
-            <p className="mb-2 px-1 text-[13px] font-semibold tracking-wide text-muted uppercase">Send to</p>
-            <div className="space-y-2">
-              {destinations(ticket.bedType).slice(0, 4).map(({ h, free, dist }) => (
-                <button key={h.id} onClick={() => setToId(h.id)} className={cn("flex w-full cursor-pointer items-center gap-3 rounded-3xl bg-white p-4 text-left shadow-soft ring-2 transition", toId === h.id ? "ring-violet" : "ring-transparent")}>
-                  <span className={cn("flex size-6 items-center justify-center rounded-full border-2", toId === h.id ? "border-violet bg-violet text-white" : "border-slate-300")}>{toId === h.id && <Check className="size-3.5" strokeWidth={3} />}</span>
-                  <Crest name={h.name} short={h.short} hue={h.hue} size={40} />
-                  <div className="flex-1">
-                    <p className="font-semibold">{h.name}{h.id === from.referralId && <span className="ml-1.5 rounded-full bg-lavender-mist px-2 py-0.5 text-[10px] font-bold text-violet-ink">Referral</span>}</p>
-                    <p className="text-xs text-muted">{dist} km · {h.retrieval}</p>
-                  </div>
-                  <span className="flex items-center gap-1 text-sm font-bold text-ok"><BedDouble className="size-4" /> {free}</span>
-                </button>
-              ))}
-              {destinations(ticket.bedType).length === 0 && <p className="rounded-3xl bg-warn-fill p-4 text-sm">No {ticket.bedType.toLowerCase()} beds free nearby. The ticket will go to the referral hospital to find one.</p>}
-            </div>
-          </div>
-          <p className="px-1 text-xs text-muted">Goes at once to the specialist on call, the retrieval team and the nurses at the receiving hospital.</p>
-          <Button
-            size="lg"
-            className="w-full"
-            onClick={() => {
-              const to = toId || from.referralId || "dubbo";
-              createTicket({ fromHospitalId: fromId, toHospitalId: to, doctorId: doctor.id, urgency: ticket.urgency, ageRange: ticket.ageRange, problem: ticket.problem, needs: ticket.needs, bedType: ticket.bedType, transport: ticket.transport, redactions: ticket.redactions });
-              toast("Ticket sent. Everyone has it at once");
-              setStage("list");
-            }}
-          >
-            <Ambulance className="size-5" /> Send transfer ticket
-          </Button>
-        </motion.div>
+      {stage === "review" && draft && (
+        <HandoverReview
+          draft={draft}
+          setDraft={setDraft}
+          answered={answered}
+          setAnswered={setAnswered}
+          seen={seen}
+          setSeen={setSeen}
+          identify={identifyLines({ from, to: hospitals.find((h) => h.id === (toId || from.referralId)), doctor, ref, urgency: draft.ticket.urgency })}
+          destinations={patient ? null : destinations(draft.ticket.bedType)}
+          toId={toId}
+          setToId={(id) => {
+            setToId(id);
+            // the destination is part of Identify, so it needs reading again
+            setSeen((x) => { const n = new Set(x); n.delete("identify"); return n; });
+          }}
+          referralId={from.referralId}
+          onApprove={approve}
+        />
       )}
     </div>
   );
@@ -293,6 +300,9 @@ function TicketCard({ t }: { t: TransferTicket }) {
       </div>
       <p className="mt-2 text-lg leading-tight font-bold tracking-tight">{t.problem}</p>
       <p className="text-sm text-muted">{t.patientLabel ? `${t.patientLabel} · ` : ""}To {to.name}{t.mode && ` by ${t.mode === "Plane" ? "plane" : "road"}`}{t.declinedBy.length > 0 && ` · moved on from ${t.declinedBy.length} full hospital${t.declinedBy.length > 1 ? "s" : ""}`}</p>
+      {t.approvedBy && t.approvedAt && (
+        <p className="mt-1.5 flex items-center gap-1.5 text-[12px] font-semibold text-ok"><ShieldCheck className="size-3.5" /> ISBAR approved by {t.approvedBy} at {new Date(t.approvedAt).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" })}</p>
+      )}
       {t.team && !t.closed && (
         <div className="mt-3 rounded-2xl bg-slate-50 p-3">
           <p className="flex items-center justify-between text-[12px] font-bold">
@@ -324,7 +334,7 @@ function TicketCard({ t }: { t: TransferTicket }) {
 
 type Plan = ReturnType<typeof planTransfer>[number];
 
-function PatientPlan({ p, fromId, pickId, setPickId, onBack, onSend }: { p: Patient; fromId: string; pickId: string; setPickId: (v: string) => void; onBack: () => void; onSend: (plan: Plan) => void }) {
+function PatientPlan({ p, fromId, pickId, setPickId, onBack, onNext }: { p: Patient; fromId: string; pickId: string; setPickId: (v: string) => void; onBack: () => void; onNext: (plan: Plan) => void }) {
   const { hospitals, wards, tickets } = useStore();
   const from = hospitals.find((h) => h.id === fromId)!;
   const plans = planTransfer(p, from, hospitals, wards);
@@ -448,14 +458,152 @@ function PatientPlan({ p, fromId, pickId, setPickId, onBack, onSend }: { p: Pati
             </div>
           )}
 
-          <Button size="lg" className="w-full" disabled={!!sent} onClick={() => onSend(best)}>
-            {sent ? <><Check className="size-5" /> Already sent</> : <><Ambulance className="size-5" /> Send to {best.h.short} now</>}
+          <Button size="lg" className="w-full" disabled={!!sent} onClick={() => onNext(best)}>
+            {sent ? <><Check className="size-5" /> Already sent</> : <><FileText className="size-5" /> Write the handover for {best.h.short}</>}
           </Button>
           <p className="flex items-start gap-2 px-1 text-[11.5px] text-muted"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-violet-ink" /> Name, MRN and address stay in {from.short}&rsquo;s system. Clinical details are deleted when the transfer closes.</p>
         </>
       ) : (
         <p className="rounded-3xl bg-warn-fill p-4 text-sm">No hospital nearby has {p.needService.toLowerCase()}. Call the state retrieval service.</p>
       )}
+    </motion.div>
+  );
+}
+
+// what the hospital's system already knows, shown before the doctor adds notes
+function RecordCard({ p, from }: { p: Patient; from: string }) {
+  return (
+    <div className="lg mt-4 overflow-hidden">
+      <div className="flex items-center gap-3 p-4">
+        <span className="flex size-11 shrink-0 flex-col items-center justify-center rounded-2xl bg-lavender-mist text-[11px] leading-tight font-bold text-violet-ink"><span className="text-[14px]">{p.initials}</span>{p.age}{p.sex}</span>
+        <div className="min-w-0">
+          <p className="font-bold">{p.condition}</p>
+          <p className="text-[12.5px] text-muted">{p.bed} · obs {p.obsAt ? `at ${p.obsAt}` : <span className="font-semibold text-warn">time not recorded</span>}</p>
+        </div>
+      </div>
+      <div className="flex flex-wrap gap-1.5 px-4 pb-3">
+        {p.vitals.map((v) => (
+          <span key={v.label} className="rounded-lg bg-slate-50 px-2 py-1 text-[12px]"><span className="text-muted">{v.label}</span> <b className={cn(v.flag && "text-bad")}>{v.value}</b></span>
+        ))}
+      </div>
+      <dl className="grid gap-2 border-t border-line p-4 text-[13px]">
+        <div className="flex gap-2"><dt className="w-20 shrink-0 font-semibold text-muted"><Activity className="mr-1 inline size-3.5" />Findings</dt><dd>{p.findings.join(" · ")}</dd></div>
+        <div className="flex gap-2"><dt className="w-20 shrink-0 font-semibold text-muted"><Pill className="mr-1 inline size-3.5" />Given</dt><dd>{p.meds.length ? p.meds.join(" · ") : "Nothing yet"}</dd></div>
+        <div className="flex gap-2"><dt className="w-20 shrink-0 font-semibold text-muted">Allergies</dt><dd>{p.allergies ?? <span className="font-semibold text-warn">Not recorded</span>}</dd></div>
+        {p.age < 16 && <div className="flex gap-2"><dt className="w-20 shrink-0 font-semibold text-muted">Weight</dt><dd>{p.weightKg ? `${p.weightKg} kg` : <span className="font-semibold text-warn">Not recorded</span>}</dd></div>}
+      </dl>
+      <p className="flex items-center gap-1.5 border-t border-line px-4 py-2.5 text-[11.5px] text-muted"><Sparkles className="size-3.5 text-violet-ink" /> From {from}&rsquo;s patient record. The name and MRN stay there.</p>
+    </div>
+  );
+}
+
+function GapRow({ gap, onAnswer }: { gap: HandoverGap; onAnswer: (v: string | null) => void }) {
+  const [v, setV] = useState("");
+  return (
+    <div className="rounded-2xl bg-white p-3">
+      <p className="text-[13.5px] font-bold">{gap.label}</p>
+      <div className="mt-2 flex gap-2">
+        <input value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => e.key === "Enter" && v.trim() && onAnswer(v.trim())} placeholder={gap.prompt} className="field h-10 min-w-0 flex-1 !py-0 text-[14px]" />
+        <Button size="sm" disabled={!v.trim()} onClick={() => onAnswer(v.trim())}>Add</Button>
+      </div>
+      <button onClick={() => onAnswer(null)} className="mt-1.5 cursor-pointer text-[12px] font-semibold text-muted underline-offset-2 hover:underline">Not known</button>
+    </div>
+  );
+}
+
+/* Read-then-approve: fill the gaps, open every ISBAR section, then one tap approves and sends. */
+function HandoverReview(props: {
+  draft: Draft;
+  setDraft: (d: Draft) => void;
+  answered: Record<string, true>;
+  setAnswered: (a: Record<string, true>) => void;
+  seen: Set<IsbarKey>;
+  setSeen: (f: (s: Set<IsbarKey>) => Set<IsbarKey>) => void;
+  identify: string[];
+  destinations: { h: Hospital; free: number; dist: number }[] | null;
+  toId: string;
+  setToId: (id: string) => void;
+  referralId?: string;
+  onApprove: () => void;
+}) {
+  const { draft, setDraft, answered, setAnswered, seen, setSeen, identify, destinations, toId, setToId, referralId, onApprove } = props;
+  const open = draft.gaps.filter((g) => !answered[g.id]);
+  const toRead = ISBAR.length - seen.size;
+  const ready = open.length === 0 && toRead === 0;
+  const toShort = identify[1].replace(/^To /, "").split(" ")[0];
+  return (
+    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-2 space-y-4 pb-8">
+      <div>
+        <h1 className="text-[28px] font-bold tracking-tightest">Read and approve</h1>
+        <p className="text-sm text-muted">Open each part of the handover. Nothing is sent until you approve.</p>
+      </div>
+
+      {destinations && (
+        <div>
+          <p className="mb-2 px-1 text-[13px] font-semibold tracking-wide text-muted uppercase">Send to</p>
+          <div className="space-y-2">
+            {destinations.slice(0, 3).map(({ h, free, dist }) => (
+              <button key={h.id} onClick={() => setToId(h.id)} className={cn("flex w-full cursor-pointer items-center gap-3 rounded-3xl bg-white p-3.5 text-left shadow-soft ring-2 transition", toId === h.id ? "ring-violet" : "ring-transparent")}>
+                <span className={cn("flex size-6 items-center justify-center rounded-full border-2", toId === h.id ? "border-violet bg-violet text-white" : "border-slate-300")}>{toId === h.id && <Check className="size-3.5" strokeWidth={3} />}</span>
+                <Crest name={h.name} short={h.short} hue={h.hue} size={36} />
+                <div className="flex-1">
+                  <p className="font-semibold">{h.name}{h.id === referralId && <span className="ml-1.5 rounded-full bg-lavender-mist px-2 py-0.5 text-[10px] font-bold text-violet-ink">Referral</span>}</p>
+                  <p className="text-xs text-muted">{dist} km · {h.retrieval}</p>
+                </div>
+                <span className="flex items-center gap-1 text-sm font-bold text-ok"><BedDouble className="size-4" /> {free}</span>
+              </button>
+            ))}
+            {destinations.length === 0 && <p className="rounded-3xl bg-warn-fill p-4 text-sm">No {draft.ticket.bedType.toLowerCase()} beds free nearby. The ticket will go to the referral hospital to find one.</p>}
+          </div>
+        </div>
+      )}
+
+      {open.length > 0 && (
+        <div className="rounded-[24px] bg-warn-fill p-4 ring-1 ring-warn/25">
+          <p className="flex items-center gap-1.5 text-sm font-bold text-warn"><AlertTriangle className="size-4" /> {open.length === 1 ? "1 thing is" : `${open.length} things are`} missing from the handover</p>
+          <p className="mt-0.5 text-[12.5px] text-warn">The receiving team will ask. Add it now, or mark it not known.</p>
+          <div className="mt-3 space-y-2">
+            {open.map((g) => (
+              <GapRow
+                key={g.id}
+                gap={g}
+                onAnswer={(v) => {
+                  setDraft({ ...draft, isbar: fillGap(draft.isbar, g, v) });
+                  setAnswered({ ...answered, [g.id]: true });
+                }}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+
+      <IsbarReview
+        isbar={draft.isbar}
+        identify={identify}
+        seen={seen}
+        onOpen={(k) => setSeen((s) => new Set(s).add(k))}
+        onEdit={(k, v) => setDraft({ ...draft, isbar: { ...draft.isbar, [k]: v } })}
+      />
+
+      {draft.ticket.redactions.length > 0 && (
+        <div className="rounded-2xl bg-ok-fill p-3">
+          <p className="flex items-center gap-1.5 text-xs font-bold text-ok"><ShieldCheck className="size-4" /> Kept out of the handover</p>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {draft.ticket.redactions.map((r) => (
+              <span key={r} className="rounded-md bg-white px-2 py-1 text-xs text-slate-500 line-through">{r}</span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div>
+        <Button size="lg" className="w-full" disabled={!ready} onClick={onApprove}>
+          <ShieldCheck className="size-5" /> Approve and send to {toShort}
+        </Button>
+        <p className={cn("mt-2 text-center text-[12.5px] font-semibold", ready ? "text-ok" : "text-muted")}>
+          {ready ? "Everything read. Your approval is recorded with the time." : [open.length > 0 && `${open.length} gap${open.length > 1 ? "s" : ""} to fill`, toRead > 0 && `${toRead} of ${ISBAR.length} sections still to read`].filter(Boolean).join(" · ")}
+        </p>
+      </div>
     </motion.div>
   );
 }
