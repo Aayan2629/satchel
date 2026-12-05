@@ -1,0 +1,9 @@
+#!/bin/sh
+# Reject commit messages that carry AI attribution or name an AI tool.
+msg_file="$1"
+pattern='claude|anthropic|co-authored-by:.*(noreply@anthropic\.com|openai|copilot|gpt)|generated (with|by) .*(ai|claude|chatgpt|copilot)'
+if grep -v '^#' "$msg_file" | grep -inE "$pattern" >/dev/null; then
+  echo "commit-msg: AI attribution or AI tool names are not allowed in commit messages (see AGENTS.md):" >&2
+  grep -v '^#' "$msg_file" | grep -inE "$pattern" >&2
+  exit 1
+fi
