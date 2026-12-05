@@ -12,6 +12,7 @@ import { toast } from "@/components/Toaster";
 import { DOC_TYPES } from "@/lib/data";
 import { daysUntil, docStatus, findDoc, fmtDate, km, profileProgress } from "@/lib/logic";
 import { useStore } from "@/lib/store";
+import { currentStage, overdue } from "@/lib/flow";
 
 type Item = { key: string; tone: "red" | "amber" | "brand" | "blue"; title: string; sub: string; cta: string; href: string; tag?: string };
 
@@ -42,7 +43,7 @@ function Heading({ children, count, action }: { children: ReactNode; count?: num
 }
 
 export default function DoctorHome() {
-  const { me, doctors, documents, requests, shifts, hospitals, checklists, setAvailable } = useStore();
+  const { me, doctors, documents, requests, shifts, hospitals, checklists, tickets, setAvailable } = useStore();
   const doctor = doctors.find((d) => d.id === me.doctorId);
   if (!doctor) return null;
 
@@ -50,6 +51,15 @@ export default function DoctorHome() {
 
   /* everything that needs the doctor, most urgent first */
   const items: Item[] = [];
+
+  // transfers under way come before shift requests of the same tone
+  tickets
+    .filter((t) => t.doctorId === doctor.id && !t.closed)
+    .forEach((t) => {
+      const to = hospitals.find((h) => h.id === t.toHospitalId);
+      const late = overdue(t, Date.now());
+      items.push({ key: t.id, tone: late ? "red" : "brand", title: `Transfer ${t.ref} to ${to?.short ?? "hospital"}`, sub: late ? (late.kind === "accept" ? "ICU hasn't accepted yet. Escalate" : "Past the agreed timeframe. Escalate") : currentStage(t), cta: "Open", href: "/doctor/transfer", tag: late ? "Urgent" : undefined });
+    });
 
   requests
     .filter((r) => r.doctorId === doctor.id && r.status === "pending")

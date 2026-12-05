@@ -2,7 +2,7 @@
 
 import { IssuerTile } from "@/components/IssuerTile";
 import { AnimatePresence, motion } from "framer-motion";
-import { BookOpen, Check, ChevronLeft, ChevronRight, CircleAlert, Clock, FileSearch, PartyPopper, Search, Send } from "lucide-react";
+import { Ambulance, BookOpen, Check, ChevronLeft, ChevronRight, CircleAlert, Clock, FileSearch, PartyPopper, Search, Send } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -11,6 +11,7 @@ import { Button, Crest, StatusBadge, cn } from "@/components/ui";
 import { toast } from "@/components/Toaster";
 import { searchProtocols } from "@/lib/ai-mock";
 import { checklistItems, fmtDate } from "@/lib/logic";
+import { PATIENTS } from "@/lib/patients";
 import { useStore } from "@/lib/store";
 
 export default function HospitalDetail() {
@@ -21,6 +22,8 @@ export default function HospitalDetail() {
   const h = hospitals.find((x) => x.id === id)!;
   const chk = checklists.find((c) => c.doctorId === doctor.id && c.hospitalId === id);
   const approvedBefore = !chk && doctor.workedAt.includes(id);
+  // the same hospitals the transfer page offers: where the doctor works, or whose patient list Satchel can read
+  const worksHere = doctor.workedAt.includes(id) || !!chk || PATIENTS.some((p) => p.hospitalId === id);
   const [tab, setTab] = useState<"checklist" | "protocols" | "first">(approvedBefore || chk?.approved ? "protocols" : "checklist");
   const [reading, setReading] = useState<string | null>(null);
   const [q, setQ] = useState("");
@@ -56,6 +59,11 @@ export default function HospitalDetail() {
         </div>
         <p className="mt-1 text-sm text-white/75">{h.type} · {h.emergencyLevel} · {h.beds} beds</p>
         {shift && <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold"><Clock className="size-3.5" /> Shift {fmtDate(shift.date, { weekday: "short", day: "numeric", month: "short" })}, {shift.start} to {shift.end}</p>}
+        {worksHere && (
+          <Link href={`/doctor/transfer?from=${h.id}`} className="mt-4 flex items-center justify-center gap-2 rounded-full bg-white py-3 text-[15px] font-bold text-night">
+            <Ambulance className="size-5" /> Transfer a patient
+          </Link>
+        )}
       </div>
 
       <div className="sticky top-0 z-20 border-b border-white/60 bg-white/55 px-4 py-2.5 backdrop-blur-xl">
