@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { BadgeCheck, Camera, ChevronRight, Eye, MapPin, Pencil, Plus, Share2, ShieldCheck, Sparkles, Star, Trash2, X } from "lucide-react";
+import { BadgeCheck, Camera, ChevronDown, ChevronRight, Eye, MapPin, Pencil, Plus, Share2, ShieldCheck, Sparkles, Star, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState, type ReactNode } from "react";
@@ -28,28 +28,40 @@ type Editing =
 
 const hueOf = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
 
-function Card({ title, sub, onEdit, editLabel = "Edit", onAdd, children, delay = 0 }: { title: string; sub?: string; onEdit?: () => void; editLabel?: string; onAdd?: () => void; children: ReactNode; delay?: number }) {
+// every profile section is a dropdown that starts closed
+function Card({ title, meta, sub, onEdit, editLabel = "Edit", onAdd, children, delay = 0 }: { title: string; meta?: string; sub?: string; onEdit?: () => void; editLabel?: string; onAdd?: () => void; children: ReactNode; delay?: number }) {
+  const [open, setOpen] = useState(false);
   return (
-    <motion.section initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay, duration: 0.45, ease: [0.16, 1, 0.3, 1] }} className="lg px-4 pt-4 pb-2">
-      <div className="mb-1 flex items-start justify-between gap-2">
-        <div>
-          <h2 className="text-[18px] font-bold tracking-tight">{title}</h2>
-          {sub && <p className="text-[12.5px] text-muted">{sub}</p>}
-        </div>
-        <div className="flex gap-1">
-          {onAdd && (
-            <button onClick={onAdd} aria-label={`Add to ${title}`} className="lg-chip flex size-9 cursor-pointer items-center justify-center rounded-full text-violet-ink transition hover:scale-105">
-              <Plus className="size-[18px]" />
-            </button>
-          )}
-          {onEdit && (
-            <button onClick={onEdit} aria-label={`${editLabel} ${title}`} className="lg-chip flex size-9 cursor-pointer items-center justify-center rounded-full text-violet-ink transition hover:scale-105">
-              <Pencil className="size-4" />
-            </button>
-          )}
-        </div>
+    <motion.section initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay, duration: 0.45, ease: [0.16, 1, 0.3, 1] }} className="lg px-4 py-1">
+      <div className="flex items-center justify-between gap-2">
+        <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 py-3 text-left">
+          <h2 className="text-[17px] font-bold tracking-tight">{title}</h2>
+          {meta && <span className="text-[13px] font-medium text-muted">{meta}</span>}
+          <ChevronDown className={cn("ml-auto size-5 shrink-0 text-muted transition-transform duration-200", open && "rotate-180")} />
+        </button>
+        {open && (onAdd || onEdit) && (
+          <div className="flex gap-1">
+            {onAdd && (
+              <button onClick={onAdd} aria-label={`Add to ${title}`} className="lg-chip flex size-9 cursor-pointer items-center justify-center rounded-full text-violet-ink transition hover:scale-105">
+                <Plus className="size-[18px]" />
+              </button>
+            )}
+            {onEdit && (
+              <button onClick={onEdit} aria-label={`${editLabel} ${title}`} className="lg-chip flex size-9 cursor-pointer items-center justify-center rounded-full text-violet-ink transition hover:scale-105">
+                <Pencil className="size-4" />
+              </button>
+            )}
+          </div>
+        )}
       </div>
-      {children}
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }} className="overflow-hidden">
+            {sub && <p className="text-[12.5px] text-muted">{sub}</p>}
+            {children}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.section>
   );
 }
@@ -83,6 +95,7 @@ function DoctorProfile() {
   const [addOpen, setAddOpen] = useState(false);
   const [showAllCreds, setShowAllCreds] = useState(false);
   const [editing, setEditing] = useState<Editing>(null);
+  const [introOpen, setIntroOpen] = useState(false);
 
   useEffect(() => {
     if (params.get("add")) {
@@ -158,6 +171,12 @@ function DoctorProfile() {
             <BadgeCheck className="size-[21px] shrink-0 fill-violet text-white" aria-label="Verified" />
           </div>
           <p className="mt-0.5 text-[14.5px] leading-snug text-night/85">{doctor.title}</p>
+          <button onClick={() => setIntroOpen((o) => !o)} aria-expanded={introOpen} className="mt-2 inline-flex cursor-pointer items-center gap-1 text-[13px] font-semibold text-violet-ink">
+            {introOpen ? "Less" : "More details"} <ChevronDown className={cn("size-4 transition-transform duration-200", introOpen && "rotate-180")} />
+          </button>
+          <AnimatePresence initial={false}>
+            {introOpen && (
+              <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }} className="overflow-hidden">
           <p className="mt-1.5 flex items-center gap-1 text-[13px] text-muted"><MapPin className="size-3.5" /> {doctor.town}, New South Wales</p>
           <div className="mt-3 flex flex-wrap gap-1.5">
             {doctor.specialties.map((s) => (
@@ -177,12 +196,14 @@ function DoctorProfile() {
               </div>
             ))}
           </div>
-
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </motion.section>
 
       {/* strength */}
-      <Card title="Profile strength" delay={0.05}>
+      <Card title="Profile strength" meta={strength} delay={0.05}>
         <div className="flex items-center justify-between">
           <p className="text-[14px] font-semibold text-acc">{strength}</p>
           <span className="text-[12px] text-muted">{prog.reqDone + prog.optDone} of {prog.reqTotal + prog.optTotal} documents</span>
@@ -215,7 +236,7 @@ function DoctorProfile() {
       </Card>
 
       {/* experience */}
-      <Card title="Experience" onAdd={() => setEditing({ kind: "exp", index: null })} delay={0.1}>
+      <Card title="Experience" meta={String(doctor.experience.length)} onAdd={() => setEditing({ kind: "exp", index: null })} delay={0.1}>
         <ul className="divide-y divide-night/[.06]">
           {doctor.experience.map((e, i) => {
             const h = hospitals.find((x) => x.id === e.hospitalId);
@@ -237,7 +258,7 @@ function DoctorProfile() {
       </Card>
 
       {/* education */}
-      <Card title="Education" onAdd={() => setEditing({ kind: "edu", index: null })} delay={0.12}>
+      <Card title="Education" meta={String(doctor.education.length)} onAdd={() => setEditing({ kind: "edu", index: null })} delay={0.12}>
         <ul className="divide-y divide-night/[.06]">
           {doctor.education.map((e, i) => (
             <li key={e.school + i}>
@@ -256,7 +277,7 @@ function DoctorProfile() {
       </Card>
 
       {/* skills */}
-      <Card title="Skills and procedures" onEdit={() => setEditing({ kind: "skills" })} delay={0.14}>
+      <Card title="Skills and procedures" meta={String(doctor.skills.length)} onEdit={() => setEditing({ kind: "skills" })} delay={0.14}>
         <div className="flex flex-wrap gap-2 pt-1 pb-3">
           {doctor.skills.map((s, i) => (
             <span key={s} className="lg-chip inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold">
@@ -269,7 +290,7 @@ function DoctorProfile() {
       </Card>
 
       {/* credentials */}
-      <Card title="Licences and certifications" sub="Checked once, shared with the hospitals you choose." onAdd={() => setAddOpen(true)} delay={0.16}>
+      <Card title="Licences and certifications" meta={`${verifiedCount} verified`} sub="Checked once, shared with the hospitals you choose." onAdd={() => setAddOpen(true)} delay={0.16}>
         <ul className="divide-y divide-night/[.06]">
           <AnimatePresence initial={false}>
             {shownCreds.map(({ t, doc }) => {
@@ -548,7 +569,7 @@ function AddList({ doctorId, onPick }: { doctorId: string; onPick: (id: string) 
   ];
   return (
     <div className="space-y-5">
-      <p className="text-[13.5px] text-muted">Snap a photo of any document. AI reads it, you check it, done. Add it once and every hospital can use it.</p>
+      <p className="text-[13.5px] text-muted">Snap a photo once. Every hospital can use it.</p>
       {groups.map((g) => (
         <div key={g.title}>
           <p className="mb-1.5 text-[12.5px] font-bold text-muted">{g.title}</p>
@@ -557,7 +578,6 @@ function AddList({ doctorId, onPick }: { doctorId: string; onPick: (id: string) 
               const s = docStatus(findDoc(documents, doctorId, t.id));
               return (
                 <button key={t.id} onClick={() => onPick(t.id)} className="flex w-full cursor-pointer items-center gap-3 border-b border-line px-3 py-2.5 text-left last:border-0 hover:bg-slate-50">
-                  <IssuerTile typeId={t.id} size={40} />
                   <span className="flex-1 text-[14px] font-semibold">{t.name}</span>
                   {s === "missing" ? <span className="flex size-8 items-center justify-center rounded-full bg-violet text-white"><Plus className="size-4" /></span> : <StatusBadge status={s} small />}
                 </button>

@@ -1,10 +1,10 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { AlertTriangle, CalendarDays, Check, ChevronRight, Clock, Inbox, MapPin, Sparkles, X, Zap } from "lucide-react";
+import { CalendarDays, Check, Clock, Inbox, MapPin, X, Zap } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Button, Crest, Empty, cn } from "@/components/ui";
+import { Button, Empty, cn } from "@/components/ui";
 import { toast } from "@/components/Toaster";
 import { checklistItems, daysUntil, fmtDate, km } from "@/lib/logic";
 import { useStore } from "@/lib/store";
@@ -23,7 +23,6 @@ export default function ShiftsPage() {
         <h1 className="text-[30px] font-bold tracking-tightest">Shifts</h1>
         <Link href="/doctor/calendar" className="flex h-10 items-center gap-1.5 rounded-full bg-white px-3.5 text-[13px] font-semibold text-violet-ink shadow-[0_6px_18px_-8px_rgba(27,22,38,.3)]"><CalendarDays className="size-4" /> My calendar</Link>
       </div>
-      <p className="px-1 text-sm text-muted">Requests from hospitals, with why they picked you.</p>
 
       {pending.length === 0 && (
         <div className="lg mt-6">
@@ -45,7 +44,6 @@ export default function ShiftsPage() {
                     {s.urgent && <span className="inline-flex items-center gap-1 rounded-full bg-bad px-2.5 py-1 text-[11px] font-bold"><Zap className="size-3" /> Urgent</span>}
                   </div>
                   <div className="mt-2 flex items-center gap-3">
-                    <Crest name={h.name} short={h.short} hue={h.hue} size={48} />
                     <div className="min-w-0">
                       <p className="text-xl leading-tight font-bold tracking-tight">{h.name}</p>
                       <p className="mt-0.5 flex items-center gap-1 text-sm text-white/80"><MapPin className="size-3.5" /> {h.town} · {km(doctor, h)} km from you</p>
@@ -53,30 +51,12 @@ export default function ShiftsPage() {
                   </div>
                 </div>
                 <div className="space-y-3 p-5">
-                  <div className="grid grid-cols-3 gap-2 text-center">
+                  <div className="grid grid-cols-2 gap-2 text-center">
                     <div className="rounded-2xl bg-slate-50 p-2.5"><CalendarDays className="mx-auto size-4 text-violet-ink" /><p className="mt-1 text-[13px] font-bold">{fmtDate(s.date, { weekday: "short", day: "numeric", month: "short" })}</p></div>
                     <div className="rounded-2xl bg-slate-50 p-2.5"><Clock className="mx-auto size-4 text-violet-ink" /><p className="mt-1 text-[13px] font-bold">{s.start} to {s.end}</p></div>
-                    <div className="rounded-2xl bg-slate-50 p-2.5"><span className="block text-sm font-bold text-violet-ink">$</span><p className="text-[13px] font-bold">{s.rate}/hour</p></div>
                   </div>
                   <p className="text-[15px] leading-snug"><span className="font-semibold">{s.specialty}.</span> {s.reason}</p>
-                  <p className="flex items-start gap-2 rounded-2xl bg-lavender-mist p-3 text-[13px] text-violet-ink"><Sparkles className="mt-0.5 size-4 shrink-0" /> <span><span className="font-bold">Why you:</span> {r.reason}</span></p>
 
-                  {issues.length > 0 && (
-                    <div className="rounded-2xl bg-warn-fill p-3 ring-1 ring-warn/25">
-                      <p className="flex items-center gap-1.5 text-sm font-bold text-warn"><AlertTriangle className="size-4" /> Fix before this shift</p>
-                      {issues.map((i) => (
-                        <Link key={i.type.id} href={`/doctor/documents/${i.type.id}?return=/doctor/shifts`} className="mt-2 flex items-center justify-between rounded-xl bg-white px-3 py-2 text-sm">
-                          <span>
-                            <span className="font-semibold">{i.type.short}</span>{" "}
-                            <span className="text-warn">
-                              {i.state === "missing" ? "is missing" : i.state === "expired" ? "has expired" : `expires ${fmtDate(i.doc!.expiry!)}, before the shift ends`}
-                            </span>
-                          </span>
-                          <ChevronRight className="size-4 text-violet-ink" />
-                        </Link>
-                      ))}
-                    </div>
-                  )}
 
                   <div className="flex gap-2 pt-1">
                     <Button variant="ghost" className="flex-1 bg-slate-100" onClick={() => { respond(r.id, false); toast("Declined. The hospital will ask someone else", "info"); }}>
@@ -99,11 +79,6 @@ export default function ShiftsPage() {
                       </Button>
                     )}
                   </div>
-                  {issues.length > 0 && (
-                    <button onClick={() => { respond(r.id, true); router.push(`/doctor/hospitals/${h.id}`); }} className="w-full cursor-pointer text-center text-xs font-semibold text-muted underline-offset-2 hover:underline">
-                      Accept anyway and fix it in the checklist
-                    </button>
-                  )}
                 </div>
               </motion.div>
             );

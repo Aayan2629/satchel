@@ -1,6 +1,6 @@
 # Satchel: Product Requirements Document (PRD)
 
-Version 1.5, Sat 5 Dec 2026 (adds staying current, rural referral pathways, paramedics, AI calls, Australian data residency and compliance, and the corrected NSW transfer flow)  
+Version 2.6, Sat 5 Dec 2026 (adds staying current, rural referral pathways, paramedics, AI calls, Australian data residency and compliance, and the corrected NSW transfer flow, with an in-depth hospital and transfer section 4A)  
 Hacks of Kindness (MLAI x Web Directions), rural healthcare brief  
 Challenge owner: Dr Anu G
 
@@ -276,6 +276,7 @@ Future: read bed counts from existing systems (Patient Flow Portal in NSW, Syste
   8. Family: a prompt reminds the doctor to tell the patient's family. Satchel stores nothing about the family.
   9. Status and escalation: every party sees where the transfer is up to on the shared tracker. If acceptance or the next step stalls past the agreed time, Satchel nudges the sending doctor to escalate, with the escalation contacts pre-filled.
 - **FR-11.4b** (P0) Each step appears as a checklist item on the ticket with one-tap dialling, pre-filled numbers and a copy button where the doctor needs to paste into another system (medical record, Patient Flow Portal).
+- **FR-11.4e** (P0) Retrieval crew access: when the doctor calls the ACC, Satchel sends the ACC the ticket link; the ACC passes it to the crew it sends (text or app notification). The crew opens it with a one-time code, so a forwarded link won't open for anyone else. Read-only: handover, pickup point, timing, equipment. Nothing is saved on the device, and the link stops working when the ticket closes. Patient identity is handed over in person at the bedside, not in Satchel.
 - **FR-11.4c** (P0) Handover sign-offs are always by people: at the bedside the sending team and the retrieval team both tap to confirm handover (responsibility passes to the retrieval team), and on arrival the receiving ward taps Arrived.
 - **FR-11.4d** (P0) Two approvals are required on every transfer, and both are people: the sending doctor's approval (step 2) and the receiving ICU doctor's acceptance (step 4). Clinical calls (advice point, ICU, ACC) are always made by the doctor, never by AI.
 - **FR-11.5** (P0) Shared status tracker: Drafted, Approved, Advice sought, Accepted by ICU (timeframe agreed), ACC called, Bed manager notified, Portal submitted, Family told, Retrieval team at bedside (handover signed), On the way, Arrived, Closed.
@@ -299,6 +300,189 @@ In the urgent flow, every clinical call is made by the doctor. AI calls are only
 - **FR-13.4** (P1) If asked a clinical question, the AI says the doctor will call back and alerts the sending doctor. It never gives clinical advice.
 - **FR-13.5** (P1) The AI never approves anything.
 - **FR-13.6** (P1) Every call is logged (who, when, outcome). Call recording is off by default; if ever turned on, everyone on the call is told at the start, because NSW law limits recording private conversations.
+
+## 4A. Hospitals and transfers in depth (read this before building)
+
+This section spells out the hospital side and the transfer flow in full, so a developer or coding AI can build it without guessing. Where it and section 4 overlap, they say the same thing; this one adds the detail.
+
+### 4A.0 The rural picture: many small hospitals, one main hospital
+
+This is the most important thing to understand before building.
+
+- A rural area has **many small hospitals** and **one main hospital**.
+- Small hospitals can stabilise a patient but can't give ICU or specialist care. When a patient needs more, the small hospital sends them to the main hospital. **Never to another small hospital.**
+- So every small hospital in the area sends its sick patients to the **same** main hospital. That is the problem: the main hospital's ICU doctor, its bed manager and its ICU beds are shared by every small hospital around it, and they get phoned by all of them, one story at a time.
+- Satchel fixes this from both ends. Each small hospital sends one approved ticket instead of a chain of calls. The main hospital sees every incoming ticket from every small hospital in **one queue**, with priority, timeframe and status, and its bed board shows what's left.
+
+```
+ Hospital B ─┐
+ Hospital C ─┤
+ Hospital D ─┼──►  Main hospital (Western Base Hospital)  ──►  City hospital (only if needed)
+ Hospital E ─┤        one ICU, one bed manager
+ Hospital F ─┘
+```
+
+Build rules that follow from this:
+- A small hospital has exactly one main hospital (its referral hospital). The transfer button always targets it.
+- A ticket can never be addressed to another small hospital; the UI doesn't offer them.
+- A backup main hospital exists only as an edge case, if the main hospital's ICU declines or has no bed (4A.7). It is not part of the normal flow or the demo.
+- The main hospital's dashboard (S15) is the incoming queue for the whole area, sorted by priority then time waiting.
+
+### 4A.1 Glossary
+
+- **Small hospital (sending hospital):** one of many small rural hospitals. The patient is here now. In the demo the sending hospital is **Hospital B**.
+- **Main hospital (referral hospital):** the one bigger regional hospital that all the small hospitals in an area send patients to (in real life, for example Dubbo in Western NSW). It has the ICU. In the demo this is **Western Base Hospital**.
+- **Backup main hospital:** only used if the main hospital can't take the patient. Edge case, not in the demo.
+- **City (tertiary) hospital:** above the referral hospital (for example Westmead). Not used in the demo flow.
+- **Critical care advice point:** the health district's phone or service that gives senior critical care advice to small sites. Gets a read-only link.
+- **ACC:** NSW Ambulance Aeromedical Control Centre, phone 1800 650 004. Arranges retrieval (road, plane or helicopter, including RFDS). The doctor phones it; Satchel never does.
+- **Bed manager:** the person at the referral hospital who allocates beds. Gets a message with the link.
+- **Patient Flow Portal (PFP):** NSW Health's own system for inter-hospital transfer requests. Satchel does not connect to it; it pre-fills the fields so the doctor can copy them in.
+- **Priority 2:** an urgent transfer. Priority 1 is time-critical (see 4A.7).
+- **Ticket:** one transfer. De-identified. Shared by link.
+
+### 4A.2 Demo hospitals (fictional seed data)
+
+| Name | Level | Role in demo | Has ICU | Sends to |
+|---|---|---|---|---|
+| Western Base Hospital | **Main hospital** | Receives every transfer in the area; incoming queue and bed board | Yes (6 beds) | Metro City Hospital (only if needed) |
+| Hospital B | Small | Sending hospital in the demo; Dr Priya works here | No | Western Base Hospital |
+| Hospital C | Small | Has its own ticket already in Western Base's queue | No | Western Base Hospital |
+| Hospital D | Small | Has its own ticket already in the queue | No | Western Base Hospital |
+| Hospital E | Small | Seed data | No | Western Base Hospital |
+| Hospital F | Small | Seed data | No | Western Base Hospital |
+| Metro City Hospital | City | Shown only, not used | Yes | — |
+| Ridgeview Base Hospital | Backup main hospital | Edge case only (4A.7) | Yes | Metro City Hospital |
+
+Seed Western Base's queue with one or two tickets from Hospitals C and D, so the demo shows the main hospital juggling several small hospitals at once.
+
+Rules:
+- A small hospital's only transfer destination is its main hospital (backup only as an edge case). Never another small hospital.
+- Each hospital profile stores its contacts: on-call ICU doctor, bed manager, ward nurse in charge (per ward), escalation contact, and the district advice point. Use fake numbers that ring teammates' phones.
+
+### 4A.3 Who sees and does what
+
+| Party | Has an account? | Sees | Can do |
+|---|---|---|---|
+| Sending doctor (Dr Priya) | Yes (doctor app) | Full ticket, tracker, all contacts | Record voice note, edit draft, approve, call advice point / ICU / ACC, copy acceptance and Portal fields, tick family told, escalate, sign bedside handover |
+| Advice point | No, link only | Ticket (read-only), tracker | Add a short note ("Advice given") |
+| Receiving ICU doctor | No, link only (verified by phone code) | Ticket, tracker | Accept or decline, set agreed timeframe, add a note |
+| Bed manager | No, link only | Ticket, tracker | Mark bed confirmed or no bed |
+| Retrieval team (ACC / RFDS) | No, link only | Ticket, tracker | Mark on the way, sign bedside handover |
+| Receiving ward | No, link only | Ticket, tracker | Mark arrived |
+| Hospital B admin (dashboard) | Yes | List of its outgoing tickets and their status | View only |
+| Western Base admin (dashboard) | Yes | Incoming tickets, bed board | Adjust bed counts |
+
+Patients and families have no access and no data in Satchel.
+
+### 4A.4 Transfer status (state machine)
+
+Statuses in order. Each change is time-stamped with who did it.
+
+| # | Status | Set by | Needs before it can be set | What happens next |
+|---|---|---|---|---|
+| 1 | Drafted | System, after voice note | Voice note recorded | AI fills ISBAR fields and lists gaps |
+| 2 | Approved | Sending doctor | Every ISBAR section viewed; gaps filled or marked "not available" | Link becomes live; advice point and ICU see it |
+| 3 | Advice sought | Sending doctor or advice point | Approved | Optional step; can be skipped |
+| 4 | Accepted by ICU | Receiving ICU doctor | Approved; timeframe entered | Acceptance record (name, role, time, timeframe) ready to copy |
+| 4x | Declined by ICU | Receiving ICU doctor | Approved | Prompt: send to backup referral hospital (new ticket version, same reference) |
+| 5 | ACC called | Sending doctor | Accepted | Doctor ticks after the phone call; optional conference call noted |
+| 6 | Bed manager notified | System | Accepted | Message with link sent; bed manager can mark Bed confirmed or No bed |
+| 7 | Portal submitted | Sending doctor | Accepted | Doctor ticks after pasting pre-filled fields into the Portal |
+| 8 | Family told | Sending doctor | Accepted | Reminder only; ticking it stores nothing about the family |
+| 9 | Retrieval at bedside | Sending doctor and retrieval team | ACC called | Both tap; responsibility passes to retrieval team |
+| 10 | On the way | Retrieval team | Retrieval at bedside | — |
+| 11 | Arrived | Receiving ward | On the way | Bed count already dropped at Bed confirmed |
+| 12 | Closed | System | Arrived | Clinical fields deleted; timeline kept |
+
+Steps 5 to 8 can happen in any order once the ICU has accepted. Step 6 is automatic.
+
+Escalation (step 9 in FR-11.4a): if the ticket sits in Approved with no acceptance for 15 minutes (demo value), or passes the agreed timeframe without Retrieval at bedside, Satchel shows a banner to the sending doctor: "Escalate?" with the escalation contact and the backup referral hospital.
+
+### 4A.5 What the ticket holds
+
+Example (demo data):
+
+```json
+{
+  "reference": "HB-2026-0412",
+  "priority": 2,
+  "from": "Hospital B",
+  "to": "Western Base Hospital ICU",
+  "sending_doctor": "Dr Priya Shah, Emergency, Hospital B",
+  "isbar": {
+    "identify": "Dr Priya Shah, Hospital B ED, ref HB-2026-0412",
+    "situation": "Adult 60-70, worsening shortness of breath, needs ICU",
+    "background": "Known heart failure; admitted 2 days ago",
+    "assessment": "Obs worsening despite treatment (latest obs entered by doctor)",
+    "recommendation": "ICU bed, retrieval with ventilator support"
+  },
+  "gaps_flagged": ["latest obs", "allergies"],
+  "needs": { "bed_type": "ICU", "equipment": ["ventilator"], "transport": "retrieval" },
+  "acceptance": { "by": "Dr Lee, ICU registrar, Western Base", "at": "21:14", "timeframe": "within 2 hours" },
+  "status": "Accepted by ICU",
+  "timeline": [ { "status": "Drafted", "at": "21:02" }, { "status": "Approved", "at": "21:05" } ]
+}
+```
+
+Never stored: patient name, date of birth, address, Medicare number, MRN, or any family details. Age is a range. The sending hospital's own reference number is the only link back to the real record.
+
+### 4A.6 Screens for this flow
+
+- **S9 Transfer patient (doctor phone):** record button; draft ISBAR with gaps highlighted in amber; section-by-section review; Approve button (disabled until all sections viewed); then the checklist of steps 3 to 9 with call buttons (advice point, ICU, ACC 1800 650 004), "Ask for conference call" note, copy buttons (acceptance record, Portal fields), family reminder, tracker and escalation banner.
+- **S15 Transfers (hospital dashboard):** small hospitals see their outgoing tickets. The main hospital (Western Base) sees **one incoming queue for the whole area**: every ticket from Hospitals B to F, sorted by priority then time waiting, each showing the small hospital it came from, status, agreed timeframe and what's needed.
+- **S14 Bed board (Western Base):** ICU 2 of 6 free; drops to 1 when Bed confirmed.
+- **Link view (no account):** one page per role showing the ticket, tracker and only that role's buttons (Accept / Decline / timeframe for ICU; Bed confirmed / No bed for bed manager; and so on).
+
+### 4A.7 Edge cases
+
+- **ICU declines:** prompt the doctor to send to the backup main hospital; same reference, new receiving hospital, approval stays. Never to another small hospital.
+- **No bed:** bed manager taps No bed; sending doctor is alerted and offered the backup.
+- **Priority 1 (time-critical):** the ACC button is at the top of the ticket from step 1. The doctor can call the ACC straight away and the ICU acceptance happens alongside. Not part of the demo.
+- **Nobody answers a message:** after a set time, an optional AI follow-up call (section 4.13) to the bed manager or ward; otherwise a "Call manually" button.
+- **Satchel or network down:** every ticket shows the phone numbers, so the normal phone process carries on (NFR-16).
+
+### 4A.8 What's real and what's mocked in the build
+
+| Part | Build for the demo |
+|---|---|
+| Voice note to ISBAR draft and gap flags | Real (speech to text + Claude) |
+| Approve, accept, statuses, tracker, links | Real (Supabase realtime) |
+| Calls to advice point, ICU, ACC | Real phone dial links to teammates' phones; ACC number shown but a teammate's number used in the demo |
+| Bed manager message | Real in-app message plus optional SMS |
+| Patient Flow Portal | Mocked: show the pre-filled fields with copy buttons |
+| AI follow-up call | Optional (ElevenLabs), only if time |
+
+### 4A.9 Area map (Apple Maps)
+
+The map makes "many small hospitals, one main hospital" obvious at a glance. Diagram of the intended look: `Satchel-area-map.svg` (in the same folder as this PRD).
+
+- **FR-4A.1** (P0) Area map using Apple Maps via MapKit JS, on the main hospital's dashboard (S15), on the doctor's Transfer screen (S9) and as the doctor's Hospitals tab (S8).
+- **FR-4A.2** (P0) The main hospital is a large Night bag pin with a Violet glow, labelled "Main hospital" with live ICU beds free (for example "ICU 2 of 6 free").
+- **FR-4A.3** (P0) Small hospitals are smaller white pins with a Violet ring. A dashed Violet line runs from each small hospital to the main hospital. No lines between small hospitals.
+- **FR-4A.4** (P0) A hospital with an open ticket shows it: the active transfer line is solid and thick, and the pin shows the ticket's status ("Accepted", "In queue"). Tapping a pin opens that hospital's card and its ticket.
+- **FR-4A.5** (P1) A faint grey dotted line from the main hospital toward the city hospital, labelled "only if needed".
+- **FR-4A.7** (P0) Doctor Hospitals tab (S8) is an Apple Maps view of hospitals near the doctor: the doctor's location as a dot, the main hospital as a large pin, small hospitals as smaller pins. Tapping a pin opens a sheet with the hospital name, distance, open shifts and a Join button (starts that hospital's checklist). Joined hospitals show a tick. A short list under the map shows the same hospitals by distance, with no logos.
+- **FR-4A.6** (P0) The same MapKit setup is used for the "Find a doctor" map (FR-5.1), so there is one map component in the code.
+
+Demo coordinates (fictional hospitals placed at real Western NSW towns so the map looks right):
+
+| Hospital | Level | Town position | Latitude | Longitude |
+|---|---|---|---|---|
+| Western Base Hospital | Main | Dubbo | -32.2433 | 148.6050 |
+| Hospital B | Small (sending) | Narromine | -32.2333 | 148.2400 |
+| Hospital C | Small | Gilgandra | -31.7100 | 148.6600 |
+| Hospital D | Small | Wellington | -32.5560 | 148.9440 |
+| Hospital E | Small | Warren | -31.7000 | 147.8350 |
+| Hospital F | Small | Coonabarabran | -31.2730 | 149.2780 |
+| Metro City Hospital | City | Westmead | -33.8020 | 150.9870 |
+
+- **FR-4A.8** (P0) Fallback: every map uses Apple Maps when it's available and switches automatically to OpenStreetMap (Leaflet) when it isn't (no MapKit key, or MapKit fails to load). Pins, colours and taps behave the same on both.
+
+MapKit JS setup notes for the build:
+- Needs an Apple Developer MapKit JS key (team has the Apple Developer Program). Store the team ID, key ID and private key as server environment variables, never in the browser code or the repo.
+- A small server route (Next.js API route) signs a short-lived JWT token; the browser loads MapKit JS and gets the token from that route.
+- Restrict the token to the app's domains (localhost and the Vercel URL).
 
 ## 5. Non-Functional Requirements
 
@@ -336,7 +520,7 @@ Doctor app (phone)
 - **S5** Availability calendar (tap to turn days green; Available switch)
 - **S6** Shift requests inbox (accept or decline, validity warnings)
 - **S7** Join hospital checklist (pre-filled, flagged items, protocols to read)
-- **S8** My hospitals (joined hospitals, protocol search, first-day info)
+- **S8** Hospitals map (Apple Maps of nearby hospitals; tap a pin to see shifts and join; opens each hospital's protocols and first-day info)
 - **S9** Transfer patient (record voice note, review ticket, status tracker)
 
 Hospital dashboard (desktop)
@@ -355,11 +539,142 @@ Build first for the pitch board: S3 My profile and S7 Join hospital checklist. T
 
 ## 7. Design
 
-- Name: Satchel. Wordmark "satchel", lowercase, DM Sans Bold, tight letter spacing.
-- Logo: map pin with a doctor's bag and medical cross inside. Files in Logos/Final (app icon, teal and white marks, light and dark lockups).
-- Colours: Teal #0F766E (primary), Bright teal #14B8A6 (accent and gradients), Deep #0A2E2C (text, dark backgrounds), Cream #F6F4EF (soft backgrounds), white.
-- Status colours: green verified, amber expiring soon, red expired, grey missing.
-- Style: Vercel-style landing page, lots of white space, rounded cards, smooth transitions. Doctor app feels like LinkedIn on a phone. Hospital dashboard is a split screen: map and ranked doctors on the left, beds and transfers on the right.
+Source: **Satchel Brand Guidelines v1.0** (Dec 2026). **Scope of the change: colours and wording only.** Keep the current UI in the GitHub repo as it is: layout, components, buttons, cards, animations and navigation all stay. Don't redesign screens.
+
+### 7.1 Colours (swap the old teal for these)
+
+| Name | Hex | Use |
+|---|---|---|
+| Night | #1B1626 | Text, icons, and any dark surface (replaces the dark teal and navy) |
+| Lavender | #E4D8FB | Main light background (app canvas) |
+| Peach | #FBECE4 | Warm light background (landing sections) |
+| Coral | #F2896A | Accent: one highlighted word per headline, the logo smile. Darker Coral #D9603D for large words on light backgrounds |
+| Violet | #6F52E6 | Brand colour on the existing buttons, links, active tab, progress bars, map pins. Lilac #A78BFA on Night |
+| White | #FFFFFF | Cards |
+
+Status badges (keep the existing badges, just these colours):
+
+| State | Text | Fill |
+|---|---|---|
+| Verified | #356B17 | #E6F0D8 |
+| Expiring soon | #8A5A00 | #FBEEC4 |
+| Expired | #B42318 | #FBE3DF |
+| Missing | #55595F | #EBE7E0 |
+
+### 7.2 Light and dark
+
+- **Light** is the default: Lavender or white backgrounds, white cards, Night text.
+- **Dark** surfaces use Night (#1B1626) with white text and Lilac accents, never the old teal or navy.
+- Replace every teal or navy gradient with a soft Lavender-to-Peach gradient (light) or Night with a faint Violet glow (dark).
+- In code: change the colour tokens in `src/app/globals.css` and any hard-coded hex values (for example `from-[#0d9488] via-[#0e7490] to-[#1e3a8a]` on the Shifts cards). Nothing else.
+
+### 7.3 Wording
+
+- Fonts: Inter Tight (Bold, ExtraBold) for headings and big numbers; Atkinson Hyperlegible Next for all other text. Both free on Google Fonts. Replaces DM Sans.
+- Less text: one short headline and at most one line under it. Remove helper sentences that don't help the next step.
+- Tone: calm and plain. Short sentences, real numbers, the next step first ("Your insurance expires before this shift ends. Upload renewal."). No exclamation marks, no emoji, no "AI-powered". Sentence case, Australian spelling, dates like 14 Dec 2026.
+- Never blame: "Insurance is missing", not "You failed to upload insurance".
+
+Example on Doctor > Shifts (`src/app/doctor/shifts/page.tsx`): remove the subtitle "Requests from hospitals, with why they picked you." and shorten the "Fix before this shift" box to one line: "Insurance expires before this shift ends." Keep the existing buttons.
+
+### 7.4 Logo
+
+The smiling bag with the "satchel" wordmark (master files from the brand guidelines). Replaces the old map-pin logo wherever the logo appears. Don't redraw or recolour it.
+
+### 7.5 Doctor app redesign (the new design)
+
+This is the full spec for the doctor app redesign. Colours stay as in 7.1.
+
+#### Goal
+
+The doctor app has too much on every screen. Make each screen show only what the doctor needs next, with less text and fewer boxes.
+
+#### Rules for the whole redesign
+
+- **Colours stay exactly as they are in the repo now.** Night #1B1626, Lavender #E4D8FB, Peach #FBECE4, Coral #F2896A, Violet #6F52E6, plus the four status colours. Defined in `src/app/globals.css`. No new palette, no peach theme.
+- **Keep the existing components and buttons.** Restyle by removing things, not by inventing new UI.
+- **Less writing.** One short title and at most one short line under it. No helper sentences.
+- **No hospital logos** on lists and cards in the doctor app. Show the hospital name in text.
+- **No prices** on the home screen and shift lists.
+- **Old and new design switch:** a small button in the bottom-left corner flips between the current design ("Old") and this redesign ("New"), so the team can compare. Both use the same colours. The choice is remembered in the browser. Default: Old, until the team decides.
+
+#### 1. Home (`/doctor`)
+
+Keep:
+- Greeting ("Good afternoon") with the date.
+- Notifications bell and the doctor's profile photo in the top right.
+- "Needs you" list (shift requests, renewals, checklists), without prices.
+- "Shifts near you" carousel.
+
+Remove:
+- The status card at the top ("8/8 required to work", the bars, "Open to shifts" switch, "No shifts yet").
+- The four quick buttons: Add a document, My availability, Patient transfer, Find hospitals.
+- Hospital logos and prices on the "Shifts near you" cards.
+- The "All hospitals" link.
+- "Recent updates" and the "Your profile is X% complete" nudge.
+
+Add, at the top in place of the status card, **one simple card**:
+- If the doctor has a booked shift: "Next shift", the day in large type (for example "Friday 11 Dec"), then "Hospital name · 08:00 to 20:00". Tapping opens that hospital.
+- If not: "Ready to work" (or "2 documents to fix" in amber if something is missing), then "3 shifts near you" in large type, then "Hospitals can see you" or "Hidden from hospitals". Tapping opens Shifts.
+
+#### 2. Shifts (`/doctor/shifts`)
+
+- Show **every** pending shift request as its own card, stacked, so the doctor can go through several. Demo data must include at least 3 pending requests from different hospitals.
+- Each card: hospital name and distance, date, hours, one line of reason from the hospital, and two buttons: **Accept** and **Decline**.
+- If a required document expires before that shift, the main button reads "Renew insurance" (or the document's name) instead of Accept. No extra box explaining it.
+- Remove: the subtitle "Requests from hospitals, with why they picked you", the "Why you" box, the "Fix before this shift" box and the "Accept anyway and fix it in the checklist" link.
+- Decline removes the card with a short animation. Accept moves it to "Earlier" as Accepted.
+- Keep the "My calendar" button in the header.
+
+#### 3. Hospitals tab becomes a map (`/doctor/hospitals`)
+
+- The tab shows an **Apple Maps** view of hospitals near the doctor (MapKit JS, FR-4A.7 and section 4A.9). Apple Maps first. If Apple Maps isn't available (no MapKit key yet, or it fails to load), the same map shows with OpenStreetMap (Leaflet, already in the repo) instead, with the same pins and sheet.
+- Pins: the main (referral) hospital larger, small hospitals smaller. The doctor's own location as a dot.
+- Tapping a pin opens a bottom sheet with the hospital name, distance, any open shifts and a "Join" button (starts that hospital's checklist). Joined hospitals show a tick.
+- Under the map, a short list of the same hospitals by distance (name, km, joined or not). No logos.
+- Remove the current split list ("Your hospitals" and "Other hospitals" with crests).
+
+#### 4. Profile (`/doctor/profile`)
+
+- Keep the header (photo, name, specialty, Verified badges). Tapping the header expands a dropdown with the extra details (years of experience, current town, open to shifts).
+- Turn every section into a **dropdown** (accordion) that starts closed, showing just the title and a count:
+  - About
+  - Experience (for example "Experience · 3")
+  - Education ("Education · 2")
+  - Skills and procedures
+  - Licences and certifications ("12 of 12 verified")
+- "Profile strength" becomes a one-line row at the top of the sections, not a card.
+- Edit and Add buttons stay inside each section when it's open.
+
+#### 5. Everything else
+
+- Messages tab: not needed for the demo. Hide it in the new design. Shift details arrive as notifications.
+- Patient transfer stays reachable from a button on the main hospital's page and from "Needs you" when relevant, not from the home screen.
+
+#### Review checklist (from screenshots, 5 Dec)
+
+- [ ] Home: the row of four buttons (Add a document, My availability, Patient transfer, Find hospitals) is gone completely.
+- [ ] Home: the "8/8 required documents verified" card is gone. The first thing on screen is what matters now: the next shift, or how many shift requests are waiting.
+- [ ] Home "Needs you": no hospital logos (for example Broken Hill's), text only.
+- [ ] Shifts: no "Why you" box and no "Fix before this shift" box.
+- [ ] Hospitals: the lists ("Your hospitals", "Explore") are replaced by a map with the hospitals as pins. Tapping a hospital shows a Join button.
+- [ ] Profile: Experience, Education and every other section are dropdowns.
+
+#### 6. Build order
+
+1. Home (done first, simplest win).
+2. Shifts with several requests.
+3. Profile dropdowns.
+4. Hospitals map.
+5. Hide Messages.
+
+Each step goes behind the Old/New switch, so the old design keeps working.
+
+#### 7. Done when
+
+- Every screen above matches this list in the New design.
+- The Old design looks exactly like the repo does today.
+- `pnpm build` passes and the demo can be clicked through: Home → Shifts (accept one, decline one) → Hospitals map → join a hospital → Profile dropdowns.
 
 ## 8. DATA MODEL (simplified)
 
@@ -399,7 +714,7 @@ Matching itself (score and Gale-Shapley) is deterministic code, not AI, so it is
 - Backend and database: Supabase in the Sydney region (Postgres, auth, file storage, realtime for ticket status and bed counts)
 - AI: Claude on Amazon Bedrock with the Australian cross-region profile (Sydney and Melbourne) for document extraction, requirement mapping, protocol search and ticket structuring; a speech-to-text service for voice notes (Australian-hosted where possible)
 - Phone calls: ElevenLabs Agents with a Twilio number on Australian routing (au1), using Claude on Bedrock AU as the agent's custom LLM
-- Maps: Apple MapKit JS (team has the Apple Developer Program)
+- Maps: Apple MapKit JS for every map: the area map, the doctor's Hospitals tab and the Find a doctor map, with the token signed by a Next.js API route (see 4A.9)
 - Matching: Gale-Shapley implemented in TypeScript
 - Repo: GitHub, satchel
 

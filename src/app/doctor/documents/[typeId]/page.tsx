@@ -5,7 +5,6 @@ import { Camera, Check, ChevronLeft, FileUp, ScanText, ShieldCheck, Sparkles } f
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useRef, useState } from "react";
 import { CredentialPreview } from "@/components/CredentialPreview";
-import { IssuerTile } from "@/components/IssuerTile";
 import { Button } from "@/components/ui";
 import { toast } from "@/components/Toaster";
 import { docType } from "@/lib/data";
@@ -80,7 +79,6 @@ function AddDocument() {
       </button>
       <p className="mt-3 text-[13px] font-semibold text-muted">{existing ? "Renew licence or certification" : "Add licence or certification"}</p>
       <div className="mt-2 flex items-center gap-3">
-        <IssuerTile typeId={t.id} size={52} />
         <h1 className="text-[24px] leading-tight font-bold tracking-tightest">{t.name}</h1>
       </div>
       {existing?.expiry && (

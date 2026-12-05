@@ -13,7 +13,7 @@ const dm = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Satchel: credentialled once, ready anywhere",
+  title: "Satchel: everything travels with you",
   description:
     "Satchel is LinkedIn for doctors: one verified profile that travels with the doctor to every hospital, plus fast shift matching and privacy-safe patient transfers.",
 };

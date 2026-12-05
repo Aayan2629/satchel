@@ -77,12 +77,12 @@ function Hero() {
       <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pt-16 pb-20 md:pt-24 lg:grid-cols-[1.1fr_.9fr]">
         <div className="text-white">
           <motion.h1 {...fade} transition={{ ...fade.transition, delay: 0.05 }} className="text-[52px] leading-[0.98] font-bold tracking-tightest text-white sm:text-[72px]">
-            Credentialled once.
+            Everything travels
             <br />
-            Ready <span className="text-coral">anywhere.</span>
+            with <span className="text-coral">you.</span>
           </motion.h1>
           <motion.p {...fade} transition={{ ...fade.transition, delay: 0.1 }} className="mt-6 max-w-xl text-lg leading-relaxed text-white/80">
-            Satchel is LinkedIn for doctors. One verified profile that travels with the doctor to every hospital, so rural hospitals can find the right doctor and get them working in days, not weeks.
+            One verified profile that works at every hospital. Do the paperwork once, take it everywhere.
           </motion.p>
           <motion.div {...fade} transition={{ ...fade.transition, delay: 0.15 }} className="mt-9 flex flex-wrap items-center gap-3">
             <Link href="/start">
@@ -227,9 +227,9 @@ function Quote() {
 
 function How() {
   const steps = [
-    { n: "01", t: "Fill your Satchel once", d: "Upload a photo of each document. AI reads it, you confirm, and it's verified. You get a heads-up before anything expires.", Icon: FileCheck2 },
-    { n: "02", t: "Get matched to shifts", d: "Switch on Available. Hospitals see you on the map, ranked by how well you fit, with the reason shown.", Icon: MapPin },
-    { n: "03", t: "Start in days", d: "Accept a shift and the hospital's checklist fills itself in. Fix what's flagged, read the local protocols, done.", Icon: Clock3 },
+    { n: "01", t: "Fill your Satchel once", d: "Snap each document once. We remind you before anything expires.", Icon: FileCheck2 },
+    { n: "02", t: "Get matched to shifts", d: "Switch on Available. Hospitals see you, with the reason you fit.", Icon: MapPin },
+    { n: "03", t: "Start in days", d: "Accept a shift. The checklist fills itself in.", Icon: Clock3 },
   ];
   return (
     <section id="how" className="mx-auto max-w-6xl scroll-mt-20 px-5 pb-24">
@@ -258,7 +258,7 @@ function Sides() {
           <p className="text-sm font-semibold text-lilac">For doctors · on your phone</p>
           <h3 className="mt-3 text-3xl font-bold tracking-tightest">Your whole career, in one profile</h3>
           <ul className="mt-6 space-y-3.5 text-white/80">
-            {["Every credential, immunisation and training module in one place", "Required vs optional, so you always know the minimum", "Alerts 90, 60, 30 and 7 days before anything expires", "Tap the days you're free. Hospitals only see free or busy", "Each hospital's protocols, searchable, with the source page", "A first-day guide: logins, keys, parking, accommodation"].map((t) => (
+            {["Every document in one place", "Reminders before anything expires", "Each hospital's protocols, searchable"].map((t) => (
               <li key={t} className="flex gap-3"><Check className="mt-0.5 size-5 shrink-0 text-lilac" />{t}</li>
             ))}
           </ul>
@@ -267,7 +267,7 @@ function Sides() {
           <p className="text-sm font-semibold text-lavender">For hospitals · on your desktop</p>
           <h3 className="mt-3 text-3xl font-bold tracking-tightest">Find the right doctor in minutes</h3>
           <ul className="mt-6 space-y-3.5 text-white/85">
-            {["A live map of available doctors near you", "Ranked by fit, with the reason shown", "Shortlist, then request with one tap. Urgent goes to your top three", "Onboarding packs arrive complete. Review only what's flagged", "Bed board and transfer tickets in one place", "Match the week fills many shifts at once"].map((t) => (
+            {["Available doctors near you, ranked by fit", "Packs arrive complete", "Beds and transfers in one place"].map((t) => (
               <li key={t} className="flex gap-3"><Check className="mt-0.5 size-5 shrink-0 text-lavender" />{t}</li>
             ))}
           </ul>
@@ -292,7 +292,7 @@ function Matching() {
         <p className="text-sm font-semibold text-violet-ink">Matching you can explain</p>
         <h2 className="mt-3 text-4xl font-bold tracking-tightest">The best doctor for the job, and why</h2>
         <p className="mt-5 text-lg leading-relaxed text-muted">
-          Every available doctor gets a match score, and the reason is always on screen. When many shifts need filling at once, Satchel runs the Gale-Shapley stable matching algorithm, the economics behind the US medical residency match and the 2012 Nobel Prize in Economics. No hospital and doctor are left who would both rather swap.
+          Every doctor gets a score, with the reason on screen. Many shifts at once? A stable match, like the medical residency match.
         </p>
       </motion.div>
       <motion.div {...fade} className="rounded-[28px] border border-line bg-white p-6 shadow-lift">
@@ -351,7 +351,7 @@ function Transfers() {
           <p className="text-sm font-semibold text-violet-ink">Patient transfers</p>
           <h2 className="mt-3 text-4xl font-bold tracking-tightest">One voice note instead of eight phone calls</h2>
           <p className="mt-5 text-lg leading-relaxed text-muted">
-            The doctor records one summary. AI turns it into a ticket for the specialist, the retrieval team and the nurses at once, and strips out anything that identifies the patient. Everyone sees the same status, and the bed board updates itself.
+            Record one summary. Everyone sees the same ticket, with no patient names.
           </p>
           <div className="mt-8 grid grid-cols-3 gap-3 text-sm">
             {[
@@ -407,7 +407,7 @@ function CTA() {
       <motion.div {...fade} className="relative isolate mx-auto max-w-6xl overflow-hidden rounded-[36px] bg-night px-8 py-16 text-center text-white">
         <div className="pointer-events-none absolute -z-10 right-[-120px] bottom-[-180px] h-[420px] w-[520px] rounded-full bg-violet/40 blur-[120px]" aria-hidden />
         <h2 className="text-4xl font-bold tracking-tightest sm:text-5xl">Pack your Satchel.</h2>
-        <p className="mx-auto mt-4 max-w-lg text-lg text-white/80">Doctors on their phone, hospitals on their desktop. Try both sides of the demo.</p>
+        <p className="mx-auto mt-4 max-w-lg text-lg text-white/80">Try both sides of the demo.</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link href="/start?as=doctor">
             <Button size="lg" variant="coral">
