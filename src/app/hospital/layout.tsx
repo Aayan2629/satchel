@@ -149,10 +149,6 @@ export default function HospitalLayout({ children }: { children: React.ReactNode
               <div className="flex items-center gap-2 lg:hidden"><Mark className="size-7" spark={false} /></div>
               <div className="hidden items-center gap-3 lg:flex">
                 <h1 className="truncate text-[26px] leading-tight font-bold tracking-tightest">{title}</h1>
-                <span className="chip-glass inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px] font-semibold">
-                  <span className="pulse-ring relative flex size-1.5 text-ok"><span className="relative size-1.5 rounded-full bg-ok" /></span>
-                  Live with doctors
-                </span>
               </div>
               <p className="hidden truncate text-[13px] text-muted lg:block">{sub}</p>
             </div>
