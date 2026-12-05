@@ -166,7 +166,7 @@ function HeroPhone() {
       <Float className="top-2 -left-2 w-52 sm:-left-20" delay={0.6}>
         <p className="text-[11px] font-semibold tracking-wide text-muted uppercase">Best match · 96</p>
         <p className="mt-1 text-sm font-semibold">Emergency, free that day</p>
-        <p className="text-xs text-muted">350 km away · ready to start</p>
+        <p className="text-xs text-muted">6 km away · ready to start</p>
       </Float>
       <Float className="top-[260px] -right-2 w-56 sm:-right-12" delay={0.9}>
         <div className="flex items-center gap-2">
@@ -300,7 +300,7 @@ function Matching() {
           <Avatar name="Dr Sam Donegan" initials="SD" hue={172} photo={FACES[0].photo} size={48} />
           <div className="flex-1">
             <p className="font-semibold">Dr Sam Donegan</p>
-            <p className="text-sm text-muted">Emergency, 350 km away, free that day, ready to start</p>
+            <p className="text-sm text-muted">Emergency, 6 km away, free that day, ready to start</p>
           </div>
           <span className="rounded-2xl bg-lavender-mist px-3 py-1.5 text-2xl font-bold text-violet-ink">94</span>
         </div>

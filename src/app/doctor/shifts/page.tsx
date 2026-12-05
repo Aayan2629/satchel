@@ -37,6 +37,8 @@ export default function ShiftsPage() {
             const s = shifts.find((x) => x.id === r.shiftId)!;
             const h = hospitals.find((x) => x.id === s.hospitalId)!;
             const issues = checklistItems(documents, doctor.id, h, s.date).filter((i) => i.state === "expires-before-shift" || i.state === "expired" || i.state === "missing");
+            const day = fmtDate(s.date, { weekday: "short", day: "numeric", month: "short" });
+            const whyYou = [doctor.availability[s.date] === "free" && `you're free on ${day}`, `${h.short} is ${km(doctor, h)} km from home`].filter(Boolean).join(" and ").replace(/^./, (c) => c.toUpperCase());
             return (
               <motion.div key={r.id} layout initial={{ opacity: 0, y: 16, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, x: 60 }} className="lg overflow-hidden">
                 <div className="bg-night p-5 text-white">
@@ -53,13 +55,12 @@ export default function ShiftsPage() {
                   </div>
                 </div>
                 <div className="space-y-3 p-5">
-                  <div className="grid grid-cols-3 gap-2 text-center">
+                  <div className="grid grid-cols-2 gap-2 text-center">
                     <div className="rounded-2xl bg-slate-50 p-2.5"><CalendarDays className="mx-auto size-4 text-violet-ink" /><p className="mt-1 text-[13px] font-bold">{fmtDate(s.date, { weekday: "short", day: "numeric", month: "short" })}</p></div>
                     <div className="rounded-2xl bg-slate-50 p-2.5"><Clock className="mx-auto size-4 text-violet-ink" /><p className="mt-1 text-[13px] font-bold">{s.start} to {s.end}</p></div>
-                    <div className="rounded-2xl bg-slate-50 p-2.5"><span className="block text-sm font-bold text-violet-ink">$</span><p className="text-[13px] font-bold">{s.rate}/hour</p></div>
                   </div>
                   <p className="text-[15px] leading-snug"><span className="font-semibold">{s.specialty}.</span> {s.reason}</p>
-                  <p className="flex items-start gap-2 rounded-2xl bg-lavender-mist p-3 text-[13px] text-violet-ink"><Sparkles className="mt-0.5 size-4 shrink-0" /> <span><span className="font-bold">Why you:</span> {r.reason}</span></p>
+                  <p className="flex items-start gap-2 rounded-2xl bg-lavender-mist p-3 text-[13px] text-violet-ink"><Sparkles className="mt-0.5 size-4 shrink-0" /> <span><span className="font-bold">Why you:</span> {whyYou}</span></p>
 
                   {issues.length > 0 && (
                     <div className="rounded-2xl bg-warn-fill p-3 ring-1 ring-warn/25">
