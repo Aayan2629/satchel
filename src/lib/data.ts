@@ -177,7 +177,7 @@ export const WARDS: Ward[] = [
 
 type Seed = Omit<Doctor, "availability" | "busyHours" | "initials" | "photo"> & { freeDays?: number[]; img: string };
 
-const U = (id: string, w = 480) => `https://images.unsplash.com/photo-${id}?w=${w}&h=${w}&fit=crop&crop=faces&auto=format&q=80`;
+const U = (id: string, w = 480) => (id.startsWith("/") ? id : `https://images.unsplash.com/photo-${id}?w=${w}&h=${w}&fit=crop&crop=faces&auto=format&q=80`);
 export const COVERS = [
   /* profile banners: brand grounds only; Night carries the Violet glow in its corner */
   "radial-gradient(70% 140% at 100% 100%, rgba(111,82,230,.6), transparent 65%), #1B1626",
@@ -188,9 +188,9 @@ export const COVERS = [
 
 const DOCTOR_SEED: Seed[] = [
   {
-    id: "priya", name: "Dr Priya Sharma", title: "Emergency Physician · Rural locum across Western NSW", specialty: "Emergency", specialties: ["Emergency", "General practice"], years: 9, town: "Dubbo", lat: -32.24, lng: 148.62, available: true,
+    id: "sam", name: "Dr Sam Donegan", title: "Emergency Physician · Rural locum across Western NSW", specialty: "Emergency", specialties: ["Emergency", "General practice"], years: 9, town: "Dubbo", lat: -32.24, lng: 148.62, available: true,
     bio: "FACEM emergency physician who has worked across 20+ rural sites in NSW. I love small-town EDs, teaching juniors and getting sick patients to the right place fast. Happy to do weekend ED cover anywhere west of the Divide.",
-    ahpra: "MED0001234567", hue: 172, img: "1594824476967-48c8b964273f", cover: COVERS[0], workedAt: ["cobar", "walgett"], trainingDone: ["cobar", "walgett"], minRate: 180, maxKm: 600, freeDays: [1, 2, 4, 5, 6, 7, 9, 12, 13, 14],
+    ahpra: "MED0001234567", hue: 172, img: "/doctors/sam-donegan.png", cover: COVERS[0], workedAt: ["cobar", "walgett"], trainingDone: ["cobar", "walgett"], minRate: 180, maxKm: 600, freeDays: [1, 2, 4, 5, 6, 7, 9, 12, 13, 14],
     experience: [
       { org: "Cobar District Hospital", hospitalId: "cobar", role: "Locum Emergency Physician", from: "Mar 2025", place: "Cobar, NSW" },
       { org: "Walgett Hospital", hospitalId: "walgett", role: "Locum Emergency Physician", from: "Jul 2024", to: "Feb 2025", place: "Walgett, NSW" },
@@ -318,12 +318,12 @@ export function seedDocuments(doctors: Doctor[]): DoctorDocument[] {
       // each doctor is missing a couple of optional items
       const common = ["mmr", "als", "hand", "child", "fellowship", "fire", "cultural"];
       if (!t.required && !common.includes(t.id) && (t.id.length + d.id.length) % 4 === 0) continue;
-      if (d.id === "priya" && (t.id === "referees" || t.id === "medicare" || t.id === "tax")) continue;
+      if (d.id === "sam" && (t.id === "referees" || t.id === "medicare" || t.id === "tax")) continue;
       let expiry: string | undefined;
       if (t.hasExpiry) {
         expiry = addDays(200 + ((t.id.length * 37 + d.id.length * 13) % 500));
-        if (d.id === "priya" && t.id === "indemnity") expiry = addDays(5);
-        if (d.id === "priya" && t.id === "als") expiry = addDays(40);
+        if (d.id === "sam" && t.id === "indemnity") expiry = addDays(5);
+        if (d.id === "sam" && t.id === "als") expiry = addDays(40);
         if (d.id === "liam" && t.id === "police") expiry = addDays(-3);
       }
       const fields: Record<string, string> = {};
