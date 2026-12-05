@@ -7,12 +7,12 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button, Empty, cn } from "@/components/ui";
 import { toast } from "@/components/Toaster";
-import { checklistItems, daysUntil, fmtDate, km } from "@/lib/logic";
+import { daysUntil, fmtDate, km } from "@/lib/logic";
 import { useStore } from "@/lib/store";
 
 export default function ShiftsPage() {
   const router = useRouter();
-  const { me, doctors, requests, shifts, hospitals, documents, respond, checklists } = useStore();
+  const { me, doctors, requests, shifts, hospitals, respond, checklists } = useStore();
   const doctor = doctors.find((d) => d.id === me.doctorId)!;
   const mine = requests.filter((r) => r.doctorId === doctor.id);
   // urgent shifts first, then soonest
@@ -45,7 +45,6 @@ export default function ShiftsPage() {
             const s = shifts.find((x) => x.id === r.shiftId)!;
             const h = hospitals.find((x) => x.id === s.hospitalId)!;
             const isOpen = open === r.id;
-            const issues = checklistItems(documents, doctor.id, h, s.date).filter((i) => i.state === "expires-before-shift" || i.state === "expired" || i.state === "missing");
             return (
               <motion.div key={r.id} layout initial={{ opacity: 0, y: 16, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, x: 60 }} className="lg overflow-hidden">
                 <button onClick={() => setOpen((o) => (o === r.id ? null : r.id))} aria-expanded={isOpen} className="block w-full cursor-pointer bg-night p-5 text-left text-white">
@@ -74,22 +73,16 @@ export default function ShiftsPage() {
                     <Button variant="ghost" className="flex-1 bg-slate-100" onClick={() => { respond(r.id, false); toast("Declined. The hospital will ask someone else", "info"); }}>
                       <X className="size-4" /> Decline
                     </Button>
-                    {issues.length > 0 ? (
-                      <Button className="flex-[1.6]" onClick={() => router.push(`/doctor/documents/${issues[0].type.id}?return=/doctor/shifts`)}>
-                        Renew {issues[0].type.short}
-                      </Button>
-                    ) : (
-                      <Button
-                        className="flex-[1.6]"
-                        onClick={() => {
-                          respond(r.id, true);
-                          toast(`Shift accepted. ${h.short} will email you the details`);
-                          router.push(`/doctor/hospitals/${h.id}`);
-                        }}
-                      >
-                        <Check className="size-4" /> Accept shift
-                      </Button>
-                    )}
+                    <Button
+                      className="flex-[1.6]"
+                      onClick={() => {
+                        respond(r.id, true);
+                        toast(`Shift accepted. ${h.short} will email you the details`);
+                        router.push(`/doctor/hospitals/${h.id}`);
+                      }}
+                    >
+                      <Check className="size-4" /> Accept shift
+                    </Button>
                   </div>
                 </div>
                     </motion.div>
