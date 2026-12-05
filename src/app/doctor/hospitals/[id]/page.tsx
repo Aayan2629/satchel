@@ -43,8 +43,8 @@ export default function HospitalDetail() {
 
   return (
     <div>
-      <div className="bg-night px-5 pt-12 pb-6 text-white lg:pt-14">
-        <button onClick={() => router.push("/doctor/hospitals")} className="-ml-2 inline-flex cursor-pointer items-center gap-0.5 rounded-full px-2 py-1.5 text-[15px] font-semibold text-white/85">
+      <div className="theme-panel bg-night px-5 pt-12 pb-6 text-white lg:pt-14">
+        <button onClick={() => router.push("/doctor/hospitals")} className="theme-ghost -ml-2 inline-flex cursor-pointer items-center gap-0.5 rounded-full px-2 py-1.5 text-[15px] font-semibold text-white/85">
           <ChevronLeft className="size-5" /> Hospitals
         </button>
         <div className="mt-3 flex items-center gap-3">

@@ -23,7 +23,7 @@ export default function ShiftsPage() {
         <h1 className="text-[30px] font-bold tracking-tightest">Shifts</h1>
         <Link href="/doctor/calendar" className="flex h-10 items-center gap-1.5 rounded-full bg-white px-3.5 text-[13px] font-semibold text-violet-ink shadow-[0_6px_18px_-8px_rgba(27,22,38,.3)]"><CalendarDays className="size-4" /> My calendar</Link>
       </div>
-      <p className="px-1 text-sm text-muted">Requests from hospitals, with why they picked you.</p>
+      <p className="hide-in-new px-1 text-sm text-muted">Requests from hospitals, with why they picked you.</p>
 
       {pending.length === 0 && (
         <div className="lg mt-6">
@@ -39,13 +39,13 @@ export default function ShiftsPage() {
             const issues = checklistItems(documents, doctor.id, h, s.date).filter((i) => i.state === "expires-before-shift" || i.state === "expired" || i.state === "missing");
             return (
               <motion.div key={r.id} layout initial={{ opacity: 0, y: 16, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, x: 60 }} className="lg overflow-hidden">
-                <div className="bg-night p-5 text-white">
+                <div className="theme-panel bg-night p-5 text-white">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-white/70">{fmtDate(r.createdAt.slice(0, 10))} · new request</span>
                     {s.urgent && <span className="inline-flex items-center gap-1 rounded-full bg-bad px-2.5 py-1 text-[11px] font-bold"><Zap className="size-3" /> Urgent</span>}
                   </div>
                   <div className="mt-2 flex items-center gap-3">
-                    <Crest name={h.name} short={h.short} hue={h.hue} size={48} />
+                    <span className="hide-in-new"><Crest name={h.name} short={h.short} hue={h.hue} size={48} /></span>
                     <div className="min-w-0">
                       <p className="text-xl leading-tight font-bold tracking-tight">{h.name}</p>
                       <p className="mt-0.5 flex items-center gap-1 text-sm text-white/80"><MapPin className="size-3.5" /> {h.town} · {km(doctor, h)} km from you</p>
@@ -53,16 +53,16 @@ export default function ShiftsPage() {
                   </div>
                 </div>
                 <div className="space-y-3 p-5">
-                  <div className="grid grid-cols-3 gap-2 text-center">
+                  <div className="grid grid-cols-3 gap-2 text-center [[data-theme=new]_&]:grid-cols-2">
                     <div className="rounded-2xl bg-slate-50 p-2.5"><CalendarDays className="mx-auto size-4 text-violet-ink" /><p className="mt-1 text-[13px] font-bold">{fmtDate(s.date, { weekday: "short", day: "numeric", month: "short" })}</p></div>
                     <div className="rounded-2xl bg-slate-50 p-2.5"><Clock className="mx-auto size-4 text-violet-ink" /><p className="mt-1 text-[13px] font-bold">{s.start} to {s.end}</p></div>
-                    <div className="rounded-2xl bg-slate-50 p-2.5"><span className="block text-sm font-bold text-violet-ink">$</span><p className="text-[13px] font-bold">{s.rate}/hour</p></div>
+                    <div className="hide-in-new rounded-2xl bg-slate-50 p-2.5"><span className="block text-sm font-bold text-violet-ink">$</span><p className="text-[13px] font-bold">{s.rate}/hour</p></div>
                   </div>
                   <p className="text-[15px] leading-snug"><span className="font-semibold">{s.specialty}.</span> {s.reason}</p>
-                  <p className="flex items-start gap-2 rounded-2xl bg-lavender-mist p-3 text-[13px] text-violet-ink"><Sparkles className="mt-0.5 size-4 shrink-0" /> <span><span className="font-bold">Why you:</span> {r.reason}</span></p>
+                  <p className="hide-in-new flex items-start gap-2 rounded-2xl bg-lavender-mist p-3 text-[13px] text-violet-ink"><Sparkles className="mt-0.5 size-4 shrink-0" /> <span><span className="font-bold">Why you:</span> {r.reason}</span></p>
 
                   {issues.length > 0 && (
-                    <div className="rounded-2xl bg-warn-fill p-3 ring-1 ring-warn/25">
+                    <div className="hide-in-new rounded-2xl bg-warn-fill p-3 ring-1 ring-warn/25">
                       <p className="flex items-center gap-1.5 text-sm font-bold text-warn"><AlertTriangle className="size-4" /> Fix before this shift</p>
                       {issues.map((i) => (
                         <Link key={i.type.id} href={`/doctor/documents/${i.type.id}?return=/doctor/shifts`} className="mt-2 flex items-center justify-between rounded-xl bg-white px-3 py-2 text-sm">
@@ -100,7 +100,7 @@ export default function ShiftsPage() {
                     )}
                   </div>
                   {issues.length > 0 && (
-                    <button onClick={() => { respond(r.id, true); router.push(`/doctor/hospitals/${h.id}`); }} className="w-full cursor-pointer text-center text-xs font-semibold text-muted underline-offset-2 hover:underline">
+                    <button onClick={() => { respond(r.id, true); router.push(`/doctor/hospitals/${h.id}`); }} className="hide-in-new w-full cursor-pointer text-center text-xs font-semibold text-muted underline-offset-2 hover:underline">
                       Accept anyway and fix it in the checklist
                     </button>
                   )}

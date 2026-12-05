@@ -4,6 +4,7 @@ import "leaflet/dist/leaflet.css";
 import "./globals.css";
 import { StoreSync } from "@/components/StoreSync";
 import { Toaster } from "@/components/Toaster";
+import { ThemeSwitcher, themeScript } from "@/components/ThemeSwitcher";
 
 const dm = localFont({
   src: "../fonts/DMSans.ttf",
@@ -26,11 +27,15 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" data-theme="original" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className={`${dm.variable} antialiased`}>
         <StoreSync />
         {children}
         <Toaster />
+        <ThemeSwitcher />
       </body>
     </html>
   );

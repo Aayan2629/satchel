@@ -59,7 +59,7 @@ function CardBody({ card, thread, side }: { card: MsgCard; thread: Thread; side:
     if (!s) return null;
     return (
       <div className="w-[260px] overflow-hidden rounded-[22px] bg-white shadow-[0_10px_30px_-14px_rgba(27,22,38,.35)] ring-1 ring-black/5">
-        <div className="flex items-center gap-2.5 bg-night p-3.5 text-white">
+        <div className="theme-panel flex items-center gap-2.5 bg-night p-3.5 text-white">
           <Crest name={h.name} short={h.short} hue={h.hue} size={36} />
           <div className="min-w-0">
             <p className="text-[11px] font-bold tracking-wide text-white/75 uppercase">Shift confirmed</p>

@@ -337,3 +337,15 @@ body {
 .field:focus {
   box-shadow: inset 0 0 0 2px #6f52e6, 0 0 0 4px rgba(111, 82, 230, 0.15);
 }
+
+/* ================= old / new design switch (same colours) ================= */
+
+/* the new design hides and swaps some content */
+html:not([data-theme="original"]) .only-original,
+html:not([data-theme="original"]) .hide-in-new,
+html:not([data-theme="original"]) .trim-list li:nth-child(n + 4) {
+  display: none !important;
+}
+html[data-theme="original"] .only-new {
+  display: none !important;
+}

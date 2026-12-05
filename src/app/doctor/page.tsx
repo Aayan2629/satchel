@@ -14,7 +14,7 @@ import { DOC_TYPES } from "@/lib/data";
 import { daysUntil, docStatus, findDoc, fmtDate, km, profileProgress } from "@/lib/logic";
 import { useStore } from "@/lib/store";
 
-type Item = { key: string; tone: "red" | "amber" | "brand" | "blue"; lead: ReactNode; title: string; sub: string; cta: string; href: string; tag?: string };
+type Item = { key: string; tone: "red" | "amber" | "brand" | "blue"; lead: ReactNode; title: string; sub: string; price?: string; cta: string; href: string; tag?: string };
 
 const TONE = {
   red: { sub: "text-bad", cta: "bg-bad text-white", dot: "bg-bad" },
@@ -63,7 +63,8 @@ export default function DoctorHome() {
         tone: s.urgent ? "red" : "brand",
         lead: <Crest name={h.name} short={h.short} hue={h.hue} size={44} />,
         title: `${h.short} wants you for a shift`,
-        sub: `${s.specialty} · ${fmtDate(s.date, { weekday: "short", day: "numeric", month: "short" })} · $${s.rate}/h`,
+        sub: `${s.specialty} · ${fmtDate(s.date, { weekday: "short", day: "numeric", month: "short" })}`,
+        price: `$${s.rate}/h`,
         cta: "Review",
         href: "/doctor/shifts",
         tag: s.urgent ? "Urgent" : "New",
@@ -105,6 +106,8 @@ export default function DoctorHome() {
     .filter((x) => x.h)
     .sort((a, b) => Number(b.s.urgent) - Number(a.s.urgent) || km(doctor, a.h) - km(doctor, b.h));
 
+  const pendingCount = requests.filter((r) => r.doctorId === doctor.id && r.status === "pending").length;
+
   const updates = notifications.filter((n) => n.to === `doctor:${doctor.id}` && n.href !== "/doctor").slice(0, 3);
 
   const quick = [
@@ -133,7 +136,7 @@ export default function DoctorHome() {
       </header>
 
       {/* status hero */}
-      <motion.section initial={{ opacity: 0, y: 14, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }} className="lg-deep relative overflow-hidden p-5">
+      <motion.section initial={{ opacity: 0, y: 14, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }} className="hide-in-new lg-deep relative overflow-hidden p-5">
         <div className="flex items-center justify-end">
           <span className="flex items-center gap-1 text-[12px] font-semibold text-white/70"><ShieldCheck className="size-3.5" /> Verified</span>
         </div>
@@ -144,7 +147,7 @@ export default function DoctorHome() {
               {prog.reqDone}
               <span className="text-[22px] text-white/55">/{prog.reqTotal}</span>
             </p>
-            <p className="mt-1 text-[13.5px] text-white/80">required documents verified</p>
+            <p className="mt-1 text-[13.5px] text-white/80"><span className="only-original">required documents verified</span><span className="only-new">required to work</span></p>
           </div>
           <div className="flex gap-1">
             {Array.from({ length: prog.reqTotal }).map((_, i) => (
@@ -156,7 +159,7 @@ export default function DoctorHome() {
         <div className="mt-4 flex items-center gap-3 rounded-2xl bg-white/10 p-3 ring-1 ring-white/15 backdrop-blur">
           <div className="min-w-0 flex-1">
             <p className="text-[14px] font-semibold">Open to shifts</p>
-            <p className="truncate text-[12.5px] text-white/70">{doctor.available ? "Hospitals within 50 km can find you" : "Hidden from hospitals"}</p>
+            <p className="truncate text-[12.5px] text-white/70"><span className="only-original">{doctor.available ? "Hospitals within 50 km can find you" : "Hidden from hospitals"}</span><span className="only-new">{doctor.available ? "Visible within 50 km" : "Hidden"}</span></p>
           </div>
           <Switch
             label="Open to shifts"
@@ -178,9 +181,36 @@ export default function DoctorHome() {
             <ChevronRight className="size-4 text-muted" />
           </Link>
         ) : (
-          <p className="mt-3 flex items-center gap-1.5 text-[12.5px] text-white/70"><CalendarDays className="size-3.5" /> No shifts booked yet. Requests from hospitals show up below.</p>
+          <p className="mt-3 flex items-center gap-1.5 text-[12.5px] text-white/70"><CalendarDays className="size-3.5" /> <span className="only-original">No shifts booked yet. Requests from hospitals show up below.</span><span className="only-new">No shifts yet</span></p>
         )}
       </motion.section>
+
+      {/* new design: one simple card up top */}
+      <section className="only-new">
+        {next && nextH ? (
+          <Link href={`/doctor/hospitals/${nextH.id}`} className="lg-deep flex items-center justify-between gap-3 p-5">
+            <div className="min-w-0">
+              <p className="text-[13px] font-semibold text-white/70">Next shift</p>
+              <p className="mt-1 text-[26px] leading-tight font-bold tracking-tightest">{fmtDate(next.date, { weekday: "long", day: "numeric", month: "short" })}</p>
+              <p className="mt-1 truncate text-[14px] text-white/75">{nextH.name} · {next.start} to {next.end}</p>
+            </div>
+            <ChevronRight className="size-5 shrink-0 text-white/60" />
+          </Link>
+        ) : (
+          <Link href="/doctor/shifts" className="lg-deep flex items-center justify-between gap-3 p-5">
+            <div className="min-w-0">
+              {prog.reqDone === prog.reqTotal ? (
+                <p className="flex items-center gap-1.5 text-[13px] font-semibold text-lilac"><ShieldCheck className="size-4" /> Ready to work</p>
+              ) : (
+                <p className="text-[13px] font-semibold text-coral">{prog.reqTotal - prog.reqDone} documents to fix</p>
+              )}
+              <p className="mt-1 text-[26px] leading-tight font-bold tracking-tightest">{pendingCount > 0 ? `${pendingCount} shift request${pendingCount === 1 ? "" : "s"}` : `${nearby.length} shifts near you`}</p>
+              <p className="mt-1 text-[14px] text-white/75">{doctor.available ? "Hospitals can see you" : "Hidden from hospitals"}</p>
+            </div>
+            <ChevronRight className="size-5 shrink-0 text-white/60" />
+          </Link>
+        )}
+      </section>
 
       {/* needs you */}
       <section>
@@ -200,7 +230,7 @@ export default function DoctorHome() {
                 {items.map((it, i) => (
                   <motion.li key={it.key} layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0, transition: { delay: 0.08 + i * 0.05 } }} exit={{ opacity: 0, x: 40 }}>
                     <Link href={it.href} className="lg-row flex items-center gap-3 px-3.5 py-3">
-                      <span className="relative">
+                      <span className="hide-in-new relative">
                         {it.lead}
                         <span className={cn("absolute -top-0.5 -left-0.5 size-2.5 rounded-full ring-2 ring-white", TONE[it.tone].dot)} />
                       </span>
@@ -214,7 +244,7 @@ export default function DoctorHome() {
                             </span>
                           )}
                         </p>
-                        <p className={cn("mt-0.5 line-clamp-1 text-[12.5px]", it.tone === "brand" ? "text-muted" : TONE[it.tone].sub)}>{it.sub}</p>
+                        <p className={cn("mt-0.5 line-clamp-1 text-[12.5px]", it.tone === "brand" ? "text-muted" : TONE[it.tone].sub)}>{it.sub}{it.price && <span className="hide-in-new"> · {it.price}</span>}</p>
                       </div>
                       <span className={cn("shrink-0 rounded-full px-3 py-1.5 text-[12.5px] font-bold", TONE[it.tone].cta)}>{it.cta}</span>
                     </Link>
@@ -227,7 +257,7 @@ export default function DoctorHome() {
       </section>
 
       {/* quick actions */}
-      <section className="grid grid-cols-4 gap-2.5">
+      <section className="hide-in-new grid grid-cols-4 gap-2.5">
         {quick.map((q, i) => (
           <motion.div key={q.href} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + i * 0.05 }}>
             <Link href={q.href} className="lg flex flex-col items-center gap-2 px-1 py-3 text-center transition active:scale-95" style={{ borderRadius: 20 }}>
@@ -271,17 +301,17 @@ export default function DoctorHome() {
       {/* open shifts nearby */}
       {nearby.length > 0 && (
         <section>
-          <Heading action={<Link href="/doctor/hospitals" className="flex items-center gap-0.5 text-[13px] font-semibold text-violet-ink">All hospitals <ChevronRight className="size-3.5" /></Link>}>Shifts near you</Heading>
+          <Heading action={<Link href="/doctor/hospitals" className="hide-in-new flex items-center gap-0.5 text-[13px] font-semibold text-violet-ink">All hospitals <ChevronRight className="size-3.5" /></Link>}>Shifts near you</Heading>
           <div className="no-scroll flex snap-x snap-mandatory gap-3 overflow-x-auto rounded-[24px] pb-2">
             {nearby.map(({ s, h }, i) => (
               <motion.div key={s.id} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 + i * 0.06 }} className="snap-start">
                 <Link href={`/doctor/hospitals/${h.id}`} className="lg flex w-[232px] flex-col gap-3 p-4 transition active:scale-[.98]">
                   <div className="flex items-start justify-between">
-                    <Crest name={h.name} short={h.short} hue={h.hue} size={42} />
+                    <span className="hide-in-new"><Crest name={h.name} short={h.short} hue={h.hue} size={42} /></span>
                     {s.urgent ? (
                       <span className="inline-flex items-center gap-0.5 rounded-full bg-bad-fill px-2 py-0.5 text-[10.5px] font-bold text-bad ring-1 ring-bad/20"><Zap className="size-3" /> Urgent</span>
                     ) : (
-                      <span className="rounded-full bg-white/80 px-2 py-0.5 text-[11px] font-bold text-night ring-1 ring-night/5">${s.rate}/h</span>
+                      <span className="hide-in-new rounded-full bg-white/80 px-2 py-0.5 text-[11px] font-bold text-night ring-1 ring-night/5">${s.rate}/h</span>
                     )}
                   </div>
                   <div>
@@ -291,7 +321,7 @@ export default function DoctorHome() {
                   <div className="flex items-center gap-3 border-t border-night/[.06] pt-2.5 text-[12px] font-semibold text-night/80">
                     <span className="flex items-center gap-1"><CalendarDays className="size-3.5 text-violet-ink" /> {fmtDate(s.date, { weekday: "short", day: "numeric" })}</span>
                     <span className="flex items-center gap-1"><Clock className="size-3.5 text-violet-ink" /> {s.start}</span>
-                    {s.urgent && <span className="ml-auto">${s.rate}/h</span>}
+                    {s.urgent && <span className="hide-in-new ml-auto">${s.rate}/h</span>}
                   </div>
                 </Link>
               </motion.div>
@@ -302,7 +332,7 @@ export default function DoctorHome() {
 
       {/* updates */}
       {updates.length > 0 && (
-        <section>
+        <section className="hide-in-new">
           <Heading>Recent updates</Heading>
           <div className="lg divide-y divide-night/[.06] overflow-hidden">
             {updates.map((n) => (
@@ -317,7 +347,7 @@ export default function DoctorHome() {
       )}
 
       {/* profile nudge */}
-      <Link href="/doctor/profile" className="lg flex items-center gap-3 p-3.5">
+      <Link href="/doctor/profile" className="hide-in-new lg flex items-center gap-3 p-3.5">
         <span className="flex size-10 items-center justify-center rounded-2xl bg-lavender text-night"><Sparkles className="size-5" /></span>
         <div className="min-w-0 flex-1">
           <p className="text-[14px] font-semibold">Your profile is {Math.round(((prog.reqDone + prog.optDone) / (prog.reqTotal + prog.optTotal)) * 100)}% complete</p>

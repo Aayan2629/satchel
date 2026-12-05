@@ -64,6 +64,19 @@ function bourkeRequest(doctors: Doctor[], documents: DoctorDocument[], shifts: S
   return { id: "req-bourke", shiftId: shift.id, doctorId: doctor.id, status: "pending", createdAt: now(), score: m.score, reason: m.reason };
 }
 
+// more emergency shifts asking Sam, so the Shifts page has several to accept or decline
+function moreRequests(doctors: Doctor[], documents: DoctorDocument[], shifts: Shift[], hospitals: Hospital[]): ShiftRequest[] {
+  const doctor = doctors.find((d) => d.id === "sam");
+  if (!doctor) return [];
+  return ["s4", "s6", "s7"].flatMap((id) => {
+    const shift = shifts.find((x) => x.id === id);
+    const hospital = shift && hospitals.find((h) => h.id === shift.hospitalId);
+    if (!shift || !hospital || shift.status !== "open") return [];
+    const m = scoreDoctor(doctor, shift, hospital, documents);
+    return [{ id: `req-${id}`, shiftId: id, doctorId: doctor.id, status: "pending" as const, createdAt: now(), score: m.score, reason: m.reason }];
+  });
+}
+
 const bourkeNotice = (date: string): AppNotification => ({ id: "n1", to: "doctor:sam", text: `Bourke District Hospital asked you to cover emergency on ${date}.`, at: now(), read: false, href: "/doctor/shifts" });
 
 function seed() {
@@ -77,7 +90,7 @@ function seed() {
     hospitals: HOSPITALS,
     wards: WARDS,
     shifts,
-    requests: (req ? [req] : []) as ShiftRequest[],
+    requests: [...(req ? [req] : []), ...moreRequests(doctors, documents, shifts, HOSPITALS)] as ShiftRequest[],
     shortlist: {} as Record<string, string[]>,
     checklists: [] as Checklist[],
     tickets: [] as TransferTicket[],
@@ -319,9 +332,10 @@ export const useStore = create<State>()(
     },
     {
       name: "satchel-demo-v8",
-      version: 3,
+      version: 4,
       // v2: Dr Ben Carter became a medical oncologist, and Orange Hospital lists oncology
       // v3: Bourke's request to Sam for its weekend ED shift
+      // v4: three more shift requests for Sam
       migrate: (persisted, version) => {
         const s = persisted as State;
         if (version < 2) {
@@ -337,6 +351,11 @@ export const useStore = create<State>()(
             s.requests = [req, ...s.requests];
             s.notifications = [bourkeNotice(s.shifts.find((x) => x.id === req.shiftId)!.date), ...s.notifications];
           }
+        }
+        if (version < 4) {
+          const have = new Set(s.requests.filter((r) => r.doctorId === "sam").map((r) => r.shiftId));
+          const extra = moreRequests(s.doctors, s.documents, s.shifts, s.hospitals).filter((r) => !have.has(r.shiftId));
+          s.requests = [...s.requests, ...extra];
         }
         return s;
       },
