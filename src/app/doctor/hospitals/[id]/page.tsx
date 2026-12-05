@@ -43,19 +43,19 @@ export default function HospitalDetail() {
 
   return (
     <div>
-      <div className="bg-night px-5 pt-12 pb-6 text-white lg:pt-14">
-        <button onClick={() => router.push("/doctor/hospitals")} className="-ml-2 inline-flex cursor-pointer items-center gap-0.5 rounded-full px-2 py-1.5 text-[15px] font-semibold text-white/85">
+      <div className="bg-gradient-to-br from-lavender-mist to-peach px-5 pt-12 pb-6 text-night lg:pt-14">
+        <button onClick={() => router.push("/doctor/hospitals")} className="-ml-2 inline-flex cursor-pointer items-center gap-0.5 rounded-full px-2 py-1.5 text-[15px] font-semibold text-violet-ink">
           <ChevronLeft className="size-5" /> Hospitals
         </button>
         <div className="mt-3 flex items-center gap-3">
           <Crest name={h.name} short={h.short} hue={h.hue} size={56} />
           <div className="min-w-0">
             <h1 className="text-[24px] leading-tight font-bold tracking-tightest">{h.name}</h1>
-            <p className="text-[13px] text-white/75">{h.motto}</p>
+            <p className="text-[13px] text-muted">{h.motto}</p>
           </div>
         </div>
-        <p className="mt-1 text-sm text-white/75">{h.type} · {h.emergencyLevel} · {h.beds} beds</p>
-        {shift && <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold"><Clock className="size-3.5" /> Shift {fmtDate(shift.date, { weekday: "short", day: "numeric", month: "short" })}, {shift.start} to {shift.end}</p>}
+        <p className="mt-1 text-sm text-muted">{h.type} · {h.emergencyLevel} · {h.beds} beds</p>
+        {shift && <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold ring-1 ring-line"><Clock className="size-3.5" /> Shift {fmtDate(shift.date, { weekday: "short", day: "numeric", month: "short" })}, {shift.start} to {shift.end}</p>}
       </div>
 
       <div className="sticky top-0 z-20 border-b border-white/60 bg-white/55 px-4 py-2.5 backdrop-blur-xl">
@@ -83,7 +83,7 @@ export default function HospitalDetail() {
                 <PartyPopper className="size-8" />
                 <div>
                   <p className="font-bold">You&rsquo;re approved here</p>
-                  <p className="text-sm text-white/85">Check the first-day guide before you go.</p>
+                  <p className="text-sm text-white/85">First-day guide is ready.</p>
                 </div>
               </motion.div>
             )}

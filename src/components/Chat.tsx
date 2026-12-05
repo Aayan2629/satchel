@@ -59,13 +59,13 @@ function CardBody({ card, thread, side }: { card: MsgCard; thread: Thread; side:
     if (!s) return null;
     return (
       <div className="w-[260px] overflow-hidden rounded-[22px] bg-white shadow-[0_10px_30px_-14px_rgba(27,22,38,.35)] ring-1 ring-black/5">
-        <div className="flex items-center gap-2.5 bg-night p-3.5 text-white">
+        <div className="flex items-center gap-2.5 bg-gradient-to-br from-lavender-mist to-peach p-3.5 text-night">
           <Crest name={h.name} short={h.short} hue={h.hue} size={36} />
           <div className="min-w-0">
-            <p className="text-[11px] font-bold tracking-wide text-white/75 uppercase">Shift confirmed</p>
+            <p className="text-[11px] font-bold tracking-wide text-muted uppercase">Shift confirmed</p>
             <p className="truncate text-[15px] font-bold">{s.specialty} · {h.short}</p>
           </div>
-          <span className="ml-auto flex size-7 items-center justify-center rounded-full bg-white/20"><Check className="size-4" strokeWidth={3} /></span>
+          <span className="ml-auto flex size-7 items-center justify-center rounded-full bg-ok-fill text-ok"><Check className="size-4" strokeWidth={3} /></span>
         </div>
         <div className="grid grid-cols-3 divide-x divide-line text-center text-[12px]">
           <p className="py-2.5"><CalendarDays className="mx-auto mb-0.5 size-4 text-violet-ink" />{fmtDate(s.date, { weekday: "short", day: "numeric", month: "short" })}</p>

@@ -135,28 +135,28 @@ export default function DoctorHome() {
       {/* status hero */}
       <motion.section initial={{ opacity: 0, y: 14, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }} className="lg-deep relative overflow-hidden p-5">
         <div className="flex items-center justify-end">
-          <span className="flex items-center gap-1 text-[12px] font-semibold text-white/70"><ShieldCheck className="size-3.5" /> Verified</span>
+          <span className="flex items-center gap-1 text-[12px] font-semibold text-ok"><ShieldCheck className="size-3.5" /> Verified</span>
         </div>
 
         <div className="mt-4 flex items-end justify-between gap-3">
           <div>
             <p className="text-[40px] leading-none font-bold tracking-tightest">
               {prog.reqDone}
-              <span className="text-[22px] text-white/55">/{prog.reqTotal}</span>
+              <span className="text-[22px] text-muted">/{prog.reqTotal}</span>
             </p>
-            <p className="mt-1 text-[13.5px] text-white/80">required documents verified</p>
+            <p className="mt-1 text-[13.5px] text-muted">required to work</p>
           </div>
           <div className="flex gap-1">
             {Array.from({ length: prog.reqTotal }).map((_, i) => (
-              <motion.span key={i} initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ delay: 0.2 + i * 0.05, type: "spring", stiffness: 300, damping: 20 }} style={{ originY: 1 }} className={cn("h-8 w-2 rounded-full", i < prog.reqDone ? "bg-lilac" : "bg-white/20")} />
+              <motion.span key={i} initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ delay: 0.2 + i * 0.05, type: "spring", stiffness: 300, damping: 20 }} style={{ originY: 1 }} className={cn("h-8 w-2 rounded-full", i < prog.reqDone ? "bg-violet" : "bg-lavender")} />
             ))}
           </div>
         </div>
 
-        <div className="mt-4 flex items-center gap-3 rounded-2xl bg-white/10 p-3 ring-1 ring-white/15 backdrop-blur">
+        <div className="mt-4 flex items-center gap-3 rounded-2xl bg-white/70 p-3 ring-1 ring-line backdrop-blur">
           <div className="min-w-0 flex-1">
             <p className="text-[14px] font-semibold">Open to shifts</p>
-            <p className="truncate text-[12.5px] text-white/70">{doctor.available ? "Hospitals within 50 km can find you" : "Hidden from hospitals"}</p>
+            <p className="truncate text-[12.5px] text-muted">{doctor.available ? "Visible within 50 km" : "Hidden"}</p>
           </div>
           <Switch
             label="Open to shifts"
@@ -178,7 +178,7 @@ export default function DoctorHome() {
             <ChevronRight className="size-4 text-muted" />
           </Link>
         ) : (
-          <p className="mt-3 flex items-center gap-1.5 text-[12.5px] text-white/70"><CalendarDays className="size-3.5" /> No shifts booked yet. Requests from hospitals show up below.</p>
+          <p className="mt-3 flex items-center gap-1.5 text-[12.5px] text-muted"><CalendarDays className="size-3.5" /> No shifts yet</p>
         )}
       </motion.section>
 
