@@ -5,7 +5,8 @@ import { persist } from "zustand/middleware";
 import { HOSPITALS, WARDS, seedDoctors, seedDocuments, seedShifts } from "./data";
 import { type Message, type Thread, STAFF, msg, seedThreads, welcomeMessages } from "./messages";
 import { DEFAULT_WEIGHTS, scoreDoctor, transferTargets, uid, type Weights } from "./logic";
-import type { AppNotification, Checklist, Doctor, DoctorDocument, FlowTask, Hospital, Shift, ShiftRequest, TransferTicket, Ward } from "./types";
+import type { AppNotification, CallLog, CallTarget, Checklist, Doctor, DoctorDocument, FlowTask, Hospital, Shift, ShiftRequest, TransferTicket, Ward } from "./types";
+import { SEED_TICKET_IDS, seedTransfers } from "./seed-transfers";
 
 interface State {
   doctors: Doctor[];
@@ -45,6 +46,8 @@ interface State {
   acceptTicket: (id: string, by: string, withinMins: number) => void;
   signHandover: (id: string, side: "sending" | "retrieval", by: string) => void;
   markArrived: (id: string, by: string) => void;
+  ackTicket: (id: string, who: CallTarget, by: string) => void;
+  logCall: (id: string, call: Omit<CallLog, "at">) => void;
   teamReady: (id: string, index: number) => void;
   sendMessage: (threadId: string, from: Message["from"], text: string) => void;
   readThread: (threadId: string, side: "doctor" | "hospital") => void;
@@ -92,6 +95,7 @@ function moreRequests(doctors: Doctor[], documents: DoctorDocument[], shifts: Sh
 const bourkeNotice = (date: string): AppNotification => ({ id: "n1", to: "doctor:sam", text: `Bourke District Hospital asked you to cover emergency on ${date}.`, at: now(), read: false, href: "/doctor/shifts" });
 
 function seed() {
+  const transfers = seedTransfers();
   const doctors = seedDoctors();
   const documents = seedDocuments(doctors);
   const shifts = seedShifts();
@@ -105,9 +109,10 @@ function seed() {
     requests: [...(req ? [req] : []), ...moreRequests(doctors, documents, shifts, HOSPITALS, [])] as ShiftRequest[],
     shortlist: {} as Record<string, string[]>,
     checklists: [] as Checklist[],
-    tickets: [] as TransferTicket[],
+    tickets: transfers.tickets as TransferTicket[],
     threads: seedThreads(),
     notifications: [
+      ...transfers.notifications,
       ...(req ? [bourkeNotice(shifts.find((x) => x.id === req.shiftId)!.date)] : []),
       { id: "n0", to: "doctor:sam", text: "Your indemnity insurance expires in 5 days. Renew it to stay ready for shifts.", at: now(), read: false, href: "/doctor" },
     ] as AppNotification[],
@@ -293,11 +298,19 @@ export const useStore = create<State>()(
                     step,
                     closed,
                     timeline: [...x.timeline, { step, at: now() }],
-                    ...(closed ? { problem: "Clinical details deleted after close", needs: [], ageRange: "Removed", redactions: [], vitals: undefined, findings: undefined, reason: undefined, patientLabel: undefined } : {}),
+                    ...(closed ? { problem: "Clinical details deleted after close", needs: [], ageRange: "Removed", redactions: [], vitals: undefined, findings: undefined, reason: undefined, patientLabel: undefined, isbar: undefined, patientId: undefined } : {}),
                   }
                 : x,
             ),
           }));
+          // FR-11.7: the problem also appears in notifications and the message thread, so remove it there too
+          if (closed && t.problem) {
+            const scrub = (x: string) => x.split(t.problem).join("details removed");
+            set((s) => ({
+              notifications: s.notifications.map((n) => (n.text.includes(t.problem) ? { ...n, text: scrub(n.text) } : n)),
+              threads: s.threads.map((th) => (th.ticketId === id ? { ...th, title: th.title && scrub(th.title), messages: th.messages.map((m) => (m.text?.includes(t.problem) ? { ...m, text: scrub(m.text) } : m)) } : th)),
+            }));
+          }
           const labels = ["Requested", "Accepted", "Bed confirmed", "Transport booked", "On the way", "Arrived", "Closed"];
           const said = ["", "Accepted. We're taking your patient.", `Bed confirmed in ${t.bedType.toLowerCase()}.`, t.mode === "Plane" ? "Retrieval plane booked and on its way to you." : "Ambulance booked.", "", "Patient has arrived safely. Thank you.", ""][step];
           post((x) => x.ticketId === id, () => ({ id: uid("th"), kind: "transfer", doctorId: t.doctorId, hospitalId: t.toHospitalId, title: H(t.toHospitalId).short, ticketId: id }), said ? [msg("hospital", said)] : [msg("system", labels[step])]);
@@ -352,6 +365,21 @@ export const useStore = create<State>()(
             while (get().tickets.find((x) => x.id === id)!.step < 4) get().advanceTicket(id);
           }
         },
+        ackTicket: (id, who, by) => {
+          const t = get().tickets.find((x) => x.id === id);
+          if (!t || t.closed || t.ack?.[who]) return;
+          set((s) => ({ tickets: s.tickets.map((x) => (x.id === id ? { ...x, ack: { ...x.ack, [who]: { by, at: now() } } } : x)) }));
+        },
+        logCall: (id, call) => {
+          const t = get().tickets.find((x) => x.id === id);
+          if (!t || t.closed) return;
+          set((s) => ({ tickets: s.tickets.map((x) => (x.id === id ? { ...x, calls: [...(x.calls ?? []), { ...call, at: now() }] } : x)) }));
+          const who = call.to === "bedManager" ? "bed manager" : "ward";
+          // a "yes" is the person's answer, recorded as their acknowledgement; the AI never approves anything
+          if (call.outcome === "confirmed") get().ackTicket(id, call.to, `${call.spokeTo}, by phone`);
+          if (call.outcome === "no") notify(`doctor:${t.doctorId}`, `Follow-up call: the ${H(t.toHospitalId).short} ${who} says there's no ${t.bedType.toLowerCase()} bed for ${t.ref}. Call them now.`, "/doctor/transfer");
+          if (call.outcome === "clinical") notify(`doctor:${t.doctorId}`, `Follow-up call: the ${H(t.toHospitalId).short} ${who} has a clinical question about ${t.ref}. Please call them back.`, "/doctor/transfer");
+        },
         markArrived: (id, by) => {
           const t = get().tickets.find((x) => x.id === id);
           if (!t || t.closed || t.step !== 4) return;
@@ -380,12 +408,13 @@ export const useStore = create<State>()(
     },
     {
       name: "satchel-demo-v8",
-      version: 6,
+      version: 7,
       // v2: Dr Ben Carter became a medical oncologist, and Orange Hospital lists oncology
       // v3: Bourke's request to Sam for its weekend ED shift
       // v4: Sam lives in North Bourke, close to Bourke District Hospital
       // v5: Sarah, Aisha, Amara and Arjun live near Bourke too
-      // v6: Broken Hill and Cobar also ask Sam for shifts
+      // v6: a transfer out of Bourke and one coming in from Cobar
+      // v7: Broken Hill and Cobar also ask Sam for shifts
       migrate: (persisted, version) => {
         const s = persisted as State;
         if (version < 2) {
@@ -416,7 +445,7 @@ export const useStore = create<State>()(
             });
           }
         }
-        if (version < 6) s.requests = [...s.requests, ...moreRequests(s.doctors, s.documents, s.shifts, s.hospitals, s.requests)];
+        if (version < 7) s.requests = [...s.requests, ...moreRequests(s.doctors, s.documents, s.shifts, s.hospitals, s.requests)];
         if (version < 5) {
           const fresh = seedDoctors();
           const moved = ["sarah", "aisha", "mei", "james"];
@@ -424,6 +453,11 @@ export const useStore = create<State>()(
             const f = moved.includes(d.id) && fresh.find((x) => x.id === d.id);
             return f ? { ...d, town: f.town, lat: f.lat, lng: f.lng } : d;
           });
+        }
+        if (version < 6 && !s.tickets.some((t) => SEED_TICKET_IDS.includes(t.id))) {
+          const transfers = seedTransfers();
+          s.tickets = [...transfers.tickets, ...s.tickets];
+          s.notifications = [...transfers.notifications, ...s.notifications];
         }
         return s;
       },

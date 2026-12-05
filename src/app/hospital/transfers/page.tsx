@@ -65,7 +65,7 @@ export default function TransfersPage() {
 }
 
 function TicketRow({ t, incoming }: { t: TransferTicket; incoming: boolean }) {
-  const { hospitals, doctors, wards, advanceTicket, noBed, teamReady, markArrived } = useStore();
+  const { hospitals, doctors, wards, advanceTicket, noBed, teamReady, markArrived, ackTicket } = useStore();
   const from = hospitals.find((x) => x.id === t.fromHospitalId)!;
   const to = hospitals.find((x) => x.id === t.toHospitalId)!;
   const doc = doctors.find((x) => x.id === t.doctorId);
@@ -166,6 +166,24 @@ function TicketRow({ t, incoming }: { t: TransferTicket; incoming: boolean }) {
             {t.declinedBy.length > 0 && <p className="mt-3 text-xs text-muted">Moved on from {t.declinedBy.map((d) => hospitals.find((x) => x.id === d)?.short).join(", ")} (no bed).</p>}
 
             {incoming && !t.closed && t.step === 0 && <AcceptPanel t={t} from={from} to={to} doctor={doc} />}
+            {incoming && !t.closed && (t.done?.bedManager || t.accepted) && (
+              <div className="mt-4 flex flex-wrap gap-2">
+                {(
+                  [
+                    ["bedManager", "Bed manager", !!t.done?.bedManager],
+                    ["ward", "Ward nurse in charge", !!t.accepted],
+                  ] as const
+                ).filter(([, , shown]) => shown).map(([k, label]) =>
+                  t.ack?.[k] ? (
+                    <span key={k} className="inline-flex items-center gap-1.5 rounded-full bg-ok-fill px-3 py-1.5 text-xs font-semibold text-ok"><Check className="size-3.5" /> {label}: seen ({t.ack[k]!.by})</span>
+                  ) : (
+                    <button key={k} onClick={() => { ackTicket(t.id, k, `${to.short} ${label.toLowerCase()}`); toast(`${label} acknowledged`); }} className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold ring-1 ring-line hover:ring-violet/40">
+                      <Eye className="size-3.5" /> {label}: acknowledge
+                    </button>
+                  ),
+                )}
+              </div>
+            )}
             {incoming && !t.closed && (
               <div className="mt-5 flex flex-wrap items-center gap-2">
                 {t.step === 3 ? (

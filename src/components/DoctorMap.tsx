@@ -1,8 +1,12 @@
 "use client";
 
+import "@maplibre/maplibre-gl-leaflet";
 import L from "leaflet";
-import { useEffect } from "react";
+import type { StyleSpecification } from "maplibre-gl";
+import "maplibre-gl/dist/maplibre-gl.css";
+import { useEffect, useState } from "react";
 import { MapContainer, Marker, Polyline, TileLayer, Tooltip, useMap } from "react-leaflet";
+import { loadSatchelMapStyle } from "@/lib/mapStyle";
 
 export interface MapPin {
   id: string;
@@ -55,10 +59,36 @@ function Fit({ pins }: { pins: MapPin[] }) {
   return null;
 }
 
+let stylePromise: Promise<StyleSpecification> | null = null;
+const satchelStyle = () => (stylePromise ??= loadSatchelMapStyle().catch((e) => { stylePromise = null; throw e; }));
+
+/* the vector basemap; falls back to raster tiles if the style can't load */
+function Basemap() {
+  const map = useMap();
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let layer: L.MaplibreGL | null = null;
+    let live = true;
+    satchelStyle()
+      .then((style) => {
+        if (!live) return;
+        layer = L.maplibreGL({ style }).addTo(map);
+      })
+      .catch(() => live && setFailed(true));
+    return () => {
+      live = false;
+      layer?.remove();
+    };
+  }, [map]);
+  return failed ? (
+    <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}" attribution="Tiles &copy; Esri &mdash; Esri, HERE, Garmin, USGS, FAO, NPS, &copy; OpenStreetMap contributors and the GIS User Community" maxZoom={16} />
+  ) : null;
+}
+
 export default function DoctorMap({ pins, onSelect, lines = [] }: { pins: MapPin[]; onSelect?: (id: string) => void; lines?: [number, number][][] }) {
   return (
     <MapContainer center={[-32, 147]} zoom={6} scrollWheelZoom className="h-full w-full" zoomControl={false} attributionControl>
-      <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}" attribution="Tiles &copy; Esri &mdash; Esri, HERE, Garmin, USGS, FAO, NPS, &copy; OpenStreetMap contributors and the GIS User Community" maxZoom={16} />
+      <Basemap />
       {lines.map((l, i) => (
         <Polyline key={i} positions={l} pathOptions={{ color: "#6F52E6", weight: 2, dashArray: "6 6", opacity: 0.7 }} />
       ))}
