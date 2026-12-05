@@ -79,10 +79,10 @@ export default function FindDoctor() {
           {/* shift picker */}
           <div className="no-scroll -mx-1 flex gap-2.5 overflow-x-auto px-1 pb-1">
             {myShifts.map((s) => (
-              <button key={s.id} onClick={() => setShiftId(s.id)} className={cn("min-w-60 shrink-0 cursor-pointer rounded-2xl border bg-white p-3.5 text-left transition", shift.id === s.id ? "border-teal-brand shadow-lift ring-4 ring-teal-brand/10" : "border-line shadow-soft hover:border-teal-brand/40")}>
+              <button key={s.id} onClick={() => setShiftId(s.id)} className={cn("min-w-60 shrink-0 cursor-pointer rounded-2xl border bg-white p-3.5 text-left transition", shift.id === s.id ? "border-violet shadow-lift ring-4 ring-violet/10" : "border-line shadow-soft hover:border-violet/40")}>
                 <div className="flex items-center justify-between">
                   <span className="font-bold">{s.specialty}</span>
-                  {s.urgent && <span className="inline-flex items-center gap-0.5 rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-bold text-red-700"><Zap className="size-3" /> Urgent</span>}
+                  {s.urgent && <span className="inline-flex items-center gap-0.5 rounded-full bg-bad-fill px-2 py-0.5 text-[11px] font-bold text-bad"><Zap className="size-3" /> Urgent</span>}
                 </div>
                 <p className="mt-1 text-sm text-muted">{fmtDate(s.date, { weekday: "short", day: "numeric", month: "short" })} · {s.start} to {s.end} · ${s.rate}/h</p>
               </button>
@@ -91,8 +91,8 @@ export default function FindDoctor() {
 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl border border-line bg-white px-4 py-3 shadow-soft">
             <label className="flex items-center gap-3 text-sm font-semibold">
-              Within <span className="w-16 text-teal-brand">{maxKm} km</span>
-              <input type="range" min={100} max={900} step={50} value={maxKm} onChange={(e) => setMaxKm(Number(e.target.value))} className="w-40 accent-teal-700" />
+              Within <span className="w-16 text-violet-ink">{maxKm} km</span>
+              <input type="range" min={100} max={900} step={50} value={maxKm} onChange={(e) => setMaxKm(Number(e.target.value))} className="w-40 accent-violet" />
             </label>
             <label className="flex items-center gap-3 text-sm font-semibold">
               <Switch checked={readyOnly} onChange={setReadyOnly} label="Ready to start only" /> Ready to start only
@@ -131,23 +131,23 @@ export default function FindDoctor() {
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: i * 0.03 }}
                       onMouseEnter={() => setSelected(r.doctor.id)}
-                      className={cn("rounded-card border bg-white p-4 shadow-soft transition", selected === r.doctor.id ? "border-teal-brand/50 shadow-lift" : "border-line", r.free === "busy" && "opacity-60")}
+                      className={cn("rounded-card border bg-white p-4 shadow-soft transition", selected === r.doctor.id ? "border-violet/50 shadow-lift" : "border-line", r.free === "busy" && "opacity-60")}
                     >
                       <div className="flex items-start gap-4">
                         <Avatar name={r.doctor.name} initials={r.doctor.initials} hue={r.doctor.hue} photo={r.doctor.photo} size={56} online={r.doctor.available} />
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
                             <p className="text-[17px] font-bold tracking-tight">{r.doctor.name}</p>
-                            {i === 0 && r.free !== "busy" && <span className="inline-flex items-center gap-1 rounded-full bg-teal-brand px-2 py-0.5 text-[11px] font-bold text-white"><Sparkles className="size-3" /> Best match</span>}
+                            {i === 0 && r.free !== "busy" && <span className="inline-flex items-center gap-1 rounded-full bg-violet px-2 py-0.5 text-[11px] font-bold text-white"><Sparkles className="size-3" /> Best match</span>}
                           </div>
                           <p className="text-sm text-muted">{r.doctor.title} · {r.doctor.years} yrs</p>
-                          <p className="mt-2 text-[14px] leading-snug"><span className="font-semibold text-teal-brand">Why: </span>{r.reason}</p>
+                          <p className="mt-2 text-[14px] leading-snug"><span className="font-semibold text-violet-ink">Why: </span>{r.reason}</p>
                           <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-xs font-semibold">
                             <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-1"><MapPin className="size-3" /> {r.distance} km</span>
-                            <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-1", r.ready ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700")}>{r.ready ? <Check className="size-3" strokeWidth={3} /> : <Clock className="size-3" />} {r.ready ? "Ready to start" : r.reason.includes("renewal") ? "Renewal due" : "Paperwork needed"}</span>
+                            <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-1", r.ready ? "bg-ok-fill text-ok" : "bg-warn-fill text-warn")}>{r.ready ? <Check className="size-3" strokeWidth={3} /> : <Clock className="size-3" />} {r.ready ? "Ready to start" : r.reason.includes("renewal") ? "Renewal due" : "Paperwork needed"}</span>
                             <span className="ml-1 flex items-center gap-0.5" aria-label="Availability around the shift">
                               {strip.map((s) => (
-                                <span key={s.k} title={s.k} className={cn("h-5 w-3 rounded-[4px]", s.v === "free" ? "bg-emerald-500" : s.v === "busy" ? "bg-slate-300" : "bg-slate-100", s.o === 0 && "outline-2 outline-offset-1 outline-deep")} />
+                                <span key={s.k} title={s.k} className={cn("h-5 w-3 rounded-[4px]", s.v === "free" ? "bg-ok" : s.v === "busy" ? "bg-slate-300" : "bg-slate-100", s.o === 0 && "outline-2 outline-offset-1 outline-night")} />
                               ))}
                             </span>
                           </div>
@@ -162,7 +162,7 @@ export default function FindDoctor() {
                           {on ? <BookmarkCheck className="size-4" /> : <Bookmark className="size-4" />} {on ? "Shortlisted" : "Shortlist"}
                         </Button>
                         {req ? (
-                          <span className={cn("rounded-full px-3 py-2 text-sm font-semibold capitalize", req.status === "accepted" ? "bg-emerald-50 text-emerald-700" : req.status === "declined" ? "bg-slate-100 text-slate-500" : "bg-amber-50 text-amber-700")}>{req.status === "pending" ? "Request sent" : req.status}</span>
+                          <span className={cn("rounded-full px-3 py-2 text-sm font-semibold capitalize", req.status === "accepted" ? "bg-ok-fill text-ok" : req.status === "declined" ? "bg-slate-100 text-slate-500" : "bg-warn-fill text-warn")}>{req.status === "pending" ? "Request sent" : req.status}</span>
                         ) : (
                           <Button
                             size="sm"
@@ -185,7 +185,7 @@ export default function FindDoctor() {
                   <Empty icon={<UserRound className="size-6" />} title="No doctors match" text="Widen the distance or turn off Ready to start only." />
                 </Card>
               )}
-              <p className="px-1 text-xs text-muted">Only doctors who have switched on Available appear here. Their location is shared only while it&rsquo;s on. <Link href="/hospital/requests" className="font-semibold text-teal-brand">See your shortlist and requests</Link></p>
+              <p className="px-1 text-xs text-muted">Only doctors who have switched on Available appear here. Their location is shared only while it&rsquo;s on. <Link href="/hospital/requests" className="font-semibold text-violet-ink">See your shortlist and requests</Link></p>
             </div>
           </div>
         </>
@@ -214,8 +214,8 @@ function WeightsDialog({ open, onClose, weights, onChange }: { open: boolean; on
         {rows.map(([k, l]) => (
           <label key={k} className="grid grid-cols-[150px_1fr_32px] items-center gap-3 text-sm font-semibold">
             {l}
-            <input type="range" min={0} max={40} value={weights[k]} onChange={(e) => onChange({ ...weights, [k]: Number(e.target.value) })} className="accent-teal-700" />
-            <span className="text-right text-teal-brand">{weights[k]}</span>
+            <input type="range" min={0} max={40} value={weights[k]} onChange={(e) => onChange({ ...weights, [k]: Number(e.target.value) })} className="accent-violet" />
+            <span className="text-right text-violet-ink">{weights[k]}</span>
           </label>
         ))}
       </div>

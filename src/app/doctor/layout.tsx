@@ -36,7 +36,7 @@ export default function DoctorLayout({ children }: { children: React.ReactNode }
   const hideTabs = path.startsWith("/doctor/onboarding");
 
   return (
-    <div className="min-h-dvh bg-[#eef1f0] lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-10 lg:px-8">
+    <div className="min-h-dvh bg-lavender-mist lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-10 lg:px-8">
       {/* desktop side panel */}
       <aside className="hidden flex-col items-end gap-5 lg:flex">
         <div className="max-w-xs text-right">
@@ -44,16 +44,16 @@ export default function DoctorLayout({ children }: { children: React.ReactNode }
           <p className="mt-4 text-2xl font-bold tracking-tightest">Doctor app</p>
           <p className="mt-2 text-sm leading-relaxed text-muted">This is the phone app doctors use. Open the hospital dashboard in another tab to see both sides update live.</p>
           <div className="mt-5 flex flex-col items-end gap-2">
-            <Link href="/hospital" target="_blank" className="inline-flex items-center gap-2 rounded-full bg-deep px-4 py-2.5 text-sm font-semibold text-white hover:bg-black">
+            <Link href="/hospital" target="_blank" className="inline-flex items-center gap-2 rounded-full bg-night px-4 py-2.5 text-sm font-semibold text-white hover:bg-black">
               <Monitor className="size-4" /> Open hospital dashboard
             </Link>
-            <Link href="/start?as=doctor" className="text-sm font-semibold text-teal-brand hover:underline">Switch doctor</Link>
+            <Link href="/start?as=doctor" className="text-sm font-semibold text-violet-ink hover:underline">Switch doctor</Link>
             <button
               onClick={() => {
                 reset();
                 toast("Demo reset", "info");
               }}
-              className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-medium text-muted hover:text-deep"
+              className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-medium text-muted hover:text-night"
             >
               <RotateCcw className="size-3.5" /> Reset demo
             </button>
@@ -62,8 +62,8 @@ export default function DoctorLayout({ children }: { children: React.ReactNode }
       </aside>
 
       {/* phone */}
-      <div className="app-bg relative mx-auto h-dvh w-full overflow-hidden lg:my-6 lg:h-[860px] lg:max-h-[calc(100dvh-48px)] lg:w-[400px] lg:rounded-[56px] lg:border-[12px] lg:border-deep lg:shadow-[0_50px_100px_-30px_rgba(10,46,44,.55)]">
-        <div className="pointer-events-none absolute top-2.5 left-1/2 z-[60] hidden h-[30px] w-[110px] -translate-x-1/2 rounded-full bg-deep lg:block" />
+      <div className="app-bg relative mx-auto h-dvh w-full overflow-hidden lg:my-6 lg:h-[860px] lg:max-h-[calc(100dvh-48px)] lg:w-[400px] lg:rounded-[56px] lg:border-[12px] lg:border-night lg:shadow-[0_50px_100px_-30px_rgba(27,22,38,.55)]">
+        <div className="pointer-events-none absolute top-2.5 left-1/2 z-[60] hidden h-[30px] w-[110px] -translate-x-1/2 rounded-full bg-night lg:block" />
         <div id="phone" className="relative flex h-full flex-col">
           <div className="thin-scroll no-scroll min-h-0 flex-1 overflow-y-auto pb-32">
             {hydrated ? (

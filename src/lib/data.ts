@@ -178,10 +178,11 @@ type Seed = Omit<Doctor, "availability" | "busyHours" | "initials" | "photo"> & 
 
 const U = (id: string, w = 480) => `https://images.unsplash.com/photo-${id}?w=${w}&h=${w}&fit=crop&crop=faces&auto=format&q=80`;
 export const COVERS = [
-  "linear-gradient(120deg,#5eead4 0%,#14b8a6 35%,#0e7490 70%,#1e3a8a 100%)",
-  "linear-gradient(120deg,#a5f3fc 0%,#22d3ee 40%,#0284c7 100%)",
-  "linear-gradient(120deg,#99f6e4 0%,#34d399 45%,#047857 100%)",
-  "linear-gradient(120deg,#c7d2fe 0%,#818cf8 45%,#4338ca 100%)",
+  /* profile banners: brand grounds only; Night carries the Violet glow in its corner */
+  "radial-gradient(70% 140% at 100% 100%, rgba(111,82,230,.6), transparent 65%), #1B1626",
+  "#E4D8FB",
+  "#FBECE4",
+  "radial-gradient(70% 140% at 0% 100%, rgba(111,82,230,.55), transparent 65%), #1B1626",
 ];
 
 const DOCTOR_SEED: Seed[] = [

@@ -38,12 +38,12 @@ function Card({ title, sub, onEdit, editLabel = "Edit", onAdd, children, delay =
         </div>
         <div className="flex gap-1">
           {onAdd && (
-            <button onClick={onAdd} aria-label={`Add to ${title}`} className="lg-chip flex size-9 cursor-pointer items-center justify-center rounded-full text-teal-brand transition hover:scale-105">
+            <button onClick={onAdd} aria-label={`Add to ${title}`} className="lg-chip flex size-9 cursor-pointer items-center justify-center rounded-full text-violet-ink transition hover:scale-105">
               <Plus className="size-[18px]" />
             </button>
           )}
           {onEdit && (
-            <button onClick={onEdit} aria-label={`${editLabel} ${title}`} className="lg-chip flex size-9 cursor-pointer items-center justify-center rounded-full text-teal-brand transition hover:scale-105">
+            <button onClick={onEdit} aria-label={`${editLabel} ${title}`} className="lg-chip flex size-9 cursor-pointer items-center justify-center rounded-full text-violet-ink transition hover:scale-105">
               <Pencil className="size-4" />
             </button>
           )}
@@ -57,7 +57,7 @@ function Card({ title, sub, onEdit, editLabel = "Edit", onAdd, children, delay =
 function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1.5 flex items-center justify-between text-[12.5px] font-semibold text-deep/70">
+      <span className="mb-1.5 flex items-center justify-between text-[12.5px] font-semibold text-night/70">
         {label}
         {hint}
       </span>
@@ -123,32 +123,23 @@ function DoctorProfile() {
               toast("Profile link copied", "ok");
             }}
             aria-label="Share profile"
-            className="lg-chip flex size-10 cursor-pointer items-center justify-center rounded-full text-deep"
+            className="lg-chip flex size-10 cursor-pointer items-center justify-center rounded-full text-night"
           >
             <Share2 className="size-[18px]" />
           </button>
         </div>
       </div>
 
-      {/* intro card */}
-      <motion.section initial={{ opacity: 0, y: 14, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }} className="lg overflow-hidden">
+      {/* intro card: the doctor's own verified profile, so it carries the glow (brand p21) */}
+      <motion.section initial={{ opacity: 0, y: 14, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }} className="glow-card overflow-hidden rounded-[24px]">
         <div className="relative h-28" style={{ background: doctor.cover ?? COVERS[0] }}>
-          <svg className="absolute inset-0 h-full w-full opacity-20" aria-hidden>
-            <defs>
-              <pattern id="cv" width="22" height="22" patternUnits="userSpaceOnUse">
-                <path d="M11 6v10M6 11h10" stroke="white" strokeWidth="1.4" strokeLinecap="round" />
-              </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#cv)" />
-          </svg>
-          <div className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-white/40 to-transparent" />
           <button
             onClick={() => {
               const i = COVERS.indexOf(doctor.cover ?? COVERS[0]);
               saveDoctor({ ...doctor, cover: COVERS[(i + 1) % COVERS.length] });
             }}
             aria-label="Change cover colour"
-            className="absolute top-2.5 right-2.5 flex size-9 cursor-pointer items-center justify-center rounded-full bg-white/85 text-teal-brand shadow backdrop-blur transition hover:scale-105"
+            className="absolute top-2.5 right-2.5 flex size-9 cursor-pointer items-center justify-center rounded-full bg-white/85 text-violet-ink shadow backdrop-blur transition hover:scale-105"
           >
             <Camera className="size-4" />
           </button>
@@ -158,19 +149,19 @@ function DoctorProfile() {
             <button onClick={() => setEditing({ kind: "prefs" })} aria-label="Open to shifts settings" className="cursor-pointer rounded-full ring-4 ring-white/90">
               <Avatar name={doctor.name} initials={doctor.initials} hue={doctor.hue} photo={doctor.photo} size={112} open={doctor.available} />
             </button>
-            <button onClick={() => setEditing({ kind: "intro" })} className="lg-chip mb-1 inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-semibold text-teal-brand transition hover:scale-[1.03]">
+            <button onClick={() => setEditing({ kind: "intro" })} className="lg-chip mb-1 inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-semibold text-violet-ink transition hover:scale-[1.03]">
               <Pencil className="size-3.5" /> Edit profile
             </button>
           </div>
           <div className="mt-2.5 flex items-center gap-1.5">
             <h1 className="text-[23px] leading-tight font-bold tracking-tight">{doctor.name}</h1>
-            <BadgeCheck className="size-[21px] shrink-0 fill-teal-brand text-white" aria-label="Verified" />
+            <BadgeCheck className="size-[21px] shrink-0 fill-violet text-white" aria-label="Verified" />
           </div>
-          <p className="mt-0.5 text-[14.5px] leading-snug text-deep/85">{doctor.title}</p>
+          <p className="mt-0.5 text-[14.5px] leading-snug text-night/85">{doctor.title}</p>
           <p className="mt-1.5 flex items-center gap-1 text-[13px] text-muted"><MapPin className="size-3.5" /> {doctor.town}, New South Wales</p>
           <div className="mt-3 flex flex-wrap gap-1.5">
             {doctor.specialties.map((s) => (
-              <span key={s} className="rounded-full bg-teal-mist px-2.5 py-1 text-[12px] font-semibold text-teal-brand ring-1 ring-teal-brand/10">{s}</span>
+              <span key={s} className="rounded-full bg-lavender-mist px-2.5 py-1 text-[12px] font-semibold text-violet-ink ring-1 ring-violet/10">{s}</span>
             ))}
           </div>
 
@@ -187,13 +178,13 @@ function DoctorProfile() {
             ))}
           </div>
 
-          <button onClick={() => setEditing({ kind: "prefs" })} className="mt-3 flex w-full cursor-pointer items-center gap-3 rounded-2xl bg-gradient-to-r from-emerald-50 to-teal-mist p-3 text-left ring-1 ring-teal-brand/10">
-            <span className={cn("size-2.5 shrink-0 rounded-full", doctor.available ? "bg-emerald-500 shadow-[0_0_0_4px_rgba(16,185,129,.2)]" : "bg-slate-300")} />
+          <button onClick={() => setEditing({ kind: "prefs" })} className="mt-3 flex w-full cursor-pointer items-center gap-3 rounded-2xl bg-ok-fill p-3 text-left ring-1 ring-ok/15">
+            <span className={cn("size-2.5 shrink-0 rounded-full", doctor.available ? "bg-ok shadow-[0_0_0_4px_rgba(53,107,23,.18)]" : "bg-slate-300")} />
             <div className="min-w-0 flex-1">
               <p className="text-[14px] font-semibold">{doctor.available ? "Open to shifts" : "Not visible to hospitals"}</p>
-              <p className="truncate text-[12.5px] text-deep/70">{doctor.available ? `Within ${doctor.maxKm} km · from $${doctor.minRate}/h` : "Tap to switch on and set your preferences"}</p>
+              <p className="truncate text-[12.5px] text-night/70">{doctor.available ? `Within ${doctor.maxKm} km · from $${doctor.minRate}/h` : "Tap to switch on and set your preferences"}</p>
             </div>
-            <ChevronRight className="size-4 text-teal-brand" />
+            <ChevronRight className="size-4 text-violet-ink" />
           </button>
         </div>
       </motion.section>
@@ -206,12 +197,12 @@ function DoctorProfile() {
         </div>
         <div className="mt-2 grid grid-cols-5 gap-1">
           {[0.2, 0.4, 0.6, 0.8, 1].map((t, i) => (
-            <motion.span key={t} initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 0.2 + i * 0.08 }} style={{ originX: 0 }} className={cn("h-2 rounded-full", pct >= t - 0.19 ? "bg-gradient-to-r from-[#14b8a6] to-[#0ea5e9]" : "bg-slate-200/80")} />
+            <motion.span key={t} initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 0.2 + i * 0.08 }} style={{ originX: 0 }} className={cn("h-2 rounded-full", pct >= t - 0.19 ? "bg-violet" : "bg-slate-200/80")} />
           ))}
         </div>
         {nextMissing ? (
           <Link href={`/doctor/documents/${nextMissing.id}?return=/doctor/profile`} className="lg-row -mx-1 mt-3 mb-2 flex items-center gap-3 rounded-2xl p-2">
-            <span className="flex size-9 items-center justify-center rounded-xl bg-teal-mist text-teal-brand"><Sparkles className="size-4" /></span>
+            <span className="flex size-9 items-center justify-center rounded-xl bg-lavender-mist text-violet-ink"><Sparkles className="size-4" /></span>
             <span className="flex-1 text-[13.5px]"><span className="font-semibold">Add your {nextMissing.short.toLowerCase()}</span> <span className="text-muted">so hospitals don&rsquo;t have to ask</span></span>
             <ChevronRight className="size-4 text-muted" />
           </Link>
@@ -223,9 +214,9 @@ function DoctorProfile() {
       {/* about */}
       <Card title="About" onEdit={() => setEditing({ kind: "about" })} delay={0.08}>
         {doctor.bio ? (
-          <p className="pb-3 text-[14px] leading-relaxed text-deep/85">{doctor.bio}</p>
+          <p className="pb-3 text-[14px] leading-relaxed text-night/85">{doctor.bio}</p>
         ) : (
-          <button onClick={() => setEditing({ kind: "about" })} className="mb-3 w-full cursor-pointer rounded-2xl border border-dashed border-teal-brand/30 p-4 text-left text-[13.5px] text-muted">
+          <button onClick={() => setEditing({ kind: "about" })} className="mb-3 w-full cursor-pointer rounded-2xl border border-dashed border-violet/30 p-4 text-left text-[13.5px] text-muted">
             Add a short description so hospitals know what you&rsquo;re great at and the kind of shifts you want.
           </button>
         )}
@@ -233,7 +224,7 @@ function DoctorProfile() {
 
       {/* experience */}
       <Card title="Experience" onAdd={() => setEditing({ kind: "exp", index: null })} delay={0.1}>
-        <ul className="divide-y divide-deep/[.06]">
+        <ul className="divide-y divide-night/[.06]">
           {doctor.experience.map((e, i) => {
             const h = hospitals.find((x) => x.id === e.hospitalId);
             return (
@@ -245,7 +236,7 @@ function DoctorProfile() {
                     <p className="text-[13.5px]">{e.org}</p>
                     <p className="text-[12.5px] text-muted">{e.from} – {e.to ?? "Present"} · {e.place}</p>
                   </div>
-                  <Pencil className="mt-1 size-3.5 shrink-0 text-deep/30" />
+                  <Pencil className="mt-1 size-3.5 shrink-0 text-night/30" />
                 </button>
               </li>
             );
@@ -255,7 +246,7 @@ function DoctorProfile() {
 
       {/* education */}
       <Card title="Education" onAdd={() => setEditing({ kind: "edu", index: null })} delay={0.12}>
-        <ul className="divide-y divide-deep/[.06]">
+        <ul className="divide-y divide-night/[.06]">
           {doctor.education.map((e, i) => (
             <li key={e.school + i}>
               <button onClick={() => setEditing({ kind: "edu", index: i })} className="lg-row -mx-2 flex w-[calc(100%+1rem)] cursor-pointer gap-3 rounded-2xl px-2 py-3 text-left">
@@ -265,7 +256,7 @@ function DoctorProfile() {
                   <p className="text-[13.5px]">{e.degree}</p>
                   <p className="text-[12.5px] text-muted">{e.years}</p>
                 </div>
-                <Pencil className="mt-1 size-3.5 shrink-0 text-deep/30" />
+                <Pencil className="mt-1 size-3.5 shrink-0 text-night/30" />
               </button>
             </li>
           ))}
@@ -277,7 +268,7 @@ function DoctorProfile() {
         <div className="flex flex-wrap gap-2 pt-1 pb-3">
           {doctor.skills.map((s, i) => (
             <span key={s} className="lg-chip inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold">
-              {i < 3 && <Star className="size-3.5 fill-amber-400 text-amber-400" />}
+              {i < 3 && <Star className="size-3.5 text-night" />}
               {s}
             </span>
           ))}
@@ -287,7 +278,7 @@ function DoctorProfile() {
 
       {/* credentials */}
       <Card title="Licences and certifications" sub="Checked once, shared with the hospitals you choose." onAdd={() => setAddOpen(true)} delay={0.16}>
-        <ul className="divide-y divide-deep/[.06]">
+        <ul className="divide-y divide-night/[.06]">
           <AnimatePresence initial={false}>
             {shownCreds.map(({ t, doc }) => {
               const s = docStatus(doc);
@@ -302,9 +293,9 @@ function DoctorProfile() {
                       {doc!.expiry ? ` · ${s === "expired" ? "Expired" : "Expires"} ${fmtDate(doc!.expiry, { month: "short", year: "numeric" })}` : ""}
                     </p>
                     <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                      <button onClick={() => setPreview(t.id)} className="lg-chip cursor-pointer rounded-full px-3 py-1 text-[12.5px] font-semibold text-deep/80 hover:text-teal-brand">Show credential</button>
+                      <button onClick={() => setPreview(t.id)} className="lg-chip cursor-pointer rounded-full px-3 py-1 text-[12.5px] font-semibold text-night/80 hover:text-violet-ink">Show credential</button>
                       {s !== "verified" && <StatusBadge status={s} small label={s === "expiring" && doc!.expiry ? `${daysUntil(doc!.expiry)} days left` : undefined} />}
-                      {t.required && s === "verified" && <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-emerald-700"><ShieldCheck className="size-3.5" /> Verified</span>}
+                      {t.required && s === "verified" && <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-ok"><ShieldCheck className="size-3.5" /> Verified</span>}
                     </div>
                   </div>
                 </motion.li>
@@ -312,13 +303,13 @@ function DoctorProfile() {
             })}
           </AnimatePresence>
         </ul>
-        <button onClick={() => setShowAllCreds((v) => !v)} className="-mx-4 mt-1 flex w-[calc(100%+2rem)] cursor-pointer items-center justify-center gap-1 border-t border-deep/[.06] py-3 text-[14px] font-semibold text-teal-brand hover:bg-white/40">
+        <button onClick={() => setShowAllCreds((v) => !v)} className="-mx-4 mt-1 flex w-[calc(100%+2rem)] cursor-pointer items-center justify-center gap-1 border-t border-night/[.06] py-3 text-[14px] font-semibold text-violet-ink hover:bg-white/40">
           {showAllCreds ? "Show less" : `Show all ${ordered.length}`} <ChevronRight className={cn("size-4 transition-transform", showAllCreds ? "-rotate-90" : "rotate-90")} />
         </button>
       </Card>
 
       <p className="flex items-center justify-center gap-1.5 px-6 pt-2 text-center text-[11.5px] text-muted">
-        <Eye className="size-3.5" /> Hospitals only see what you share · <Mark className="size-4" /> demo data
+        <Eye className="size-3.5" /> Hospitals only see what you share · <Mark className="size-4" spark={false} /> demo data
       </p>
 
       {/* ---------- sheets ---------- */}
@@ -326,7 +317,7 @@ function DoctorProfile() {
         {pDoc && (
           <div className="space-y-4">
             <CredentialPreview doc={pDoc} doctor={doctor} />
-            {pDoc.typeId === "ahpra" && <p className="rounded-xl bg-teal-mist p-3 text-[12.5px] text-teal-brand">Checked against the public Ahpra register of practitioners. In this demo the check is simulated.</p>}
+            {pDoc.typeId === "ahpra" && <p className="rounded-xl bg-lavender-mist p-3 text-[12.5px] text-violet-ink">Checked against the public Ahpra register of practitioners. In this demo the check is simulated.</p>}
             <Link href={`/doctor/documents/${pDoc.typeId}?return=/doctor/profile`}>
               <Button variant="ghost" className="w-full ring-1 ring-line">Upload a newer version</Button>
             </Link>
@@ -418,7 +409,7 @@ function IntroForm({ doctor, onSave }: { doctor: Doctor; onSave: (p: Partial<Doc
                 key={s}
                 type="button"
                 onClick={() => setD({ ...d, specialties: on ? d.specialties.filter((x) => x !== s) : [...d.specialties, s] })}
-                className={cn("cursor-pointer rounded-full px-3 py-1.5 text-[13px] font-semibold transition", on ? "bg-teal-brand text-white shadow-[0_6px_14px_-8px_rgba(15,118,110,.8)]" : "bg-slate-100 text-deep/70 hover:bg-slate-200")}
+                className={cn("cursor-pointer rounded-full px-3 py-1.5 text-[13px] font-semibold transition", on ? "bg-violet text-white shadow-[0_6px_14px_-8px_rgba(111,82,230,.8)]" : "bg-slate-100 text-night/70 hover:bg-slate-200")}
               >
                 {s}
               </button>
@@ -437,7 +428,7 @@ function AboutForm({ bio, onSave }: { bio: string; onSave: (b: string) => void }
   return (
     <div className="space-y-3">
       <p className="text-[13px] text-muted">Hospitals read this first. Say what you&rsquo;re great at, where you like to work and the shifts you want.</p>
-      <Field label="Description" hint={<span className={cn("font-normal", v.length > max - 40 ? "text-amber-600" : "text-muted")}>{v.length}/{max}</span>}>
+      <Field label="Description" hint={<span className={cn("font-normal", v.length > max - 40 ? "text-warn" : "text-muted")}>{v.length}/{max}</span>}>
         <textarea className="field min-h-[180px] resize-none leading-relaxed" maxLength={max} value={v} onChange={(e) => setV(e.target.value)} autoFocus />
       </Field>
       <SaveBar onSave={() => onSave(v.trim())} />
@@ -463,9 +454,9 @@ function SkillsForm({ skills, onSave }: { skills: string[]; onSave: (s: string[]
       <div className="flex flex-wrap gap-2">
         <AnimatePresence>
           {list.map((s) => (
-            <motion.span key={s} layout initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.8, opacity: 0 }} className="inline-flex items-center gap-1 rounded-full bg-teal-mist py-1.5 pr-1.5 pl-3 text-[13px] font-semibold text-teal-brand">
+            <motion.span key={s} layout initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.8, opacity: 0 }} className="inline-flex items-center gap-1 rounded-full bg-lavender-mist py-1.5 pr-1.5 pl-3 text-[13px] font-semibold text-violet-ink">
               {s}
-              <button onClick={() => setList(list.filter((x) => x !== s))} aria-label={`Remove ${s}`} className="flex size-5 cursor-pointer items-center justify-center rounded-full hover:bg-teal-brand/15"><X className="size-3" /></button>
+              <button onClick={() => setList(list.filter((x) => x !== s))} aria-label={`Remove ${s}`} className="flex size-5 cursor-pointer items-center justify-center rounded-full hover:bg-violet/15"><X className="size-3" /></button>
             </motion.span>
           ))}
         </AnimatePresence>
@@ -475,7 +466,7 @@ function SkillsForm({ skills, onSave }: { skills: string[]; onSave: (s: string[]
           <p className="mb-2 text-[12px] font-semibold text-muted">Suggestions</p>
           <div className="flex flex-wrap gap-2">
             {ideas.slice(0, 5).map((s) => (
-              <button key={s} onClick={() => setList([...list, s])} className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-slate-100 px-3 py-1.5 text-[13px] font-medium text-deep/70 hover:bg-slate-200"><Plus className="size-3" /> {s}</button>
+              <button key={s} onClick={() => setList([...list, s])} className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-slate-100 px-3 py-1.5 text-[13px] font-medium text-night/70 hover:bg-slate-200"><Plus className="size-3" /> {s}</button>
             ))}
           </div>
         </div>
@@ -535,18 +526,18 @@ function PrefsForm({ doctor, onToggle, onSave }: { doctor: Doctor; onToggle: (v:
   const [rate, setRate] = useState(doctor.minRate);
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-emerald-50 to-teal-mist p-4">
+      <div className="flex items-center justify-between gap-3 rounded-2xl bg-ok-fill p-4">
         <div>
           <p className="font-semibold">Show hospitals I&rsquo;m available</p>
           <p className="text-[13px] text-muted">Adds the green #OPENTOSHIFTS frame to your photo</p>
         </div>
         <Switch label="Open to shifts" checked={doctor.available} onChange={onToggle} />
       </div>
-      <Field label="How far will you travel?" hint={<span className="text-[14px] font-bold text-teal-brand">{km} km</span>}>
-        <input type="range" min={50} max={1200} step={50} value={km} onChange={(e) => setKm(Number(e.target.value))} className="w-full accent-teal-600" />
+      <Field label="How far will you travel?" hint={<span className="text-[14px] font-bold text-violet-ink">{km} km</span>}>
+        <input type="range" min={50} max={1200} step={50} value={km} onChange={(e) => setKm(Number(e.target.value))} className="w-full accent-violet" />
       </Field>
-      <Field label="Minimum hourly rate" hint={<span className="text-[14px] font-bold text-teal-brand">${rate}/h</span>}>
-        <input type="range" min={100} max={350} step={5} value={rate} onChange={(e) => setRate(Number(e.target.value))} className="w-full accent-teal-600" />
+      <Field label="Minimum hourly rate" hint={<span className="text-[14px] font-bold text-violet-ink">${rate}/h</span>}>
+        <input type="range" min={100} max={350} step={5} value={rate} onChange={(e) => setRate(Number(e.target.value))} className="w-full accent-violet" />
       </Field>
       <p className="rounded-2xl bg-slate-50 p-3 text-[12.5px] text-muted">Your location is shared as &ldquo;near {doctor.town}&rdquo;, and only while you&rsquo;re open to shifts.</p>
       <Link href="/doctor/calendar"><Button variant="soft" className="w-full">Set the days I&rsquo;m free</Button></Link>
@@ -576,7 +567,7 @@ function AddList({ doctorId, onPick }: { doctorId: string; onPick: (id: string) 
                 <button key={t.id} onClick={() => onPick(t.id)} className="flex w-full cursor-pointer items-center gap-3 border-b border-line px-3 py-2.5 text-left last:border-0 hover:bg-slate-50">
                   <IssuerTile typeId={t.id} size={40} />
                   <span className="flex-1 text-[14px] font-semibold">{t.name}</span>
-                  {s === "missing" ? <span className="flex size-8 items-center justify-center rounded-full bg-teal-brand text-white"><Plus className="size-4" /></span> : <StatusBadge status={s} small />}
+                  {s === "missing" ? <span className="flex size-8 items-center justify-center rounded-full bg-violet text-white"><Plus className="size-4" /></span> : <StatusBadge status={s} small />}
                 </button>
               );
             })}

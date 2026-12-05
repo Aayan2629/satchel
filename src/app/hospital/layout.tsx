@@ -61,14 +61,14 @@ export default function HospitalLayout({ children }: { children: React.ReactNode
   }, []);
 
   return (
-    <div className="hd-shell min-h-dvh text-deep lg:grid lg:grid-cols-[108px_1fr]">
+    <div className="hd-shell min-h-dvh text-night lg:grid lg:grid-cols-[108px_1fr]">
       {/* sidebar: icons only, opens on hover (Tampkit staff app pattern) */}
       <aside className="sticky top-0 z-40 hidden h-dvh lg:block" onMouseEnter={() => setWide(true)} onMouseLeave={() => { setWide(false); setSwitcher(false); }} onFocus={() => setWide(true)}>
         <motion.div
           animate={{ width: wide ? 272 : 84 }}
           transition={{ type: "spring", stiffness: 260, damping: 30, mass: 0.9 }}
-          className="glass-rail tkm-head absolute top-3 bottom-3 left-3 flex flex-col overflow-hidden rounded-[30px] p-3 text-deep"
-          style={wide ? { background: "linear-gradient(180deg,rgba(255,255,255,.95),rgba(240,253,250,.93))", boxShadow: "0 30px 70px -24px rgba(10,46,44,.38), inset 0 1px 0 #fff" } : undefined}
+          className="glass-rail tkm-head absolute top-3 bottom-3 left-3 flex flex-col overflow-hidden rounded-[30px] p-3 text-night"
+          style={wide ? { background: "linear-gradient(180deg,rgba(255,255,255,.95),rgba(240,253,250,.93))", boxShadow: "0 30px 70px -24px rgba(27,22,38,.38), inset 0 1px 0 #fff" } : undefined}
         >
           {/* hospital switcher */}
           <div className="relative">
@@ -91,7 +91,7 @@ export default function HospitalLayout({ children }: { children: React.ReactNode
                           setSwitcher(false);
                           toast(`Switched to ${x.name}`, "info");
                         }}
-                        className={cn("flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2 py-1.5 text-left text-sm hover:bg-teal-mist", x.id === me.hospitalId && "bg-teal-mist")}
+                        className={cn("flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2 py-1.5 text-left text-sm hover:bg-lavender-mist", x.id === me.hospitalId && "bg-lavender-mist")}
                       >
                         <Crest name={x.name} short={x.short} hue={x.hue} size={30} />
                         <span className="flex-1 truncate font-semibold">{x.name}</span>
@@ -108,35 +108,35 @@ export default function HospitalLayout({ children }: { children: React.ReactNode
               const active = n.href === "/hospital" ? path === "/hospital" : path.startsWith(n.href);
               const badge = n.label === "Onboarding" ? toReview : n.label === "Transfers" ? incoming : n.label === "Messages" ? unread : 0;
               return (
-                <Link key={n.href} href={n.href} title={n.label} className={cn("relative flex h-[46px] items-center gap-3.5 rounded-full px-[17px] text-[14.5px] transition-colors duration-200", active ? "font-bold text-deep" : "font-semibold text-deep/70 hover:bg-white/40 hover:text-deep")}>
+                <Link key={n.href} href={n.href} title={n.label} className={cn("relative flex h-[46px] items-center gap-3.5 rounded-full px-[17px] text-[14.5px] transition-colors duration-200", active ? "font-bold text-night" : "font-semibold text-night/70 hover:bg-white/40 hover:text-night")}>
                   {active && <motion.span layoutId="nav-pill" className="glass-pill absolute inset-0 rounded-full" transition={{ type: "spring", stiffness: 420, damping: 30, mass: 0.9 }} />}
-                  <n.Icon className={cn("nav-ic relative size-[19px] shrink-0", active ? "scale-[1.08] text-teal-brand" : "text-muted")} strokeWidth={active ? 2.3 : 2} />
+                  <n.Icon className={cn("nav-ic relative size-[19px] shrink-0", active ? "scale-[1.08] text-violet-ink" : "text-muted")} strokeWidth={active ? 2.3 : 2} />
                   <span className={cn("relative flex-1 whitespace-nowrap transition-all duration-300", wide ? "translate-x-0 opacity-100" : "-translate-x-1.5 opacity-0")}>{n.label}</span>
-                  {hydrated && badge > 0 && <span className={cn("absolute min-w-5 rounded-full bg-red-500 px-1.5 text-center text-[11px] leading-5 font-bold text-white transition-all", wide ? "right-3" : "top-1 right-1.5 scale-90")}>{badge}</span>}
+                  {hydrated && badge > 0 && <span className={cn("absolute min-w-5 rounded-full bg-bad px-1.5 text-center text-[11px] leading-5 font-bold text-white transition-all", wide ? "right-3" : "top-1 right-1.5 scale-90")}>{badge}</span>}
                 </Link>
               );
             })}
           </nav>
 
           <div className="mt-auto space-y-3">
-            <Link href="/doctor" target="_blank" title="Doctor view" className="group flex items-center gap-3 rounded-2xl bg-gradient-to-br from-white/90 to-teal-mist/90 p-2 shadow-[inset_0_1px_0_#fff,0_0_0_1px_rgba(15,118,110,.12),0_12px_24px_-14px_rgba(15,118,110,.6)] transition hover:-translate-y-0.5">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#5eead4] via-[#14b8a6] to-[#0e7490] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.5)]"><Smartphone className="size-5" /></span>
+            <Link href="/doctor" target="_blank" title="Doctor view" className="group flex items-center gap-3 rounded-2xl bg-gradient-to-br from-white/90 to-lavender-mist/90 p-2 shadow-[inset_0_1px_0_#fff,0_0_0_1px_rgba(111,82,230,.12),0_12px_24px_-14px_rgba(111,82,230,.6)] transition hover:-translate-y-0.5">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-lavender text-night"><Smartphone className="size-5" /></span>
               <span className={cn("flex-1 whitespace-nowrap transition-all duration-300", wide ? "opacity-100" : "opacity-0")}>
                 <span className="block text-[14px] font-bold">Doctor view</span>
                 <span className="block text-[11px] text-muted">See the app doctors use</span>
               </span>
-              <ArrowRight className={cn("size-4 shrink-0 text-teal-brand transition", wide ? "opacity-100 group-hover:translate-x-0.5" : "opacity-0")} />
+              <ArrowRight className={cn("size-4 shrink-0 text-violet-ink transition", wide ? "opacity-100 group-hover:translate-x-0.5" : "opacity-0")} />
             </Link>
-            <button onClick={() => { reset(); toast("Demo reset", "info"); }} title="Reset demo" className="flex h-9 w-full cursor-pointer items-center gap-2 rounded-full px-[19px] text-[13px] font-semibold text-muted hover:bg-white/40 hover:text-deep">
+            <button onClick={() => { reset(); toast("Demo reset", "info"); }} title="Reset demo" className="flex h-9 w-full cursor-pointer items-center gap-2 rounded-full px-[19px] text-[13px] font-semibold text-muted hover:bg-white/40 hover:text-night">
               <RotateCcw className="size-4 shrink-0" /> <span className={cn("whitespace-nowrap transition-opacity duration-300", wide ? "opacity-100" : "opacity-0")}>Reset demo</span>
             </button>
             <div className="flex items-center gap-2.5 border-t border-black/5 px-1.5 pt-3">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#5eead4] to-[#0e7490] text-sm font-bold text-white">A</span>
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-violet text-sm font-bold text-white">A</span>
               <span className={cn("flex-1 whitespace-nowrap transition-opacity duration-300", wide ? "opacity-100" : "opacity-0")}>
                 <span className="block text-sm font-bold">Admin</span>
                 <span className="block text-[11px] text-muted">Medical workforce</span>
               </span>
-              <Link href="/start" aria-label="Sign out" className={cn("flex size-8 shrink-0 items-center justify-center rounded-full text-muted transition hover:bg-white/60 hover:text-deep", wide ? "opacity-100" : "pointer-events-none opacity-0")}><LogOut className="size-4" /></Link>
+              <Link href="/start" aria-label="Sign out" className={cn("flex size-8 shrink-0 items-center justify-center rounded-full text-muted transition hover:bg-white/60 hover:text-night", wide ? "opacity-100" : "pointer-events-none opacity-0")}><LogOut className="size-4" /></Link>
             </div>
           </div>
         </motion.div>
@@ -146,11 +146,11 @@ export default function HospitalLayout({ children }: { children: React.ReactNode
         <header className="tkm-head sticky top-0 z-30 bg-white/30 backdrop-blur-xl">
           <div className="flex h-[84px] items-center justify-between gap-4 px-5 lg:px-8">
             <div className="min-w-0">
-              <div className="flex items-center gap-2 lg:hidden"><Mark className="size-7" /></div>
+              <div className="flex items-center gap-2 lg:hidden"><Mark className="size-7" spark={false} /></div>
               <div className="hidden items-center gap-3 lg:flex">
                 <h1 className="truncate text-[26px] leading-tight font-bold tracking-tightest">{title}</h1>
                 <span className="chip-glass inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px] font-semibold">
-                  <span className="pulse-ring relative flex size-1.5 text-emerald-500"><span className="relative size-1.5 rounded-full bg-emerald-500" /></span>
+                  <span className="pulse-ring relative flex size-1.5 text-ok"><span className="relative size-1.5 rounded-full bg-ok" /></span>
                   Live with doctors
                 </span>
               </div>
@@ -169,7 +169,7 @@ export default function HospitalLayout({ children }: { children: React.ReactNode
           </div>
           <nav className="no-scroll flex gap-1 overflow-x-auto px-3 pb-2 lg:hidden">
             {NAV.map((n) => (
-              <Link key={n.href} href={n.href} className={cn("shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold", (n.href === "/hospital" ? path === "/hospital" : path.startsWith(n.href)) ? "glass-pill text-deep" : "chip-glass text-slate-500")}>{n.label}</Link>
+              <Link key={n.href} href={n.href} className={cn("shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold", (n.href === "/hospital" ? path === "/hospital" : path.startsWith(n.href)) ? "glass-pill text-night" : "chip-glass text-slate-500")}>{n.label}</Link>
             ))}
           </nav>
         </header>
@@ -224,7 +224,7 @@ function CommandPalette({ open, onClose, onNewShift }: { open: boolean; onClose:
     <AnimatePresence>
       {open && (
         <>
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="fixed inset-0 z-[70] bg-deep/40 backdrop-blur-sm" />
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="fixed inset-0 z-[70] bg-night/40 backdrop-blur-sm" />
           <motion.div
             role="dialog"
             aria-label="Search"
@@ -255,7 +255,7 @@ function CommandPalette({ open, onClose, onNewShift }: { open: boolean; onClose:
               {items.map((it, n) => (
                 <li key={it.group + it.label}>
                   {(n === 0 || items[n - 1].group !== it.group) && <p className="px-3 pt-2 pb-1 text-[11px] font-bold tracking-wider text-muted uppercase">{it.group}</p>}
-                  <button onMouseEnter={() => setI(n)} onClick={() => run(n)} className={cn("flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[14.5px] font-medium", i === n ? "bg-teal-mist text-teal-brand" : "text-deep")}>
+                  <button onMouseEnter={() => setI(n)} onClick={() => run(n)} className={cn("flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[14.5px] font-medium", i === n ? "bg-lavender-mist text-violet-ink" : "text-night")}>
                     <it.Icon className="size-4" /> {it.label}
                   </button>
                 </li>

@@ -43,7 +43,7 @@ export default function CalendarPage() {
             ["hours", "Busy hours"],
           ] as const
         ).map(([k, l]) => (
-          <button key={k} onClick={() => setMode(k)} className={cn("relative flex-1 cursor-pointer rounded-full py-2 transition-colors", mode === k ? "text-deep" : "text-muted")}>
+          <button key={k} onClick={() => setMode(k)} className={cn("relative flex-1 cursor-pointer rounded-full py-2 transition-colors", mode === k ? "text-night" : "text-muted")}>
             {mode === k && <motion.span layoutId="cal-seg" className="absolute inset-0 rounded-full bg-white shadow-sm" transition={{ type: "spring", stiffness: 500, damping: 36 }} />}
             <span className="relative">{l}</span>
           </button>
@@ -76,11 +76,11 @@ export default function CalendarPage() {
                 className={cn(
                   "relative flex aspect-square cursor-pointer flex-col items-center justify-center rounded-2xl text-[15px] font-semibold transition-colors",
                   past && "cursor-default text-slate-300",
-                  !past && !state && "bg-white text-deep ring-1 ring-line hover:ring-teal-brand/40",
-                  state === "free" && "bg-emerald-500 text-white shadow-[0_6px_14px_-8px_rgba(16,185,129,.9)]",
+                  !past && !state && "bg-white text-night ring-1 ring-line hover:ring-violet/40",
+                  state === "free" && "bg-ok text-white",
                   state === "busy" && !shift && "bg-slate-200 text-slate-500",
-                  shift && "bg-teal-brand text-white",
-                  k === todayKey && "outline-2 outline-offset-2 outline-deep",
+                  shift && "bg-violet text-white",
+                  k === todayKey && "outline-2 outline-offset-2 outline-night",
                 )}
               >
                 {d.getDate()}
@@ -91,14 +91,14 @@ export default function CalendarPage() {
           })}
         </div>
         <div className="mt-3 flex flex-wrap gap-3 px-1 text-[11px] font-semibold text-muted">
-          <span className="flex items-center gap-1.5"><span className="size-3 rounded bg-emerald-500" /> Free</span>
+          <span className="flex items-center gap-1.5"><span className="size-3 rounded bg-ok" /> Free</span>
           <span className="flex items-center gap-1.5"><span className="size-3 rounded bg-slate-200" /> Busy</span>
-          <span className="flex items-center gap-1.5"><span className="size-3 rounded bg-teal-brand" /> Booked shift</span>
+          <span className="flex items-center gap-1.5"><span className="size-3 rounded bg-violet" /> Booked shift</span>
         </div>
       </div>
 
       <div className="lg mt-4 flex items-center gap-3 p-4">
-        <span className="flex size-10 items-center justify-center rounded-2xl bg-teal-mist text-teal-brand"><Eye className="size-5" /></span>
+        <span className="flex size-10 items-center justify-center rounded-2xl bg-lavender-mist text-violet-ink"><Eye className="size-5" /></span>
         <p className="text-sm"><span className="font-semibold">{freeCount} free days</span> showing to hospitals{doctor.available ? "" : ". You're hidden right now, switch on Available on your profile"}.</p>
       </div>
 
@@ -111,7 +111,7 @@ export default function CalendarPage() {
                 <p className="font-semibold">{hospitals.find((h) => h.id === s.hospitalId)?.name}</p>
                 <p className="text-sm text-muted">{fmtDate(s.date, { weekday: "short", day: "numeric", month: "short" })} · {s.start} to {s.end}</p>
               </div>
-              <span className="rounded-full bg-teal-mist px-2.5 py-1 text-xs font-bold text-teal-brand">${s.rate}/h</span>
+              <span className="rounded-full bg-lavender-mist px-2.5 py-1 text-xs font-bold text-violet-ink">${s.rate}/h</span>
             </div>
           ))}
         </div>

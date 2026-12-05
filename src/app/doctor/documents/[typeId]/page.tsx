@@ -75,7 +75,7 @@ function AddDocument() {
 
   return (
     <div className="min-h-full bg-white px-5 pt-12 pb-8 lg:pt-14">
-      <button onClick={() => router.back()} className="-ml-2 inline-flex cursor-pointer items-center gap-0.5 rounded-full px-2 py-1.5 text-[15px] font-semibold text-teal-brand">
+      <button onClick={() => router.back()} className="-ml-2 inline-flex cursor-pointer items-center gap-0.5 rounded-full px-2 py-1.5 text-[15px] font-semibold text-violet-ink">
         <ChevronLeft className="size-5" /> Back
       </button>
       <p className="mt-3 text-[13px] font-semibold text-muted">{existing ? "Renew licence or certification" : "Add licence or certification"}</p>
@@ -93,8 +93,8 @@ function AddDocument() {
         {stage === "pick" && (
           <motion.div key="pick" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-6 space-y-3">
             <input ref={input} type="file" accept="image/*,application/pdf" capture="environment" className="hidden" onChange={(e) => e.target.files?.[0] && read(e.target.files[0])} />
-            <button onClick={() => input.current?.click()} className="flex w-full cursor-pointer flex-col items-center rounded-[28px] border-2 border-dashed border-teal-brand/30 bg-teal-mist/60 px-6 py-10 text-center transition hover:border-teal-brand/60">
-              <span className="flex size-16 items-center justify-center rounded-3xl bg-teal-brand text-white shadow-lift"><Camera className="size-8" /></span>
+            <button onClick={() => input.current?.click()} className="flex w-full cursor-pointer flex-col items-center rounded-[28px] border-2 border-dashed border-violet/30 bg-lavender-mist/60 px-6 py-10 text-center transition hover:border-violet/60">
+              <span className="flex size-16 items-center justify-center rounded-3xl bg-violet text-white shadow-lift"><Camera className="size-8" /></span>
               <p className="mt-4 text-lg font-bold">Snap a photo</p>
               <p className="mt-1 text-sm text-muted">or upload a PDF. AI reads it, you just confirm.</p>
             </button>
@@ -102,7 +102,7 @@ function AddDocument() {
               <FileUp className="size-4" /> Use a sample document
             </Button>
             <p className="flex items-start gap-2 pt-2 text-xs leading-relaxed text-muted">
-              <ShieldCheck className="mt-0.5 size-4 shrink-0 text-teal-brand" /> Stored encrypted. Only hospitals you join can see it.
+              <ShieldCheck className="mt-0.5 size-4 shrink-0 text-violet-ink" /> Stored encrypted. Only hospitals you join can see it.
             </p>
           </motion.div>
         )}
@@ -111,11 +111,11 @@ function AddDocument() {
           <motion.div key="reading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mt-6">
             <div className="lg relative overflow-hidden p-5">
               {preview ? <img src={preview} alt="Your document" className="h-40 w-full rounded-2xl object-cover opacity-80" /> : <div className="shimmer h-40 rounded-2xl" />}
-              <motion.div className="absolute inset-x-5 h-0.5 bg-teal-bright shadow-[0_0_16px_4px_rgba(20,184,166,.6)]" initial={{ top: 20 }} animate={{ top: 180 }} transition={{ repeat: Infinity, repeatType: "reverse", duration: 1.1, ease: "easeInOut" }} />
+              <motion.div className="absolute inset-x-5 h-0.5 bg-lilac shadow-[0_0_16px_4px_rgba(111,82,230,.6)]" initial={{ top: 20 }} animate={{ top: 180 }} transition={{ repeat: Infinity, repeatType: "reverse", duration: 1.1, ease: "easeInOut" }} />
               <div className="mt-5 space-y-2.5">
                 {["Reading the document", "Pulling out the details", t.id === "ahpra" ? "Checking the Ahpra register" : "Checking the expiry date"].map((s, i) => (
                   <motion.p key={s} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.5 }} className="flex items-center gap-2 text-sm font-medium">
-                    <ScanText className="size-4 text-teal-brand" /> {s}
+                    <ScanText className="size-4 text-violet-ink" /> {s}
                   </motion.p>
                 ))}
               </div>
@@ -125,24 +125,24 @@ function AddDocument() {
 
         {stage === "review" && (
           <motion.div key="review" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-6 space-y-4">
-            <div className="flex items-center gap-2 rounded-2xl bg-teal-mist px-3.5 py-2.5 text-sm font-semibold text-teal-brand">
+            <div className="flex items-center gap-2 rounded-2xl bg-lavender-mist px-3.5 py-2.5 text-sm font-semibold text-violet-ink">
               <Sparkles className="size-4" /> {source === "claude" ? "Read by Claude." : "Details filled in."} Check each one, then save.
             </div>
             <CredentialPreview
               doctor={doctor}
               doc={{ id: `${doctor.id}-${typeId}`, doctorId: doctor.id, typeId, fields, issuer: issuer || undefined, expiry: t.hasExpiry ? expiry || undefined : undefined, uploadedAt: new Date().toISOString().slice(0, 10) }}
             />
-            <div className="space-y-3 rounded-[28px] bg-[#f8fafa] p-4 ring-1 ring-black/5">
+            <div className="space-y-3 rounded-[28px] bg-lavender-mist p-4 ring-1 ring-black/5">
               {t.fields.map((f) => (
                 <label key={f} className="block">
                   <span className="text-xs font-semibold text-muted">{f}</span>
-                  <input value={fields[f] ?? ""} onChange={(e) => setFields({ ...fields, [f]: e.target.value })} className="mt-1 h-11 w-full rounded-xl border border-line bg-[#fafbfb] px-3 text-[15px] font-medium outline-none focus:border-teal-brand focus:ring-4 focus:ring-teal-brand/10" />
+                  <input value={fields[f] ?? ""} onChange={(e) => setFields({ ...fields, [f]: e.target.value })} className="mt-1 h-11 w-full rounded-xl border border-line bg-white px-3 text-[15px] font-medium outline-none focus:border-violet focus:ring-4 focus:ring-violet/10" />
                 </label>
               ))}
               {t.hasExpiry && (
                 <label className="block">
                   <span className="text-xs font-semibold text-muted">Expiry date</span>
-                  <input type="date" value={expiry} onChange={(e) => setExpiry(e.target.value)} className="mt-1 h-11 w-full rounded-xl border border-line bg-[#fafbfb] px-3 text-[15px] font-medium outline-none focus:border-teal-brand focus:ring-4 focus:ring-teal-brand/10" />
+                  <input type="date" value={expiry} onChange={(e) => setExpiry(e.target.value)} className="mt-1 h-11 w-full rounded-xl border border-line bg-white px-3 text-[15px] font-medium outline-none focus:border-violet focus:ring-4 focus:ring-violet/10" />
                 </label>
               )}
             </div>

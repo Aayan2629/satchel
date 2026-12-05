@@ -152,35 +152,33 @@ function Onboarding() {
 
   if (s.key === "welcome") {
     return (
-      <div className="relative flex min-h-full flex-col overflow-hidden bg-gradient-to-b from-[#ecfeff] via-white to-white px-6 pt-14 pb-8">
-        <div className="absolute -top-24 -left-20 size-72 rounded-full bg-[#5eead4]/40 blur-[70px]" aria-hidden />
-        <div className="absolute top-40 -right-24 size-72 rounded-full bg-[#93c5fd]/40 blur-[70px]" aria-hidden />
+      <div className="relative flex min-h-full flex-col overflow-hidden bg-lavender-mist px-6 pt-14 pb-8">
         <div className="relative"><Logo /></div>
         <div className="relative mt-8 h-64">
           {[
-            { y: 0, x: 0, r: -4, d: 0.1, title: "Ahpra registration", sub: "Verified · to Feb 2028", tone: "from-[#7dd3fc] to-[#0284c7]" },
-            { y: 74, x: 34, r: 3, d: 0.25, title: "Indemnity insurance", sub: "Expires in 5 days · renew", tone: "from-[#fcd34d] to-[#d97706]" },
-            { y: 148, x: 6, r: -2, d: 0.4, title: "Bourke checklist", sub: "11 of 11 ticked for you", tone: "from-[#5eead4] to-[#0f766e]" },
+            { y: 0, x: 0, r: -4, d: 0.1, title: "Ahpra registration", sub: "Verified · to Feb 2028", tone: "" },
+            { y: 74, x: 34, r: 3, d: 0.25, title: "Indemnity insurance", sub: "Expires in 5 days · renew", tone: "" },
+            { y: 148, x: 6, r: -2, d: 0.4, title: "Bourke checklist", sub: "11 of 11 ticked for you", tone: "" },
           ].map((c) => (
-            <motion.div key={c.title} initial={{ opacity: 0, y: c.y + 30, rotate: 0 }} animate={{ opacity: 1, y: c.y, rotate: c.r }} transition={{ delay: c.d, type: "spring", stiffness: 160, damping: 18 }} className="absolute flex w-[260px] items-center gap-3 rounded-2xl bg-white p-3 shadow-[0_18px_40px_-20px_rgba(10,46,44,.45)] ring-1 ring-black/5" style={{ left: c.x }}>
-              <span className={cn("flex size-11 items-center justify-center rounded-xl bg-gradient-to-br text-white", c.tone)}><FileCheck2 className="size-5" /></span>
+            <motion.div key={c.title} initial={{ opacity: 0, y: c.y + 30, rotate: 0 }} animate={{ opacity: 1, y: c.y, rotate: c.r }} transition={{ delay: c.d, type: "spring", stiffness: 160, damping: 18 }} className="absolute flex w-[260px] items-center gap-3 rounded-2xl bg-white p-3 shadow-[0_18px_40px_-20px_rgba(27,22,38,.45)] ring-1 ring-black/5" style={{ left: c.x }}>
+              <span className={cn("flex size-11 items-center justify-center rounded-xl bg-lavender text-night", c.tone)}><FileCheck2 className="size-5" /></span>
               <div>
                 <p className="text-[14px] font-bold">{c.title}</p>
                 <p className="text-[12.5px] text-muted">{c.sub}</p>
               </div>
-              <BadgeCheck className="ml-auto size-5 fill-teal-brand text-white" />
+              <BadgeCheck className="ml-auto size-5 fill-violet text-white" />
             </motion.div>
           ))}
         </div>
         <motion.h1 initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }} className="relative mt-4 text-[34px] leading-[1.05] font-bold tracking-tightest">
-          Your career, <span className="text-acc">in one Satchel.</span>
+          Your career, in one <span className="text-smile">Satchel.</span>
         </motion.h1>
         <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.65 }} className="relative mt-3 text-[15.5px] leading-relaxed text-muted">
           Add your documents once. Every hospital can use them. Get shifts that fit, and start in days, not weeks.
         </motion.p>
         <div className="relative mt-auto space-y-2.5 pt-8">
           <Button size="lg" className="w-full" onClick={() => go(1)}>Get started <ArrowRight className="size-4" /></Button>
-          <Link href="/start?as=doctor" className="block text-center text-[14px] font-semibold text-teal-brand">I already have a profile</Link>
+          <Link href="/start?as=doctor" className="block text-center text-[14px] font-semibold text-violet-ink">I already have a profile</Link>
           <p className="flex items-center justify-center gap-1.5 pt-1 text-[11.5px] text-muted"><ShieldCheck className="size-3.5" /> Takes about 2 minutes. You control who sees what.</p>
         </div>
       </div>
@@ -197,7 +195,7 @@ function Onboarding() {
         <span className="w-10 text-right text-[13px] font-semibold text-muted">{step}/{total}</span>
       </div>
       <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-slate-100">
-        <motion.div className="h-full rounded-full bg-gradient-to-r from-[#14b8a6] to-[#0ea5e9]" animate={{ width: `${(step / total) * 100}%` }} transition={{ type: "spring", stiffness: 140, damping: 20 }} />
+        <motion.div className="h-full rounded-full bg-violet" animate={{ width: `${(step / total) * 100}%` }} transition={{ type: "spring", stiffness: 140, damping: 20 }} />
       </div>
 
       <AnimatePresence mode="wait" custom={dir}>
@@ -215,14 +213,14 @@ function Onboarding() {
                       <Avatar name={full} initials={initials} hue={hue} photo={photo} size={168} open={open} />
                     </motion.div>
                   ) : (
-                    <span className="flex size-[168px] items-center justify-center rounded-full border-2 border-dashed border-teal-brand/40 bg-teal-mist/60 text-teal-brand transition group-hover:border-teal-brand"><Camera className="size-12" /></span>
+                    <span className="flex size-[168px] items-center justify-center rounded-full border-2 border-dashed border-violet/40 bg-lavender-mist/60 text-violet-ink transition group-hover:border-violet"><Camera className="size-12" /></span>
                   )}
-                  <span className="absolute right-2 bottom-2 flex size-11 items-center justify-center rounded-full bg-teal-brand text-white shadow-lift ring-4 ring-white"><Upload className="size-5" /></span>
+                  <span className="absolute right-2 bottom-2 flex size-11 items-center justify-center rounded-full bg-violet text-white shadow-lift ring-4 ring-white"><Upload className="size-5" /></span>
                 </button>
                 <p className="mt-6 mb-2 text-[13px] font-semibold text-muted">Or use a sample photo for the demo</p>
                 <div className="flex gap-2.5">
                   {SAMPLE_PHOTOS.map((p) => (
-                    <button key={p} onClick={() => setPhoto(p)} className={cn("cursor-pointer rounded-full ring-2 ring-offset-2 transition", photo === p ? "ring-teal-brand" : "ring-transparent hover:ring-teal-brand/40")}>
+                    <button key={p} onClick={() => setPhoto(p)} className={cn("cursor-pointer rounded-full ring-2 ring-offset-2 transition", photo === p ? "ring-violet" : "ring-transparent hover:ring-violet/40")}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={p} alt="Sample doctor" className="size-14 rounded-full object-cover" />
                     </button>
@@ -234,7 +232,7 @@ function Onboarding() {
             {s.key === "name" && (
               <label className="block">
                 <span className="text-xs font-semibold text-muted">Full name</span>
-                <div className="mt-1 flex h-14 items-center rounded-2xl border border-line bg-white px-4 focus-within:border-teal-brand focus-within:ring-4 focus-within:ring-teal-brand/10">
+                <div className="mt-1 flex h-14 items-center rounded-2xl border border-line bg-white px-4 focus-within:border-violet focus-within:ring-4 focus-within:ring-violet/10">
                   <span className="mr-1 font-semibold text-muted">Dr</span>
                   <input autoFocus value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && s.ok && go(step + 1)} className="h-full flex-1 bg-transparent text-lg font-semibold outline-none" />
                 </div>
@@ -246,7 +244,7 @@ function Onboarding() {
                 {SPECIALTIES.map((sp) => {
                   const on = specs.includes(sp);
                   return (
-                    <motion.button whileTap={{ scale: 0.94 }} key={sp} onClick={() => setSpecs(on ? specs.filter((x) => x !== sp) : [...specs, sp])} className={cn("inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-4 text-[15px] font-semibold ring-1 transition", on ? "btn-grad ring-transparent" : "bg-white ring-line hover:ring-teal-brand/40")}>
+                    <motion.button whileTap={{ scale: 0.94 }} key={sp} onClick={() => setSpecs(on ? specs.filter((x) => x !== sp) : [...specs, sp])} className={cn("inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-4 text-[15px] font-semibold ring-1 transition", on ? "btn-grad ring-transparent" : "bg-white ring-line hover:ring-violet/40")}>
                       {on && <Check className="size-4" strokeWidth={3} />} {sp}
                       {on && specs[0] === sp && <span className="ml-1 rounded-full bg-white/25 px-1.5 text-[10px]">Main</span>}
                     </motion.button>
@@ -257,40 +255,40 @@ function Onboarding() {
 
             {s.key === "town" && (
               <div className="space-y-5">
-                <button onClick={locate} disabled={locating} className="flex w-full cursor-pointer items-center gap-3 rounded-2xl bg-gradient-to-br from-[#f0fdfa] to-[#eff6ff] p-4 text-left ring-1 ring-teal-brand/20 transition hover:ring-teal-brand/50">
-                  <span className="relative flex size-11 shrink-0 items-center justify-center rounded-full bg-teal-brand text-white">
-                    {!locating && located && <span className="absolute inset-0 animate-ping rounded-full bg-teal-brand/40" />}
+                <button onClick={locate} disabled={locating} className="flex w-full cursor-pointer items-center gap-3 rounded-2xl bg-lavender-mist p-4 text-left ring-1 ring-violet/20 transition hover:ring-violet/50">
+                  <span className="relative flex size-11 shrink-0 items-center justify-center rounded-full bg-violet text-white">
+                    {!locating && located && <span className="absolute inset-0 animate-ping rounded-full bg-violet/40" />}
                     {locating ? <Loader2 className="size-5 animate-spin" /> : <Navigation className="size-5" />}
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block font-bold">{located ? `Near ${located.town}` : "Use my live location"}</span>
                     <span className="block text-[13px] text-muted">{located ? `${located.km} km away · picked for you` : "Finds the nearest town. Only shared while you're open to shifts."}</span>
                   </span>
-                  {located && <Check className="size-5 text-teal-brand" strokeWidth={3} />}
+                  {located && <Check className="size-5 text-violet-ink" strokeWidth={3} />}
                 </button>
                 <p className="text-center text-[12px] font-semibold text-muted">or pick a town</p>
                 <div className="grid grid-cols-2 gap-2">
                   {TOWNS.map((t) => (
-                    <motion.button whileTap={{ scale: 0.96 }} key={t.town} onClick={() => setTown(t.town)} className={cn("flex h-14 cursor-pointer items-center justify-center gap-1.5 rounded-2xl text-[15px] font-semibold ring-1 transition", town === t.town ? "btn-grad ring-transparent" : "bg-white ring-line hover:ring-teal-brand/40")}>
+                    <motion.button whileTap={{ scale: 0.96 }} key={t.town} onClick={() => setTown(t.town)} className={cn("flex h-14 cursor-pointer items-center justify-center gap-1.5 rounded-2xl text-[15px] font-semibold ring-1 transition", town === t.town ? "btn-grad ring-transparent" : "bg-white ring-line hover:ring-violet/40")}>
                       <MapPin className="size-4" /> {t.town}
                     </motion.button>
                   ))}
                 </div>
                 <label className="block rounded-2xl bg-slate-50 p-4">
-                  <span className="flex justify-between text-sm font-semibold">Happy to travel up to <span className="text-teal-brand">{maxKm} km</span></span>
-                  <input type="range" min={50} max={1000} step={50} value={maxKm} onChange={(e) => setMaxKm(Number(e.target.value))} className="mt-3 w-full accent-teal-700" />
+                  <span className="flex justify-between text-sm font-semibold">Happy to travel up to <span className="text-violet-ink">{maxKm} km</span></span>
+                  <input type="range" min={50} max={1000} step={50} value={maxKm} onChange={(e) => setMaxKm(Number(e.target.value))} className="mt-3 w-full accent-violet" />
                 </label>
               </div>
             )}
 
             {s.key === "open" && (
               <div className="space-y-4">
-                <div className="flex items-center gap-4 rounded-3xl bg-gradient-to-br from-[#f0fdfa] to-[#eff6ff] p-4 ring-1 ring-teal-brand/10">
+                <div className="flex items-center gap-4 rounded-3xl bg-lavender-mist p-4 ring-1 ring-violet/10">
                   <Avatar name={full} initials={initials} hue={hue} photo={photo} size={84} open={open} />
                   <div className="min-w-0">
                     <p className="truncate text-[17px] font-bold">{full}</p>
                     <p className="truncate text-[13.5px] text-muted">{headline}</p>
-                    <p className="mt-1 text-[12.5px] font-semibold text-teal-brand">{open ? "Visible to hospitals" : "Hidden"}</p>
+                    <p className="mt-1 text-[12.5px] font-semibold text-violet-ink">{open ? "Visible to hospitals" : "Hidden"}</p>
                   </div>
                 </div>
                 <div className="flex items-center justify-between rounded-2xl border border-line p-4">
@@ -305,8 +303,8 @@ function Onboarding() {
 
             {s.key === "about" && (
               <div className="space-y-3">
-                <input value={years} onChange={(e) => setYears(e.target.value.replace(/\D/g, ""))} inputMode="numeric" placeholder="Years of experience" className="h-12 w-full rounded-2xl border border-line bg-white px-4 font-medium outline-none focus:border-teal-brand" />
-                <textarea value={bio} onChange={(e) => setBio(e.target.value)} rows={5} placeholder="e.g. Emergency doctor who loves small-town EDs. Happy to cover weekends anywhere west of the Divide." className="w-full rounded-2xl border border-line bg-white p-4 font-medium outline-none focus:border-teal-brand" />
+                <input value={years} onChange={(e) => setYears(e.target.value.replace(/\D/g, ""))} inputMode="numeric" placeholder="Years of experience" className="h-12 w-full rounded-2xl border border-line bg-white px-4 font-medium outline-none focus:border-violet" />
+                <textarea value={bio} onChange={(e) => setBio(e.target.value)} rows={5} placeholder="e.g. Emergency doctor who loves small-town EDs. Happy to cover weekends anywhere west of the Divide." className="w-full rounded-2xl border border-line bg-white p-4 font-medium outline-none focus:border-violet" />
               </div>
             )}
           </div>
@@ -331,12 +329,12 @@ function Celebrate({ doctor }: { doctor: Doctor }) {
   const router = useRouter();
   const bits = Array.from({ length: 28 });
   return (
-    <div className="relative flex min-h-full flex-col items-center overflow-hidden bg-gradient-to-b from-[#ecfeff] via-white to-white px-6 pt-20 pb-8 text-center">
+    <div className="relative flex min-h-full flex-col items-center overflow-hidden bg-lavender-mist px-6 pt-20 pb-8 text-center">
       {bits.map((_, i) => (
         <motion.span
           key={i}
           className="absolute top-24 size-2 rounded-sm"
-          style={{ left: "50%", background: ["#14b8a6", "#0ea5e9", "#f59e0b", "#6366f1", "#10b981"][i % 5] }}
+          style={{ left: "50%", background: ["#F2896A", "#6F52E6", "#A78BFA", "#E4D8FB", "#FBECE4"][i % 5] }}
           initial={{ x: 0, y: 0, opacity: 1, rotate: 0 }}
           animate={{ x: (Math.cos((i / bits.length) * Math.PI * 2) * (90 + (i % 4) * 30)), y: Math.sin((i / bits.length) * Math.PI * 2) * (70 + (i % 3) * 30) + 140, opacity: 0, rotate: 360 }}
           transition={{ duration: 1.6, ease: "easeOut", delay: 0.2 }}
@@ -346,7 +344,7 @@ function Celebrate({ doctor }: { doctor: Doctor }) {
         <Avatar name={doctor.name} initials={doctor.initials} hue={doctor.hue} photo={doctor.photo} size={150} open={doctor.available} />
       </motion.div>
       <motion.h1 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="mt-6 text-[30px] leading-tight font-bold tracking-tightest">
-        Welcome, <span className="text-acc">{doctor.name}</span>
+        Welcome, <span className="text-smile">{doctor.name}</span>
       </motion.h1>
       <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.45 }} className="mt-2 text-[15px] text-muted">
         Your Satchel is ready. Add your Ahpra registration next. It takes 20 seconds and AI reads it for you.
@@ -354,10 +352,10 @@ function Celebrate({ doctor }: { doctor: Doctor }) {
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }} className="mt-8 w-full space-y-2.5">
         {["Photo and name", "Specialties and location", doctor.available ? "Open to shifts" : "Hidden for now"].map((t) => (
           <p key={t} className="lg flex items-center gap-2.5 p-3 text-left text-[14.5px] font-semibold ring-1 ring-black/5">
-            <span className="flex size-6 items-center justify-center rounded-full bg-teal-brand text-white"><Check className="size-3.5" strokeWidth={3} /></span> {t}
+            <span className="flex size-6 items-center justify-center rounded-full bg-violet text-white"><Check className="size-3.5" strokeWidth={3} /></span> {t}
           </p>
         ))}
-        <p className="flex items-center gap-2.5 rounded-2xl border border-dashed border-teal-brand/40 bg-teal-mist/50 p-3 text-left text-[14.5px] font-semibold text-teal-brand">
+        <p className="flex items-center gap-2.5 rounded-2xl border border-dashed border-violet/40 bg-lavender-mist/50 p-3 text-left text-[14.5px] font-semibold text-violet-ink">
           <Sparkles className="size-5" /> Next: Ahpra registration
         </p>
       </motion.div>

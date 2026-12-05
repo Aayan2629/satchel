@@ -62,7 +62,7 @@ export default function MatchPage() {
                 const pair = result?.pairs.find((p) => p.shift.id === s.id);
                 const show = pair && !running;
                 return (
-                  <motion.div layout key={s.id} className={cn("flex items-center gap-3 rounded-2xl border p-3 transition", show ? "border-teal-brand/40 bg-teal-mist/50" : "border-line")}>
+                  <motion.div layout key={s.id} className={cn("flex items-center gap-3 rounded-2xl border p-3 transition", show ? "border-violet/40 bg-lavender-mist/50" : "border-line")}>
                     <Crest name={H(s.hospitalId).name} short={H(s.hospitalId).short} hue={H(s.hospitalId).hue} size={40} />
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold">{H(s.hospitalId).name}</p>
@@ -89,7 +89,7 @@ export default function MatchPage() {
             </div>
             {result && !running && result.pairs.length > 0 && (
               <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-slate-50 p-4">
-                <p className="flex items-center gap-2 text-sm"><ShieldCheck className="size-4 text-teal-brand" /> <span><span className="font-semibold">Stable:</span> no hospital and doctor would both rather swap. {result.proposals} proposals.</span></p>
+                <p className="flex items-center gap-2 text-sm"><ShieldCheck className="size-4 text-violet-ink" /> <span><span className="font-semibold">Stable:</span> no hospital and doctor would both rather swap. {result.proposals} proposals.</span></p>
                 <Button
                   onClick={() => {
                     result.pairs.forEach((p) => sendRequests(p.shift.id, [{ doctorId: p.doctor.id, score: p.score, reason: p.reason }]));
@@ -104,10 +104,10 @@ export default function MatchPage() {
           </Card>
           <Card className="p-5">
             <p className="text-[13px] font-semibold tracking-wide text-muted uppercase">How it works</p>
-            <ol className="mt-3 space-y-2 text-sm text-deep/80">
-              <li><span className="font-semibold text-deep">1.</span> Each shift ranks available doctors by match score (specialty, distance, availability, credentials).</li>
-              <li><span className="font-semibold text-deep">2.</span> Each doctor ranks shifts by pay, travel and hospitals they know, and skips any under their minimum rate.</li>
-              <li><span className="font-semibold text-deep">3.</span> Shifts propose in turn. A doctor holds their best offer so far and can swap up. Nobody is locked in until the end.</li>
+            <ol className="mt-3 space-y-2 text-sm text-night/80">
+              <li><span className="font-semibold text-night">1.</span> Each shift ranks available doctors by match score (specialty, distance, availability, credentials).</li>
+              <li><span className="font-semibold text-night">2.</span> Each doctor ranks shifts by pay, travel and hospitals they know, and skips any under their minimum rate.</li>
+              <li><span className="font-semibold text-night">3.</span> Shifts propose in turn. A doctor holds their best offer so far and can swap up. Nobody is locked in until the end.</li>
             </ol>
           </Card>
         </div>
@@ -121,7 +121,7 @@ export default function MatchPage() {
             <div className="thin-scroll mt-3 max-h-72 space-y-1.5 overflow-y-auto font-mono text-[12.5px]">
               {!result && <p className="font-sans text-sm text-muted">Run matching to watch the proposals happen.</p>}
               {result?.log.slice(0, shown).map((l, i) => (
-                <motion.p key={i} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} className={cn("rounded-lg px-2 py-1", l.includes("held") ? "bg-emerald-50 text-emerald-800" : l.includes("swaps") ? "bg-teal-mist text-teal-brand" : "bg-slate-50 text-slate-500")}>
+                <motion.p key={i} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} className={cn("rounded-lg px-2 py-1", l.includes("held") ? "bg-ok-fill text-ok" : l.includes("swaps") ? "bg-lavender-mist text-violet-ink" : "bg-slate-50 text-slate-500")}>
                   {l}
                 </motion.p>
               ))}

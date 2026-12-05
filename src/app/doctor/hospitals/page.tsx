@@ -16,9 +16,9 @@ export default function HospitalsPage() {
 
   const status = (hid: string) => {
     const c = checklists.find((x) => x.doctorId === doctor.id && x.hospitalId === hid);
-    if (c?.approved || (!c && doctor.workedAt.includes(hid))) return { label: "Approved", cls: "bg-emerald-50 text-emerald-700", Icon: Check };
-    if (c?.submitted) return { label: "Waiting for approval", cls: "bg-amber-50 text-amber-700", Icon: Clock };
-    return { label: "Checklist to finish", cls: "bg-teal-mist text-teal-brand", Icon: Clock };
+    if (c?.approved || (!c && doctor.workedAt.includes(hid))) return { label: "Approved", cls: "bg-ok-fill text-ok", Icon: Check };
+    if (c?.submitted) return { label: "Waiting for approval", cls: "bg-warn-fill text-warn", Icon: Clock };
+    return { label: "Checklist to finish", cls: "bg-lavender-mist text-violet-ink", Icon: Clock };
   };
 
   return (

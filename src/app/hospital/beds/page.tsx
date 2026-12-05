@@ -30,7 +30,7 @@ export default function BedsPage() {
                   <p className="text-lg font-bold tracking-tight">{w.name}</p>
                   <p className="text-sm text-muted">{w.bedType} beds</p>
                 </div>
-                <span className={cn("rounded-full px-2.5 py-1 text-xs font-bold", w.free === 0 ? "bg-red-50 text-red-700" : pct < 0.25 ? "bg-amber-50 text-amber-700" : "bg-emerald-50 text-emerald-700")}>{w.free === 0 ? "Full" : pct < 0.25 ? "Nearly full" : "Space"}</span>
+                <span className={cn("rounded-full px-2.5 py-1 text-xs font-bold", w.free === 0 ? "bg-bad-fill text-bad" : pct < 0.25 ? "bg-warn-fill text-warn" : "bg-ok-fill text-ok")}>{w.free === 0 ? "Full" : pct < 0.25 ? "Nearly full" : "Space"}</span>
               </div>
               <div className="mt-5 flex items-end gap-2">
                 <AnimatePresence mode="popLayout">
@@ -42,14 +42,14 @@ export default function BedsPage() {
               </div>
               <div className="mt-3 flex flex-wrap gap-1">
                 {Array.from({ length: w.total }).map((_, i) => (
-                  <span key={i} className={cn("h-3 w-3 rounded-[3px] transition-colors", i < w.total - w.free ? "bg-slate-300" : "bg-emerald-500")} />
+                  <span key={i} className={cn("h-3 w-3 rounded-[3px] transition-colors", i < w.total - w.free ? "bg-slate-300" : "bg-ok")} />
                 ))}
               </div>
               <div className="mt-5 flex gap-2">
                 <button onClick={() => adjustWard(w.id, -1)} disabled={w.free === 0} aria-label={`${w.name}: one bed taken`} className="flex h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-slate-100 font-semibold transition hover:bg-slate-200 active:scale-95 disabled:opacity-40">
                   <Minus className="size-4" /> Taken
                 </button>
-                <button onClick={() => adjustWard(w.id, 1)} disabled={w.free === w.total} aria-label={`${w.name}: one bed free`} className="flex h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-teal-brand font-semibold text-white transition hover:bg-[#0c625b] active:scale-95 disabled:opacity-40">
+                <button onClick={() => adjustWard(w.id, 1)} disabled={w.free === w.total} aria-label={`${w.name}: one bed free`} className="flex h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-violet font-semibold text-white transition hover:bg-[#0c625b] active:scale-95 disabled:opacity-40">
                   <Plus className="size-4" /> Freed
                 </button>
               </div>
@@ -60,7 +60,7 @@ export default function BedsPage() {
 
       <Card className="overflow-x-auto">
         <div className="flex items-center gap-2 px-5 pt-5">
-          <BedDouble className="size-5 text-teal-brand" />
+          <BedDouble className="size-5 text-violet-ink" />
           <p className="text-lg font-bold tracking-tight">Free beds nearby</p>
         </div>
         <table className="mt-3 w-full min-w-[640px] text-sm">
@@ -76,14 +76,14 @@ export default function BedsPage() {
           <tbody>
             {nearby.map((x) => (
               <tr key={x.id} className="border-b border-line last:border-0">
-                <td className="px-5 py-3 font-semibold"><span className="inline-flex items-center gap-2.5"><Crest name={x.name} short={x.short} hue={x.hue} size={30} />{x.name}</span>{x.id === h.referralId && <span className="ml-1.5 rounded-full bg-teal-mist px-2 py-0.5 text-[10px] font-bold text-teal-brand">Referral</span>}</td>
+                <td className="px-5 py-3 font-semibold"><span className="inline-flex items-center gap-2.5"><Crest name={x.name} short={x.short} hue={x.hue} size={30} />{x.name}</span>{x.id === h.referralId && <span className="ml-1.5 rounded-full bg-lavender-mist px-2 py-0.5 text-[10px] font-bold text-violet-ink">Referral</span>}</td>
                 <td className="px-3 py-3 text-muted">{km(h, x)} km</td>
                 {types.map((t) => {
                   const ws = wards.filter((w) => w.hospitalId === x.id && w.bedType === t);
                   const free = ws.reduce((a, w) => a + w.free, 0);
                   return (
                     <td key={t} className="px-3 py-3 text-center">
-                      {ws.length === 0 ? <span className="text-slate-300">·</span> : <span className={cn("inline-flex min-w-8 justify-center rounded-full px-2 py-0.5 font-bold", free ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700")}>{free}</span>}
+                      {ws.length === 0 ? <span className="text-slate-300">·</span> : <span className={cn("inline-flex min-w-8 justify-center rounded-full px-2 py-0.5 font-bold", free ? "bg-ok-fill text-ok" : "bg-bad-fill text-bad")}>{free}</span>}
                     </td>
                   );
                 })}
@@ -94,9 +94,9 @@ export default function BedsPage() {
       </Card>
 
       <div className="flex items-start gap-3 rounded-card border border-dashed border-line bg-white/60 p-5 text-sm">
-        <Plug className="mt-0.5 size-5 shrink-0 text-teal-brand" />
+        <Plug className="mt-0.5 size-5 shrink-0 text-violet-ink" />
         <p className="text-muted">
-          <span className="font-semibold text-deep">Later: no manual counting.</span> Satchel can read bed counts from the systems hospitals already use, like the Patient Flow Portal in NSW, SystemView in Queensland, Kyra Flow, Alcidion or TeleTracking, following the IHE Bed Management profile. We only need counts per ward, never patient details.
+          <span className="font-semibold text-night">Later: no manual counting.</span> Satchel can read bed counts from the systems hospitals already use, like the Patient Flow Portal in NSW, SystemView in Queensland, Kyra Flow, Alcidion or TeleTracking, following the IHE Bed Management profile. We only need counts per ward, never patient details.
         </p>
       </div>
     </div>

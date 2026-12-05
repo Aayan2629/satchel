@@ -16,7 +16,7 @@ export function ShiftForm({ open, onClose, onCreated }: { open: boolean; onClose
   const [rate, setRate] = useState(200);
   const [reason, setReason] = useState("");
   const [urgent, setUrgent] = useState(false);
-  const input = "mt-1 h-11 w-full rounded-xl border border-line bg-white px-3 font-medium outline-none focus:border-teal-brand focus:ring-4 focus:ring-teal-brand/10";
+  const input = "mt-1 h-11 w-full rounded-xl border border-line bg-white px-3 font-medium outline-none focus:border-violet focus:ring-4 focus:ring-violet/10";
   return (
     <Sheet open={open} onClose={onClose} variant="dialog" title="New shift">
       <div className="space-y-3">
@@ -48,7 +48,7 @@ export function ShiftForm({ open, onClose, onCreated }: { open: boolean; onClose
         </label>
         <label className="block">
           <span className="text-xs font-semibold text-muted">Reason (doctors see this)</span>
-          <textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={2} placeholder="e.g. Weekend ED cover, our usual doctor is on leave" className="mt-1 w-full rounded-xl border border-line p-3 font-medium outline-none focus:border-teal-brand" />
+          <textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={2} placeholder="e.g. Weekend ED cover, our usual doctor is on leave" className="mt-1 w-full rounded-xl border border-line p-3 font-medium outline-none focus:border-violet" />
         </label>
         <div className="flex items-center justify-between rounded-2xl bg-slate-50 p-3">
           <div>

@@ -36,11 +36,11 @@ export default function OnboardingPage() {
   const cur = rows.find((r) => r.c.id === open);
 
   const tone: Record<Status, string> = {
-    Ready: "bg-emerald-50 text-emerald-700",
-    Flagged: "bg-amber-50 text-amber-700",
-    "Missing items": "bg-red-50 text-red-700",
+    Ready: "bg-ok-fill text-ok",
+    Flagged: "bg-warn-fill text-warn",
+    "Missing items": "bg-bad-fill text-bad",
     "In progress": "bg-slate-100 text-slate-600",
-    Approved: "bg-teal-brand text-white",
+    Approved: "bg-violet text-white",
   };
 
   return (
@@ -52,7 +52,7 @@ export default function OnboardingPage() {
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {(["Ready", "Flagged", "Missing items", "Approved"] as Status[]).map((s) => (
-          <button key={s} onClick={() => setFilter(filter === s ? "All" : s)} className={cn("cursor-pointer rounded-card border bg-white p-4 text-left shadow-soft transition", filter === s ? "border-teal-brand ring-4 ring-teal-brand/10" : "border-line")}>
+          <button key={s} onClick={() => setFilter(filter === s ? "All" : s)} className={cn("cursor-pointer rounded-card border bg-white p-4 text-left shadow-soft transition", filter === s ? "border-violet ring-4 ring-violet/10" : "border-line")}>
             <p className="text-sm font-semibold text-muted">{s}</p>
             <p className="mt-1 text-3xl font-bold tracking-tightest">{counts(s)}</p>
           </button>
@@ -133,12 +133,12 @@ function Pack({ row, onApprove }: { row: { c: Checklist; d: Doctor; items: Retur
       </div>
       {bad.length > 0 && (
         <div>
-          <p className="mb-2 text-[13px] font-semibold tracking-wide text-amber-700 uppercase">Needs your review</p>
+          <p className="mb-2 text-[13px] font-semibold tracking-wide text-warn uppercase">Needs your review</p>
           <div className="space-y-2">
             {bad.map((i) => (
-              <div key={i.type.id} className="flex items-center justify-between rounded-2xl bg-amber-50 p-3 ring-1 ring-amber-200">
+              <div key={i.type.id} className="flex items-center justify-between rounded-2xl bg-warn-fill p-3 ring-1 ring-warn/25">
                 <span className="flex items-center gap-2.5 text-sm font-semibold"><IssuerTile typeId={i.type.id} issuer={i.doc?.issuer} size={30} /> {i.type.name}</span>
-                <span className="text-xs font-semibold text-amber-800">{i.state === "missing" ? "Missing" : i.state === "expired" ? "Expired" : `Expires ${fmtDate(i.doc!.expiry!)}, before the shift ends`}</span>
+                <span className="text-xs font-semibold text-warn">{i.state === "missing" ? "Missing" : i.state === "expired" ? "Expired" : `Expires ${fmtDate(i.doc!.expiry!)}, before the shift ends`}</span>
               </div>
             ))}
           </div>
@@ -150,19 +150,19 @@ function Pack({ row, onApprove }: { row: { c: Checklist; d: Doctor; items: Retur
         <div className="overflow-hidden rounded-2xl border border-line">
           {ok.map((i) => (
             <div key={i.type.id} className="flex items-center justify-between border-b border-line px-4 py-2.5 text-sm last:border-0">
-              <span className="flex items-center gap-2.5"><IssuerTile typeId={i.type.id} issuer={i.doc?.issuer} size={28} /> {i.type.name} <Check className="size-3.5 text-emerald-600" strokeWidth={3} /></span>
+              <span className="flex items-center gap-2.5"><IssuerTile typeId={i.type.id} issuer={i.doc?.issuer} size={28} /> {i.type.name} <Check className="size-3.5 text-ok" strokeWidth={3} /></span>
               {i.state === "expiring" ? <StatusBadge status="expiring" small /> : <span className="text-xs text-muted">{i.doc?.expiry ? `to ${fmtDate(i.doc.expiry, { month: "short", year: "numeric" })}` : "On file"}</span>}
             </div>
           ))}
         </div>
       </div>
-      <p className="flex items-center gap-2 text-sm"><BookOpen className="size-4 text-teal-brand" /> {row.read} of {row.mustRead} required protocols read and acknowledged</p>
+      <p className="flex items-center gap-2 text-sm"><BookOpen className="size-4 text-violet-ink" /> {row.read} of {row.mustRead} required protocols read and acknowledged</p>
       <div className="rounded-2xl bg-slate-50 p-4 text-sm">
-        <p className="flex items-center gap-2 font-semibold"><ShieldCheck className="size-4 text-teal-brand" /> Human sign-off</p>
+        <p className="flex items-center gap-2 font-semibold"><ShieldCheck className="size-4 text-violet-ink" /> Human sign-off</p>
         <p className="mt-1 text-muted">Approving here records your review. The credentialling committee still makes the final decision.</p>
       </div>
       {c.approved ? (
-        <p className="rounded-2xl bg-emerald-50 p-4 text-center font-semibold text-emerald-700">Approved</p>
+        <p className="rounded-2xl bg-ok-fill p-4 text-center font-semibold text-ok">Approved</p>
       ) : (
         <Button size="lg" className="w-full" disabled={!c.submitted || bad.length > 0} onClick={() => onApprove(c)}>
           <Check className="size-5" /> {!c.submitted ? "Waiting for the doctor to submit" : bad.length ? "Waiting on flagged items" : "Approve"}

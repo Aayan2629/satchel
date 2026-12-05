@@ -33,7 +33,7 @@ export function Sheet({ open, onClose, title, children, variant = "sheet" }: { o
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className={variant === "sheet" ? "absolute inset-0 z-40 bg-deep/40 backdrop-blur-[2px]" : "fixed inset-0 z-40 bg-deep/40 backdrop-blur-[2px]"}
+            className={variant === "sheet" ? "absolute inset-0 z-40 bg-night/40 backdrop-blur-[2px]" : "fixed inset-0 z-40 bg-night/40 backdrop-blur-[2px]"}
           />
           <motion.div
             role="dialog"

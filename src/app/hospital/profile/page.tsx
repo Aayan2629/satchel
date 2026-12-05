@@ -8,7 +8,7 @@ import { DOC_TYPES, SPECIALTIES } from "@/lib/data";
 import { useStore } from "@/lib/store";
 import type { DocCategory } from "@/lib/types";
 
-const input = "mt-1 h-11 w-full rounded-xl border border-line bg-white px-3 font-medium outline-none focus:border-teal-brand focus:ring-4 focus:ring-teal-brand/10";
+const input = "mt-1 h-11 w-full rounded-xl border border-line bg-white px-3 font-medium outline-none focus:border-violet focus:ring-4 focus:ring-violet/10";
 
 export default function HospitalProfile() {
   const { me, hospitals, updateHospital } = useStore();
@@ -38,7 +38,7 @@ export default function HospitalProfile() {
       <Card className="hero-glass flex flex-wrap items-center gap-5 p-6">
         <Crest name={h.name} short={h.short} hue={h.hue} size={84} />
         <div className="min-w-0 flex-1">
-          <p className="text-[12px] font-bold tracking-[0.18em] text-teal-brand uppercase">NSW Health · {h.district} Local Health District</p>
+          <p className="text-[12px] font-bold tracking-[0.18em] text-violet-ink uppercase">NSW Health · {h.district} Local Health District</p>
           <h2 className="mt-1 text-3xl font-bold tracking-tightest">{h.name}</h2>
           <p className="mt-1 text-muted">{h.motto} · {h.type} · {h.emergencyLevel} · {h.beds} beds</p>
         </div>
@@ -46,7 +46,7 @@ export default function HospitalProfile() {
 
       <div className="grid gap-4 md:grid-cols-2">
         <Card className="p-5">
-          <div className="mb-2 flex justify-between text-sm font-semibold"><span>Required</span><span className="text-teal-brand">{required.filter((r) => r.done).length} of {required.length}</span></div>
+          <div className="mb-2 flex justify-between text-sm font-semibold"><span>Required</span><span className="text-violet-ink">{required.filter((r) => r.done).length} of {required.length}</span></div>
           <Progress value={required.filter((r) => r.done).length} max={required.length} />
           <div className="mt-3 flex flex-wrap gap-2">{required.map((r) => <Chip key={r.label} {...r} />)}</div>
         </Card>
@@ -75,7 +75,7 @@ export default function HospitalProfile() {
           {SPECIALTIES.map((s) => {
             const on = h.services.includes(s);
             return (
-              <button key={s} onClick={() => up({ services: on ? h.services.filter((x) => x !== s) : [...h.services, s] })} className={cn("inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold ring-1 transition", on ? "bg-teal-brand text-white ring-teal-brand" : "bg-white ring-line hover:ring-teal-brand/40")}>
+              <button key={s} onClick={() => up({ services: on ? h.services.filter((x) => x !== s) : [...h.services, s] })} className={cn("inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold ring-1 transition", on ? "bg-violet text-white ring-violet" : "bg-white ring-line hover:ring-violet/40")}>
                 {on && <Check className="size-3.5" strokeWidth={3} />} {s}
               </button>
             );
@@ -95,7 +95,7 @@ export default function HospitalProfile() {
                   const on = h.requiredDocs.includes(t.id);
                   return (
                     <label key={t.id} className="flex cursor-pointer items-center gap-3 rounded-xl px-2 py-1.5 hover:bg-slate-50">
-                      <input type="checkbox" checked={on} onChange={() => up({ requiredDocs: on ? h.requiredDocs.filter((x) => x !== t.id) : [...h.requiredDocs, t.id] })} className="size-4 accent-teal-700" />
+                      <input type="checkbox" checked={on} onChange={() => up({ requiredDocs: on ? h.requiredDocs.filter((x) => x !== t.id) : [...h.requiredDocs, t.id] })} className="size-4 accent-violet" />
                       <span className="text-sm font-medium">{t.name}</span>
                     </label>
                   );
@@ -112,18 +112,18 @@ export default function HospitalProfile() {
         <div className="mt-4 divide-y divide-line rounded-2xl border border-line">
           {h.protocols.map((p) => (
             <div key={p.id} className="flex items-center gap-3 px-4 py-3">
-              <BookOpen className="size-4 text-teal-brand" />
+              <BookOpen className="size-4 text-violet-ink" />
               <span className="flex-1 text-sm font-semibold">{p.title}</span>
               <span className="text-xs text-muted">Must read</span>
               <Switch checked={p.mustRead} onChange={(v) => up({ protocols: h.protocols.map((x) => (x.id === p.id ? { ...x, mustRead: v } : x)) })} label={`${p.title} must read`} />
-              <button onClick={() => up({ protocols: h.protocols.filter((x) => x.id !== p.id) })} aria-label={`Remove ${p.title}`} className="flex size-9 cursor-pointer items-center justify-center rounded-full text-slate-400 hover:bg-red-50 hover:text-red-600"><Trash2 className="size-4" /></button>
+              <button onClick={() => up({ protocols: h.protocols.filter((x) => x.id !== p.id) })} aria-label={`Remove ${p.title}`} className="flex size-9 cursor-pointer items-center justify-center rounded-full text-slate-400 hover:bg-bad-fill hover:text-bad"><Trash2 className="size-4" /></button>
             </div>
           ))}
         </div>
         <div className="mt-4 grid gap-3 rounded-2xl bg-slate-50 p-4 md:grid-cols-[1fr_auto]">
           <div className="space-y-2">
             <input value={newP.title} onChange={(e) => setNewP({ ...newP, title: e.target.value })} placeholder="Protocol title" className={input + " mt-0"} />
-            <textarea value={newP.text} onChange={(e) => setNewP({ ...newP, text: e.target.value })} rows={3} placeholder="Paste the protocol text, or upload the PDF" className="w-full rounded-xl border border-line bg-white p-3 font-medium outline-none focus:border-teal-brand" />
+            <textarea value={newP.text} onChange={(e) => setNewP({ ...newP, text: e.target.value })} rows={3} placeholder="Paste the protocol text, or upload the PDF" className="w-full rounded-xl border border-line bg-white p-3 font-medium outline-none focus:border-violet" />
           </div>
           <div className="flex flex-col gap-2">
             <label className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-white px-4 text-sm font-semibold ring-1 ring-line hover:bg-slate-100">
@@ -162,7 +162,7 @@ export default function HospitalProfile() {
 
 function Chip({ label, done }: { label: string; done: boolean }) {
   return (
-    <span className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold", done ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500")}>
+    <span className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold", done ? "bg-ok-fill text-ok" : "bg-slate-100 text-slate-500")}>
       {done && <Check className="size-3" strokeWidth={3} />} {label}
     </span>
   );

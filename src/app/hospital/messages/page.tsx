@@ -30,8 +30,8 @@ export default function HospitalMessages() {
         </label>
         <div className="mt-3 flex gap-1.5">
           {FILTERS.map((f) => (
-            <button key={f} onClick={() => setFilter(f)} className={cn("relative cursor-pointer rounded-full px-3 py-1.5 text-[12.5px] font-semibold", filter === f ? "text-white" : "text-muted hover:text-deep")}>
-              {filter === f && <motion.span layoutId="hmsg-filter" className="absolute inset-0 rounded-full bg-deep" />}
+            <button key={f} onClick={() => setFilter(f)} className={cn("relative cursor-pointer rounded-full px-3 py-1.5 text-[12.5px] font-semibold", filter === f ? "text-white" : "text-muted hover:text-night")}>
+              {filter === f && <motion.span layoutId="hmsg-filter" className="absolute inset-0 rounded-full bg-night" />}
               <span className="relative">{f}</span>
             </button>
           ))}
@@ -42,11 +42,11 @@ export default function HospitalMessages() {
             const last = t.messages[t.messages.length - 1];
             return (
               <li key={t.id}>
-                <button onClick={() => setPicked(t.id)} className={cn("flex w-full cursor-pointer items-center gap-3 rounded-2xl p-2.5 text-left transition", open?.id === t.id ? "bg-teal-mist" : "hover:bg-white/70")}>
+                <button onClick={() => setPicked(t.id)} className={cn("flex w-full cursor-pointer items-center gap-3 rounded-2xl p-2.5 text-left transition", open?.id === t.id ? "bg-lavender-mist" : "hover:bg-white/70")}>
                   <ThreadFace thread={t} side="hospital" size={44} />
                   <span className="min-w-0 flex-1">
                     <span className="flex justify-between gap-2"><span className={cn("truncate text-[14.5px]", t.unreadHospital ? "font-bold" : "font-semibold")}>{threadName(t, "hospital", hospitals, doctors)}</span><span className="text-[11px] text-muted">{timeAgo(t.updatedAt)}</span></span>
-                    <span className="flex justify-between gap-2"><span className={cn("truncate text-[13px]", t.unreadHospital ? "font-semibold text-deep" : "text-muted")}>{last?.from === "hospital" ? "You: " : ""}{lastLine(last)}</span>{t.unreadHospital > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-teal-brand px-1.5 text-[11px] font-bold text-white">{t.unreadHospital}</span>}</span>
+                    <span className="flex justify-between gap-2"><span className={cn("truncate text-[13px]", t.unreadHospital ? "font-semibold text-night" : "text-muted")}>{last?.from === "hospital" ? "You: " : ""}{lastLine(last)}</span>{t.unreadHospital > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-violet px-1.5 text-[11px] font-bold text-white">{t.unreadHospital}</span>}</span>
                   </span>
                 </button>
               </li>
