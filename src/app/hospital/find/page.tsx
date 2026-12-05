@@ -43,7 +43,7 @@ export default function FindDoctor() {
   const reqFor = (docId: string) => requests.find((r) => r.shiftId === shift?.id && r.doctorId === docId);
 
   const pins = [
-    { id: h.id, lat: h.lat, lng: h.lng, label: h.name, kind: "hospital" as const },
+    { id: h.id, lat: h.lat, lng: h.lng, label: h.name, kind: "hospital" as const, home: true },
     ...results.map((r) => ({ id: r.doctor.id, lat: r.doctor.lat, lng: r.doctor.lng, label: `${r.doctor.name} · ${r.score}`, initials: r.doctor.initials, hue: r.doctor.hue, photo: r.doctor.photo, score: r.score, kind: "doctor" as const, active: selected === r.doctor.id })),
   ];
 
