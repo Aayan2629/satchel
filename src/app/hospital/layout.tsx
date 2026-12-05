@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Ambulance, ArrowRight, BedDouble, Building2, ClipboardCheck, LayoutGrid, LogOut, Mail, Network, Plus, RotateCcw, Search, Send, Smartphone, UserRound } from "lucide-react";
+import { Ambulance, ArrowRight, BedDouble, Building2, ClipboardCheck, LayoutGrid, LogOut, Mail, Plus, RotateCcw, Search, Send, Smartphone, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -19,7 +19,6 @@ const NAV = [
   { href: "/hospital/beds", label: "Bed board", Icon: BedDouble },
   { href: "/hospital/transfers", label: "Transfers", Icon: Ambulance },
   { href: "/hospital/messages", label: "Emails", Icon: Mail },
-  { href: "/hospital/match", label: "Match the week", Icon: Network },
   { href: "/hospital/profile", label: "Hospital profile", Icon: Building2 },
 ];
 
