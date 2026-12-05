@@ -51,6 +51,9 @@ interface State {
 
 const now = () => new Date().toISOString();
 
+// the fields that changed on Dr Ben Carter in v2, so other edits are kept
+const pick = (d: Doctor) => ({ title: d.title, specialty: d.specialty, specialties: d.specialties, bio: d.bio, experience: d.experience, skills: d.skills });
+
 function seed() {
   const doctors = seedDoctors();
   return {
@@ -291,6 +294,21 @@ export const useStore = create<State>()(
         reset: () => set(seed()),
       };
     },
-    { name: "satchel-demo-v7", version: 1 },
+    {
+      name: "satchel-demo-v7",
+      version: 2,
+      // v2: Dr Ben Carter became a medical oncologist, and Orange Hospital lists oncology
+      migrate: (persisted, version) => {
+        const s = persisted as State;
+        if (version < 2) {
+          const fresh = seed();
+          const ben = fresh.doctors.find((d) => d.id === "ben");
+          const orange = fresh.hospitals.find((h) => h.id === "orange");
+          if (ben) s.doctors = s.doctors.map((d) => (d.id === "ben" ? { ...d, ...pick(ben) } : d));
+          if (orange) s.hospitals = s.hospitals.map((h) => (h.id === "orange" ? { ...h, services: orange.services } : h));
+        }
+        return s;
+      },
+    },
   ),
 );

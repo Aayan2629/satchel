@@ -11,6 +11,7 @@ export const SPECIALTIES = [
   "Cardiology",
   "Paediatrics",
   "Haematology",
+  "Medical oncology",
   "Obstetrics",
 ];
 
@@ -152,7 +153,7 @@ export const HOSPITALS: Hospital[] = [
   H({ id: "walgett", hue: 205, motto: "Care for country and community", name: "Walgett Hospital", short: "Walgett", town: "Walgett", lat: -30.02, lng: 148.12, district: "Western NSW", type: "Multipurpose service", beds: 16, services: ["Emergency", "General practice", "Obstetrics"], emergencyLevel: "Level 2 emergency", requiredDocs: ["ahpra", "degree", "indemnity", "cv", "id", "police", "wwcc", "hepb", "child"], training: ["Child protection", "Cultural safety"], referralId: "dubbo", retrieval: "Aeromedical retrieval service" }),
   H({ id: "brokenhill", hue: 8, motto: "Silver City's hospital", name: "Broken Hill Hospital", short: "Broken Hill", town: "Broken Hill", lat: -31.95, lng: 141.47, district: "Far West", type: "Regional hospital", beds: 90, services: ["Emergency", "General medicine", "Radiology", "Anaesthetics", "Paediatrics", "CT scanner", "Intensive care", "General surgery"], emergencyLevel: "Level 4 emergency", requiredDocs: ["ahpra", "degree", "indemnity", "cv", "id", "police", "wwcc", "hepb", "fellowship"], training: ["Hand hygiene", "Fire safety"], referralId: "dubbo", retrieval: "Aeromedical retrieval service" }),
   H({ id: "dubbo", hue: 158, motto: "Western NSW referral centre", name: "Dubbo Base Hospital", short: "Dubbo", town: "Dubbo", lat: -32.25, lng: 148.6, district: "Western NSW", type: "Regional referral hospital", beds: 200, services: ["Emergency", "Cardiology", "Cardiac cath lab", "Radiology", "CT scanner", "Stroke team", "Anaesthetics", "Paediatrics", "Paediatric surgery", "Haematology", "General medicine", "General surgery", "Orthopaedics", "Intensive care"], emergencyLevel: "Level 5 emergency", requiredDocs: ["ahpra", "degree", "indemnity", "cv", "id", "police", "wwcc", "hepb", "fellowship"], training: ["Hand hygiene"], referralId: "orange", retrieval: "Aeromedical retrieval service" }),
-  H({ id: "orange", hue: 222, motto: "Central West referral hospital", name: "Orange Hospital", short: "Orange", town: "Orange", lat: -33.28, lng: 149.1, district: "Western NSW", type: "Regional referral hospital", beds: 180, services: ["Emergency", "Cardiology", "Cardiac cath lab", "Anaesthetics", "Radiology", "CT scanner", "Stroke team", "General medicine", "General surgery", "Orthopaedics", "Intensive care"], emergencyLevel: "Level 5 emergency", requiredDocs: ["ahpra", "degree", "indemnity", "cv", "id", "police", "wwcc", "hepb", "fellowship"], training: ["Hand hygiene"], retrieval: "Aeromedical retrieval service" }),
+  H({ id: "orange", hue: 222, motto: "Central West referral hospital", name: "Orange Hospital", short: "Orange", town: "Orange", lat: -33.28, lng: 149.1, district: "Western NSW", type: "Regional referral hospital", beds: 180, services: ["Emergency", "Cardiology", "Cardiac cath lab", "Anaesthetics", "Radiology", "CT scanner", "Stroke team", "General medicine", "Medical oncology", "General surgery", "Orthopaedics", "Intensive care"], emergencyLevel: "Level 5 emergency", requiredDocs: ["ahpra", "degree", "indemnity", "cv", "id", "police", "wwcc", "hepb", "fellowship"], training: ["Hand hygiene"], retrieval: "Aeromedical retrieval service" }),
 ];
 
 export const WARDS: Ward[] = [
@@ -262,11 +263,11 @@ const DOCTOR_SEED: Seed[] = [
     skills: ["Transfusion medicine", "Anticoagulation", "Telehealth"],
   },
   {
-    id: "ben", name: "Dr Ben Carter", title: "General Physician · Central West", specialty: "General medicine", specialties: ["General medicine", "Emergency"], years: 7, town: "Orange", lat: -33.3, lng: 149.07, available: true,
-    bio: "General physician who also picks up ED shifts. Likes rural rotations.", ahpra: "MED0001122334", hue: 190, img: "1758691463582-11aea602cd4a", cover: COVERS[0], workedAt: ["orange"], trainingDone: ["orange"], minRate: 185, maxKm: 600, freeDays: [3, 4, 5, 9],
-    experience: [{ org: "Orange Hospital", hospitalId: "orange", role: "Advanced Trainee, General Medicine", from: "2022", place: "Orange, NSW" }],
+    id: "ben", name: "Dr Ben Carter", title: "Medical Oncologist · Central West cancer outreach", specialty: "Medical oncology", specialties: ["Medical oncology", "General medicine"], years: 7, town: "Orange", lat: -33.3, lng: 149.07, available: true,
+    bio: "Medical oncologist running chemotherapy clinics and telehealth follow-up for rural patients across the Central West.", ahpra: "MED0001122334", hue: 190, img: "1758691463582-11aea602cd4a", cover: COVERS[0], workedAt: ["orange"], trainingDone: ["orange"], minRate: 185, maxKm: 600, freeDays: [3, 4, 5, 9],
+    experience: [{ org: "Orange Hospital", hospitalId: "orange", role: "Staff Specialist, Medical Oncology", from: "2022", place: "Orange, NSW" }],
     education: [{ school: "University of Sydney", degree: "MD", years: "2013 – 2017" }],
-    skills: ["General medicine", "Emergency", "Sepsis"],
+    skills: ["Chemotherapy", "Immunotherapy", "Oncological emergencies"],
   },
   {
     id: "grace", name: "Dr Grace Mensah", title: "Emergency Physician · Locum, open to remote", specialty: "Emergency", specialties: ["Emergency"], years: 6, town: "Sydney", lat: -33.87, lng: 151.21, available: true,
