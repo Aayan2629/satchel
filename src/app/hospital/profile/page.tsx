@@ -133,7 +133,7 @@ export default function HospitalProfile() {
             <Button
               disabled={!newP.title || !newP.text}
               onClick={() => {
-                up({ protocols: [...h.protocols, { id: `p-${Date.now()}`, title: `${h.town}: ${newP.title}`, mustRead: newP.mustRead, pages: newP.text.split(/\n\s*\n/).map((t, i) => ({ page: i + 1, text: t.trim() })) }] });
+                up({ protocols: [...h.protocols, { id: `p-${Date.now()}`, title: newP.title.trim(), mustRead: newP.mustRead, pages: newP.text.split(/\n\s*\n/).map((t, i) => ({ page: i + 1, text: t.trim() })) }] });
                 setNewP({ title: "", text: "", mustRead: false });
                 toast("Protocol added and searchable");
               }}

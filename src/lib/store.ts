@@ -408,13 +408,14 @@ export const useStore = create<State>()(
     },
     {
       name: "satchel-demo-v8",
-      version: 7,
+      version: 8,
       // v2: Dr Ben Carter became a medical oncologist, and Orange Hospital lists oncology
       // v3: Bourke's request to Sam for its weekend ED shift
       // v4: Sam lives in North Bourke, close to Bourke District Hospital
       // v5: Sarah, Aisha, Amara and Arjun live near Bourke too
       // v6: a transfer out of Bourke and one coming in from Cobar
       // v7: Broken Hill and Cobar also ask Sam for shifts
+      // v8: protocol titles no longer start with the town name
       migrate: (persisted, version) => {
         const s = persisted as State;
         if (version < 2) {
@@ -444,6 +445,9 @@ export const useStore = create<State>()(
               return { ...r, score: m.score, reason: m.reason };
             });
           }
+        }
+        if (version < 8) {
+          s.hospitals = s.hospitals.map((h) => ({ ...h, protocols: h.protocols.map((p) => (p.title.startsWith(`${h.town}: `) ? { ...p, title: p.title.slice(h.town.length + 2) } : p)) }));
         }
         if (version < 7) s.requests = [...s.requests, ...moreRequests(s.doctors, s.documents, s.shifts, s.hospitals, s.requests)];
         if (version < 5) {
