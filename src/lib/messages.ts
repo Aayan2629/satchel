@@ -54,15 +54,15 @@ export function seedThreads(): Thread[] {
   const t = (minsAgo: number) => new Date(Date.now() - minsAgo * 60000).toISOString();
   return [
     {
-      id: "th-walgett", kind: "general", doctorId: "priya", hospitalId: "walgett", title: "Walgett Hospital",
+      id: "th-walgett", kind: "general", doctorId: "sam", hospitalId: "walgett", title: "Walgett Hospital",
       messages: [
-        msg("hospital", "Hi Priya, your Walgett pack is still valid until March.", undefined, 190),
+        msg("hospital", "Hi Sam, your Walgett pack is still valid until March.", undefined, 190),
         msg("hospital", "Want first pick of the Christmas roster? We're short on 26 and 27 Dec.", undefined, 188),
       ],
       unreadDoctor: 2, unreadHospital: 0, updatedAt: t(188),
     },
     {
-      id: "th-cobar", kind: "general", doctorId: "priya", hospitalId: "cobar", title: "Cobar District Hospital",
+      id: "th-cobar", kind: "general", doctorId: "sam", hospitalId: "cobar", title: "Cobar District Hospital",
       messages: [
         msg("hospital", "Thanks again for covering last weekend. The team loved having you back.", undefined, 2900),
         msg("doctor", "Anytime! Happy to come back in January.", undefined, 2880),

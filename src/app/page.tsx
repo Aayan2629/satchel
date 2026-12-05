@@ -129,9 +129,9 @@ function HeroPhone() {
           <div className="absolute top-2 left-1/2 z-10 h-6 w-24 -translate-x-1/2 rounded-full bg-night" />
           <div className="h-28 bg-lavender" />
           <div className="-mt-12 px-4">
-            <Avatar name="Dr Priya Sharma" initials="PS" hue={172} photo={FACES[0].photo} size={84} ring />
+            <Avatar name="Dr Sam Donegan" initials="SD" hue={172} photo={FACES[0].photo} size={84} ring />
             <div className="mt-2 flex items-center gap-1.5">
-              <p className="text-lg font-bold tracking-tight">Dr Priya Sharma</p>
+              <p className="text-lg font-bold tracking-tight">Dr Sam Donegan</p>
               <BadgeCheck className="size-5 fill-violet text-white" />
             </div>
             <p className="text-[13px] text-muted">Emergency physician, rural locum</p>
@@ -297,9 +297,9 @@ function Matching() {
       </motion.div>
       <motion.div {...fade} className="rounded-[28px] border border-line bg-white p-6 shadow-lift">
         <div className="flex items-center gap-3">
-          <Avatar name="Dr Priya Sharma" initials="PS" hue={172} photo={FACES[0].photo} size={48} />
+          <Avatar name="Dr Sam Donegan" initials="SD" hue={172} photo={FACES[0].photo} size={48} />
           <div className="flex-1">
-            <p className="font-semibold">Dr Priya Sharma</p>
+            <p className="font-semibold">Dr Sam Donegan</p>
             <p className="text-sm text-muted">Emergency, 350 km away, free that day, ready to start</p>
           </div>
           <span className="rounded-2xl bg-lavender-mist px-3 py-1.5 text-2xl font-bold text-violet-ink">94</span>

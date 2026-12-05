@@ -18,7 +18,7 @@ export default function StartPage() {
 }
 
 const DEMO = {
-  doctor: { me: { doctorId: "priya" }, href: "/doctor" },
+  doctor: { me: { doctorId: "sam" }, href: "/doctor" },
   hospital: { me: { hospitalId: "bourke" }, href: "/hospital" },
 } as const;
 
@@ -63,7 +63,7 @@ function Start() {
             <p className="mt-3 text-center text-muted">Pick one to sign in. You can open the other side in a second tab and watch them talk to each other.</p>
             <div className="mt-10 grid gap-4 sm:grid-cols-2">
               {[
-                { id: "doctor" as const, title: "I'm a doctor", sub: "Dr Priya Sharma", Icon: Stethoscope, Device: Smartphone, device: "Phone app" },
+                { id: "doctor" as const, title: "I'm a doctor", sub: "Dr Sam Donegan", Icon: Stethoscope, Device: Smartphone, device: "Phone app" },
                 { id: "hospital" as const, title: "I'm a hospital", sub: "Bourke District Hospital", Icon: Building2, Device: Monitor, device: "Desktop dashboard" },
               ].map((o) => (
                 <motion.button
