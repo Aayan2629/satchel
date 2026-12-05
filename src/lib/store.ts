@@ -7,6 +7,7 @@ import { type Message, type Thread, STAFF, msg, seedThreads, welcomeMessages } f
 import { DEFAULT_WEIGHTS, scoreDoctor, transferTargets, uid, type Weights } from "./logic";
 import type { AppNotification, CallLog, CallTarget, Checklist, Doctor, DoctorDocument, FlowTask, Hospital, Shift, ShiftRequest, TransferTicket, Ward } from "./types";
 import { SEED_TICKET_IDS, seedTransfers } from "./seed-transfers";
+import { stillToDo } from "./flow";
 
 interface State {
   doctors: Doctor[];
@@ -284,6 +285,8 @@ export const useStore = create<State>()(
           const t = get().tickets.find((x) => x.id === id)!;
           if (t.closed) return;
           const step = t.step + 1;
+          // "On the way" waits for the Portal request and the family
+          if (step === 4 && stillToDo(t).length) return;
           // bed confirmed takes one bed of that type at the receiving hospital
           if (step === 2) {
             const ward = get().wards.find((w) => w.hospitalId === t.toHospitalId && w.bedType === t.bedType && w.free > 0);
@@ -326,6 +329,8 @@ export const useStore = create<State>()(
           else done[task] = { at: now(), by };
           set((s) => ({ tickets: s.tickets.map((x) => (x.id === id ? { ...x, done } : x)) }));
           if (undo) return;
+          // the last task before leaving, after both teams have already signed: the patient goes now
+          if (t.handover?.sending && t.handover.retrieval && t.step === 3 && !stillToDo({ done }).length) get().advanceTicket(id);
           const label = { advice: "Critical care advice sought", acc: "Aeromedical Control Centre called", bedManager: "Bed manager notified", portal: "Submitted in the Patient Flow Portal", family: "Family told" }[task];
           post((x) => x.ticketId === id, () => ({ id: uid("th"), kind: "transfer", doctorId: t.doctorId, hospitalId: t.toHospitalId, title: H(t.toHospitalId).short, ticketId: id }), [msg("system", label)]);
           if (task === "bedManager") notify(`hospital:${t.toHospitalId}`, `Bed manager: transfer ${t.ref} from ${H(t.fromHospitalId).short} needs a ${t.bedType.toLowerCase()} bed.`, "/hospital/transfers");
@@ -362,7 +367,12 @@ export const useStore = create<State>()(
           set((s) => ({ tickets: s.tickets.map((x) => (x.id === id ? { ...x, handover } : x)) }));
           // both signed: responsibility passes to the retrieval team and the patient is on the way
           if (handover.sending && handover.retrieval) {
-            while (get().tickets.find((x) => x.id === id)!.step < 4) get().advanceTicket(id);
+            for (let i = 0; i < 4; i++) {
+              const step = get().tickets.find((x) => x.id === id)!.step;
+              if (step >= 4) break;
+              get().advanceTicket(id);
+              if (get().tickets.find((x) => x.id === id)!.step === step) break; // blocked until the Portal and family are done
+            }
           }
         },
         ackTicket: (id, who, by) => {
