@@ -9,7 +9,7 @@ const ago = (mins: number) => new Date(Date.now() - mins * 60000).toISOString();
 export const SEED_TICKET_IDS = ["tkt-bourke-out", "tkt-cobar-in"];
 
 export function seedTransfers(): { tickets: TransferTicket[]; notifications: AppNotification[] } {
-  // Bourke to Dubbo: suspected stroke, accepted and waiting for the retrieval team
+  // Bourke to Dubbo: suspected stroke, handed over at the bedside and now in the air
   const out: TransferTicket = {
     id: "tkt-bourke-out",
     ref: "BOU-40817",
@@ -22,12 +22,13 @@ export function seedTransfers(): { tickets: TransferTicket[]; notifications: App
     needs: ["Stroke team", "CT scanner"],
     bedType: "Medical",
     transport: "Aeromedical retrieval",
-    step: 3,
+    step: 4,
     timeline: [
       { step: 0, at: ago(38) },
       { step: 1, at: ago(31) },
       { step: 2, at: ago(27) },
       { step: 3, at: ago(18) },
+      { step: 4, at: ago(6) },
     ],
     declinedBy: [],
     redactions: ["Name", "Date of birth"],
@@ -60,6 +61,12 @@ export function seedTransfers(): { tickets: TransferTicket[]; notifications: App
       advice: { by: "Dr Sam Donegan", at: ago(35) },
       acc: { by: "Dr Sam Donegan", at: ago(26) },
       bedManager: { by: "Dr Sam Donegan", at: ago(25) },
+      portal: { by: "Dr Sam Donegan", at: ago(23) },
+      family: { by: "Dr Sam Donegan", at: ago(20) },
+    },
+    handover: {
+      sending: { by: "Dr Sam Donegan", at: ago(8) },
+      retrieval: { by: "Retrieval doctor", at: ago(7) },
     },
     ack: { bedManager: { by: "Dubbo patient flow team", at: ago(22) } },
   };
@@ -78,10 +85,10 @@ export function seedTransfers(): { tickets: TransferTicket[]; notifications: App
     bedType: "Medical",
     transport: "Road ambulance",
     step: 0,
-    timeline: [{ step: 0, at: ago(1) }],
+    timeline: [{ step: 0, at: ago(5) }],
     declinedBy: [],
     redactions: ["Name", "MRN"],
-    createdAt: ago(1),
+    createdAt: ago(5),
     closed: false,
     mode: "Road",
     isbar: {
@@ -91,13 +98,18 @@ export function seedTransfers(): { tickets: TransferTicket[]; notifications: App
       recommendation: "Cobar has no birthing service. Needs obstetrics, a midwife and a bed at Bourke. Road ambulance, about 2 hours.",
     },
     approvedBy: "Dr Arjun Mehta",
-    approvedAt: ago(1),
+    approvedAt: ago(5),
+    // the sending doctor submits the Portal request and tells the family as soon as the ticket is raised
+    done: {
+      portal: { by: "Dr Arjun Mehta", at: ago(4) },
+      family: { by: "Dr Arjun Mehta", at: ago(3) },
+    },
   };
 
   return {
     tickets: [inbound, out],
     notifications: [
-      { id: "n-cobar-in", to: "hospital:bourke", text: "New urgent transfer request from Cobar: Early labour at 36 weeks. Needs a medical bed.", at: ago(1), read: false, href: "/hospital/transfers" },
+      { id: "n-cobar-in", to: "hospital:bourke", text: "New urgent transfer request from Cobar: Early labour at 36 weeks. Needs a medical bed.", at: ago(5), read: false, href: "/hospital/transfers" },
     ],
   };
 }
