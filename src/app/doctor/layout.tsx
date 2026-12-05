@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { BriefcaseMedical, Hospital, House, MessageCircle, Monitor, RotateCcw, UserRound } from "lucide-react";
+import { BriefcaseMedical, Hospital, House, Monitor, RotateCcw, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { GlassTabBar } from "@/components/GlassTabBar";
@@ -14,7 +14,6 @@ const TABS = [
   { href: "/doctor", label: "Home", Icon: House },
   { href: "/doctor/shifts", label: "Shifts", Icon: BriefcaseMedical },
   { href: "/doctor/hospitals", label: "Hospitals", Icon: Hospital },
-  { href: "/doctor/messages", label: "Messages", Icon: MessageCircle },
   { href: "/doctor/profile", label: "Profile", Icon: UserRound },
 ];
 
@@ -22,16 +21,14 @@ function activeTab(path: string) {
   if (path === "/doctor" || path.startsWith("/doctor/transfer")) return 0;
   if (path.startsWith("/doctor/shifts") || path.startsWith("/doctor/calendar")) return 1;
   if (path.startsWith("/doctor/hospitals")) return 2;
-  if (path.startsWith("/doctor/messages")) return 3;
-  if (path.startsWith("/doctor/profile") || path.startsWith("/doctor/documents")) return 4;
+  if (path.startsWith("/doctor/profile") || path.startsWith("/doctor/documents")) return 3;
   return -1;
 }
 
 export default function DoctorLayout({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const hydrated = useHydrated();
-  const { me, requests, threads, reset } = useStore();
-  const unread = threads.filter((t) => t.doctorId === me.doctorId).reduce((a, t) => a + t.unreadDoctor, 0);
+  const { me, requests, reset } = useStore();
   const pending = requests.filter((r) => r.doctorId === me.doctorId && r.status === "pending").length;
   const hideTabs = path.startsWith("/doctor/onboarding");
 
@@ -81,7 +78,7 @@ export default function DoctorLayout({ children }: { children: React.ReactNode }
             <nav className="pointer-events-none absolute inset-x-0 bottom-0 z-30 px-3 pt-6 pb-[max(env(safe-area-inset-bottom),12px)] lg:pb-5" aria-label="Doctor app">
               <div className="pointer-events-auto">
                 <GlassTabBar
-                  tabs={TABS.map((t) => ({ ...t, badge: !hydrated ? 0 : t.label === "Shifts" ? pending : t.label === "Messages" ? unread : 0 }))}
+                  tabs={TABS.map((t) => ({ ...t, badge: !hydrated ? 0 : t.label === "Shifts" ? pending : 0 }))}
                   active={activeTab(path)}
                 />
               </div>

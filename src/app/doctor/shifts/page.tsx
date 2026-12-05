@@ -91,9 +91,8 @@ export default function ShiftsPage() {
                         className="flex-[1.6]"
                         onClick={() => {
                           respond(r.id, true);
-                          toast(`Shift accepted. ${h.short} is messaging you`);
-                          const th = useStore.getState().threads.find((t) => t.shiftId === r.shiftId);
-                          router.push(th ? `/doctor/messages?t=${th.id}` : `/doctor/hospitals/${h.id}`);
+                          toast(`Shift accepted. ${h.short} will email you the details`);
+                          router.push(`/doctor/hospitals/${h.id}`);
                         }}
                       >
                         <Check className="size-4" /> Accept shift
