@@ -4,7 +4,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { HOSPITALS, WARDS, seedDoctors, seedDocuments, seedShifts } from "./data";
 import { type Message, type Thread, STAFF, msg, seedThreads, welcomeMessages } from "./messages";
-import { DEFAULT_WEIGHTS, km, uid, type Weights } from "./logic";
+import { DEFAULT_WEIGHTS, km, scoreDoctor, uid, type Weights } from "./logic";
 import type { AppNotification, Checklist, Doctor, DoctorDocument, Hospital, Shift, ShiftRequest, TransferTicket, Ward } from "./types";
 
 interface State {
@@ -54,20 +54,36 @@ const now = () => new Date().toISOString();
 // the fields that changed on Dr Ben Carter in v2, so other edits are kept
 const pick = (d: Doctor) => ({ title: d.title, specialty: d.specialty, specialties: d.specialties, bio: d.bio, experience: d.experience, skills: d.skills });
 
+// Bourke has already asked Priya to cover its weekend ED shift, so her Shifts page opens with a request
+function bourkeRequest(doctors: Doctor[], documents: DoctorDocument[], shifts: Shift[], hospitals: Hospital[]): ShiftRequest | null {
+  const shift = shifts.find((x) => x.id === "s1");
+  const doctor = doctors.find((d) => d.id === "priya");
+  const hospital = hospitals.find((h) => h.id === "bourke");
+  if (!shift || !doctor || !hospital || shift.status !== "open") return null;
+  const m = scoreDoctor(doctor, shift, hospital, documents);
+  return { id: "req-bourke", shiftId: shift.id, doctorId: doctor.id, status: "pending", createdAt: now(), score: m.score, reason: m.reason };
+}
+
+const bourkeNotice = (date: string): AppNotification => ({ id: "n1", to: "doctor:priya", text: `Bourke District Hospital asked you to cover emergency on ${date}.`, at: now(), read: false, href: "/doctor/shifts" });
+
 function seed() {
   const doctors = seedDoctors();
+  const documents = seedDocuments(doctors);
+  const shifts = seedShifts();
+  const req = bourkeRequest(doctors, documents, shifts, HOSPITALS);
   return {
     doctors,
-    documents: seedDocuments(doctors),
+    documents,
     hospitals: HOSPITALS,
     wards: WARDS,
-    shifts: seedShifts(),
-    requests: [] as ShiftRequest[],
+    shifts,
+    requests: (req ? [req] : []) as ShiftRequest[],
     shortlist: {} as Record<string, string[]>,
     checklists: [] as Checklist[],
     tickets: [] as TransferTicket[],
     threads: seedThreads(),
     notifications: [
+      ...(req ? [bourkeNotice(shifts.find((x) => x.id === req.shiftId)!.date)] : []),
       { id: "n0", to: "doctor:priya", text: "Your indemnity insurance expires in 5 days. Renew it to stay ready for shifts.", at: now(), read: false, href: "/doctor" },
     ] as AppNotification[],
     weights: DEFAULT_WEIGHTS,
@@ -296,8 +312,9 @@ export const useStore = create<State>()(
     },
     {
       name: "satchel-demo-v7",
-      version: 2,
+      version: 3,
       // v2: Dr Ben Carter became a medical oncologist, and Orange Hospital lists oncology
+      // v3: Bourke's request to Priya for its weekend ED shift
       migrate: (persisted, version) => {
         const s = persisted as State;
         if (version < 2) {
@@ -306,6 +323,13 @@ export const useStore = create<State>()(
           const orange = fresh.hospitals.find((h) => h.id === "orange");
           if (ben) s.doctors = s.doctors.map((d) => (d.id === "ben" ? { ...d, ...pick(ben) } : d));
           if (orange) s.hospitals = s.hospitals.map((h) => (h.id === "orange" ? { ...h, services: orange.services } : h));
+        }
+        if (version < 3 && !s.requests.some((r) => r.shiftId === "s1" && r.doctorId === "priya")) {
+          const req = bourkeRequest(s.doctors, s.documents, s.shifts, s.hospitals);
+          if (req) {
+            s.requests = [req, ...s.requests];
+            s.notifications = [bourkeNotice(s.shifts.find((x) => x.id === req.shiftId)!.date), ...s.notifications];
+          }
         }
         return s;
       },
