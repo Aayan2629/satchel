@@ -2,19 +2,19 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  Ambulance, ArrowRight, Bell, CalendarDays, CheckCircle2, ChevronRight, Clock, ClipboardCheck, FilePlus2, MapPin, Search, ShieldCheck, Sparkles, Zap,
+  ArrowRight, CalendarDays, CheckCircle2, ChevronRight, Clock, MapPin, ShieldCheck, Zap,
 } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { DocIcon } from "@/components/IssuerTile";
 import { NotificationBell } from "@/components/Notifications";
-import { Avatar, Crest, Switch, cn } from "@/components/ui";
+import { Avatar, Switch, cn } from "@/components/ui";
 import { toast } from "@/components/Toaster";
 import { DOC_TYPES } from "@/lib/data";
 import { daysUntil, docStatus, findDoc, fmtDate, km, profileProgress } from "@/lib/logic";
 import { useStore } from "@/lib/store";
+import { currentStage, overdue } from "@/lib/flow";
 
-type Item = { key: string; tone: "red" | "amber" | "brand" | "blue"; lead: ReactNode; title: string; sub: string; cta: string; href: string; tag?: string };
+type Item = { key: string; tone: "red" | "amber" | "brand" | "blue"; title: string; sub: string; cta: string; href: string; tag?: string };
 
 const TONE = {
   red: { sub: "text-bad", cta: "bg-bad text-white", dot: "bg-bad" },
@@ -43,7 +43,7 @@ function Heading({ children, count, action }: { children: ReactNode; count?: num
 }
 
 export default function DoctorHome() {
-  const { me, doctors, documents, requests, shifts, hospitals, checklists, notifications, setAvailable } = useStore();
+  const { me, doctors, documents, requests, shifts, hospitals, checklists, tickets, setAvailable } = useStore();
   const doctor = doctors.find((d) => d.id === me.doctorId);
   if (!doctor) return null;
 
@@ -51,6 +51,15 @@ export default function DoctorHome() {
 
   /* everything that needs the doctor, most urgent first */
   const items: Item[] = [];
+
+  // transfers under way come before shift requests of the same tone
+  tickets
+    .filter((t) => t.doctorId === doctor.id && !t.closed)
+    .forEach((t) => {
+      const to = hospitals.find((h) => h.id === t.toHospitalId);
+      const late = overdue(t, Date.now());
+      items.push({ key: t.id, tone: late ? "red" : "brand", title: `Transfer ${t.ref} to ${to?.short ?? "hospital"}`, sub: late ? (late.kind === "accept" ? "ICU hasn't accepted yet. Escalate" : "Past the agreed timeframe. Escalate") : currentStage(t), cta: "Open", href: "/doctor/transfer", tag: late ? "Urgent" : undefined });
+    });
 
   requests
     .filter((r) => r.doctorId === doctor.id && r.status === "pending")
@@ -61,9 +70,9 @@ export default function DoctorHome() {
       items.push({
         key: r.id,
         tone: s.urgent ? "red" : "brand",
-        lead: <Crest name={h.name} short={h.short} hue={h.hue} size={44} />,
+       
         title: `${h.short} wants you for a shift`,
-        sub: `${s.specialty} · ${fmtDate(s.date, { weekday: "short", day: "numeric", month: "short" })} · $${s.rate}/h`,
+        sub: `${s.specialty} · ${fmtDate(s.date, { weekday: "short", day: "numeric", month: "short" })}`,
         cta: "Review",
         href: "/doctor/shifts",
         tag: s.urgent ? "Urgent" : "New",
@@ -73,10 +82,10 @@ export default function DoctorHome() {
   DOC_TYPES.forEach((t) => {
     const doc = findDoc(documents, doctor.id, t.id);
     const s = docStatus(doc);
-    if (s === "expired") items.push({ key: t.id, tone: "red", lead: <DocIcon typeId={t.id} size={44} />, title: `${t.short} has expired`, sub: `Expired ${fmtDate(doc!.expiry!)}. Hospitals can't book you until it's renewed.`, cta: "Renew", href: `/doctor/documents/${t.id}?return=/doctor` });
+    if (s === "expired") items.push({ key: t.id, tone: "red", title: `${t.short} has expired`, sub: `Expired ${fmtDate(doc!.expiry!)}. Hospitals can't book you until it's renewed.`, cta: "Renew", href: `/doctor/documents/${t.id}?return=/doctor` });
     else if (s === "expiring" && doc?.expiry && daysUntil(doc.expiry) <= 30)
-      items.push({ key: t.id, tone: "amber", lead: <DocIcon typeId={t.id} size={44} />, title: `${t.short} expires in ${daysUntil(doc.expiry)} days`, sub: `Renew before ${fmtDate(doc.expiry)} to stay ready for shifts`, cta: "Renew", href: `/doctor/documents/${t.id}?return=/doctor` });
-    else if (s === "missing" && t.required) items.push({ key: t.id, tone: "amber", lead: <DocIcon typeId={t.id} size={44} />, title: `Add your ${t.short.toLowerCase()}`, sub: "Required before any hospital can book you", cta: "Add", href: `/doctor/documents/${t.id}?return=/doctor` });
+      items.push({ key: t.id, tone: "amber", title: `${t.short} expires in ${daysUntil(doc.expiry)} days`, sub: `Renew before ${fmtDate(doc.expiry)} to stay ready for shifts`, cta: "Renew", href: `/doctor/documents/${t.id}?return=/doctor` });
+    else if (s === "missing" && t.required) items.push({ key: t.id, tone: "amber", title: `Add your ${t.short.toLowerCase()}`, sub: "Required before any hospital can book you", cta: "Add", href: `/doctor/documents/${t.id}?return=/doctor` });
   });
 
   checklists
@@ -84,11 +93,12 @@ export default function DoctorHome() {
     .forEach((c) => {
       const h = hospitals.find((x) => x.id === c.hospitalId);
       if (!h) return;
-      items.push({ key: c.id, tone: "blue", lead: <Crest name={h.name} short={h.short} hue={h.hue} size={44} />, title: `Finish your ${h.short} checklist`, sub: `${c.acknowledged.length} of ${h.protocols.filter((p) => p.mustRead).length} protocols read`, cta: "Open", href: `/doctor/hospitals/${h.id}` });
+      items.push({ key: c.id, tone: "blue", title: `Finish your ${h.short} checklist`, sub: `${c.acknowledged.length} of ${h.protocols.filter((p) => p.mustRead).length} protocols read`, cta: "Open", href: `/doctor/hospitals/${h.id}` });
     });
 
   const order = { red: 0, amber: 1, brand: 2, blue: 3 };
   items.sort((a, b) => order[a.tone] - order[b.tone]);
+  const [top, ...rest] = items;
 
   const upcoming = requests
     .filter((r) => r.doctorId === doctor.id && r.status === "accepted")
@@ -105,14 +115,7 @@ export default function DoctorHome() {
     .filter((x) => x.h)
     .sort((a, b) => Number(b.s.urgent) - Number(a.s.urgent) || km(doctor, a.h) - km(doctor, b.h));
 
-  const updates = notifications.filter((n) => n.to === `doctor:${doctor.id}` && n.href !== "/doctor").slice(0, 3);
 
-  const quick = [
-    { href: "/doctor/profile?add=1", label: "Add a document", Icon: FilePlus2, hue: 172 },
-    { href: "/doctor/calendar", label: "My availability", Icon: CalendarDays, hue: 210 },
-    { href: "/doctor/transfer", label: "Patient transfer", Icon: Ambulance, hue: 350 },
-    { href: "/doctor/hospitals", label: "Find hospitals", Icon: Search, hue: 250 },
-  ];
 
   return (
     <div className="space-y-6 px-4 pt-12 pb-4 lg:pt-14">
@@ -132,78 +135,57 @@ export default function DoctorHome() {
         </div>
       </header>
 
-      {/* status hero */}
-      <motion.section initial={{ opacity: 0, y: 14, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }} className="lg-deep relative overflow-hidden p-5">
-        <div className="flex items-center justify-end">
-          <span className="flex items-center gap-1 text-[12px] font-semibold text-white/70"><ShieldCheck className="size-3.5" /> Verified</span>
-        </div>
-
-        <div className="mt-4 flex items-end justify-between gap-3">
-          <div>
-            <p className="text-[40px] leading-none font-bold tracking-tightest">
-              {prog.reqDone}
-              <span className="text-[22px] text-white/55">/{prog.reqTotal}</span>
-            </p>
-            <p className="mt-1 text-[13.5px] text-white/80">required documents verified</p>
+      {/* the most important thing, first */}
+      {top ? (
+        <motion.section initial={{ opacity: 0, y: 14, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }} className="lg-deep relative overflow-hidden p-5">
+          <div className="flex items-center justify-between">
+            <span className="text-[12px] font-bold tracking-wide text-white/70 uppercase">Do this first</span>
+            {top.tag && (
+              <span className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold", top.tag === "Urgent" ? "bg-bad text-white" : "bg-white/15 text-white")}>
+                {top.tag === "Urgent" && <Zap className="size-3" />}
+                {top.tag}
+              </span>
+            )}
           </div>
-          <div className="flex gap-1">
-            {Array.from({ length: prog.reqTotal }).map((_, i) => (
-              <motion.span key={i} initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ delay: 0.2 + i * 0.05, type: "spring", stiffness: 300, damping: 20 }} style={{ originY: 1 }} className={cn("h-8 w-2 rounded-full", i < prog.reqDone ? "bg-lilac" : "bg-white/20")} />
-            ))}
-          </div>
-        </div>
-
-        <div className="mt-4 flex items-center gap-3 rounded-2xl bg-white/10 p-3 ring-1 ring-white/15 backdrop-blur">
-          <div className="min-w-0 flex-1">
-            <p className="text-[14px] font-semibold">Open to shifts</p>
-            <p className="truncate text-[12.5px] text-white/70">{doctor.available ? "Hospitals within 50 km can find you" : "Hidden from hospitals"}</p>
-          </div>
-          <Switch
-            label="Open to shifts"
-            checked={doctor.available}
-            onChange={(v) => {
-              setAvailable(doctor.id, v);
-              toast(v ? "You're open to shifts. Hospitals can find you" : "Hidden. Location sharing off", v ? "ok" : "info");
-            }}
-          />
-        </div>
-
-        {next && nextH ? (
-          <Link href={`/doctor/hospitals/${nextH.id}`} className="mt-2.5 flex items-center gap-3 rounded-2xl bg-white p-3 text-night shadow-[0_10px_24px_-14px_rgba(27,22,38,.6)]">
-            <Crest name={nextH.name} short={nextH.short} hue={nextH.hue} size={40} />
-            <div className="min-w-0 flex-1">
-              <p className="text-[11.5px] font-bold tracking-wide text-violet-ink uppercase">Next shift</p>
-              <p className="truncate text-[14px] font-semibold">{nextH.short} · {fmtDate(next.date, { weekday: "short", day: "numeric", month: "short" })} · {next.start}</p>
-            </div>
-            <ChevronRight className="size-4 text-muted" />
+          <p className="mt-3 text-[24px] leading-tight font-bold tracking-tight">{top.title}</p>
+          <p className="mt-1.5 text-[14px] text-white/80">{top.sub}</p>
+          <Link href={top.href} className="mt-4 flex h-12 items-center justify-center gap-1.5 rounded-2xl bg-white text-[15px] font-bold text-night transition active:scale-[.98]">
+            {top.cta} <ArrowRight className="size-4" />
           </Link>
-        ) : (
-          <p className="mt-3 flex items-center gap-1.5 text-[12.5px] text-white/70"><CalendarDays className="size-3.5" /> No shifts booked yet. Requests from hospitals show up below.</p>
-        )}
-      </motion.section>
+        </motion.section>
+      ) : next && nextH ? (
+        <Link href={`/doctor/hospitals/${nextH.id}`} className="lg-deep relative block overflow-hidden p-5">
+          <span className="text-[12px] font-bold tracking-wide text-white/70 uppercase">Next shift</span>
+          <p className="mt-3 text-[24px] leading-tight font-bold tracking-tight">{nextH.name}</p>
+          <p className="mt-1.5 text-[14px] text-white/80">{fmtDate(next.date, { weekday: "long", day: "numeric", month: "long" })} · {next.start} to {next.end}</p>
+        </Link>
+      ) : nearby.length > 0 ? (
+        <Link href="/doctor/shifts" className="lg-deep relative block overflow-hidden p-5">
+          <span className="text-[12px] font-bold tracking-wide text-white/70 uppercase">Ready to work</span>
+          <p className="mt-3 text-[28px] leading-tight font-bold tracking-tight">{nearby.length} {nearby.length === 1 ? "shift" : "shifts"} near you</p>
+          <p className="mt-1.5 text-[14px] text-white/80">{doctor.available ? "Hospitals can see you" : "Hidden from hospitals"}</p>
+        </Link>
+      ) : (
+        <section className="lg flex items-center gap-3 p-4">
+          <span className="flex size-11 items-center justify-center rounded-2xl bg-ok-fill text-ok"><CheckCircle2 className="size-6" /></span>
+          <div>
+            <p className="font-semibold">You&rsquo;re all caught up</p>
+            <p className="text-[13px] text-muted">New shift requests and renewals will show up here.</p>
+          </div>
+        </section>
+      )}
 
-      {/* needs you */}
-      <section>
-        <Heading count={items.length}>Needs you</Heading>
-        <div className="lg overflow-hidden">
-          {items.length === 0 ? (
-            <div className="flex items-center gap-3 p-4">
-              <span className="flex size-11 items-center justify-center rounded-2xl bg-ok-fill text-ok"><CheckCircle2 className="size-6" /></span>
-              <div>
-                <p className="font-semibold">You&rsquo;re all caught up</p>
-                <p className="text-[13px] text-muted">New shift requests and renewals will show up here.</p>
-              </div>
-            </div>
-          ) : (
+      {/* everything else that needs the doctor */}
+      {rest.length > 0 && (
+        <section>
+          <Heading count={rest.length}>Also needs you</Heading>
+          <div className="lg overflow-hidden">
             <ul className="divide-y divide-night/[.06]">
               <AnimatePresence initial={false}>
-                {items.map((it, i) => (
+                {rest.map((it, i) => (
                   <motion.li key={it.key} layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0, transition: { delay: 0.08 + i * 0.05 } }} exit={{ opacity: 0, x: 40 }}>
                     <Link href={it.href} className="lg-row flex items-center gap-3 px-3.5 py-3">
-                      <span className="relative">
-                        {it.lead}
-                        <span className={cn("absolute -top-0.5 -left-0.5 size-2.5 rounded-full ring-2 ring-white", TONE[it.tone].dot)} />
-                      </span>
+                      <span className={cn("size-2.5 shrink-0 rounded-full", TONE[it.tone].dot)} />
                       <div className="min-w-0 flex-1">
                         <p className="flex items-center gap-1.5 text-[14.5px] leading-tight font-semibold">
                           <span className="truncate">{it.title}</span>
@@ -222,26 +204,9 @@ export default function DoctorHome() {
                 ))}
               </AnimatePresence>
             </ul>
-          )}
-        </div>
-      </section>
-
-      {/* quick actions */}
-      <section className="grid grid-cols-4 gap-2.5">
-        {quick.map((q, i) => (
-          <motion.div key={q.href} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + i * 0.05 }}>
-            <Link href={q.href} className="lg flex flex-col items-center gap-2 px-1 py-3 text-center transition active:scale-95" style={{ borderRadius: 20 }}>
-              <span
-                className="flex size-10 items-center justify-center rounded-[14px]"
-                style={{ color: "#1B1626", background: "#E4D8FB" }}
-              >
-                <q.Icon className="size-[19px]" strokeWidth={2.1} />
-              </span>
-              <span className="text-[11px] leading-tight font-semibold text-night/85">{q.label}</span>
-            </Link>
-          </motion.div>
-        ))}
-      </section>
+          </div>
+        </section>
+      )}
 
       {/* coming up */}
       {upcoming.length > 0 && (
@@ -260,7 +225,6 @@ export default function DoctorHome() {
                     <p className="truncate text-[14.5px] font-semibold">{h.name}</p>
                     <p className="text-[12.5px] text-muted">{s.specialty} · {s.start} to {s.end}</p>
                   </div>
-                  <Crest name={h.name} short={h.short} hue={h.hue} size={32} />
                 </Link>
               );
             })}
@@ -271,19 +235,14 @@ export default function DoctorHome() {
       {/* open shifts nearby */}
       {nearby.length > 0 && (
         <section>
-          <Heading action={<Link href="/doctor/hospitals" className="flex items-center gap-0.5 text-[13px] font-semibold text-violet-ink">All hospitals <ChevronRight className="size-3.5" /></Link>}>Shifts near you</Heading>
+          <Heading>Shifts near you</Heading>
           <div className="no-scroll flex snap-x snap-mandatory gap-3 overflow-x-auto rounded-[24px] pb-2">
             {nearby.map(({ s, h }, i) => (
               <motion.div key={s.id} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 + i * 0.06 }} className="snap-start">
                 <Link href={`/doctor/hospitals/${h.id}`} className="lg flex w-[232px] flex-col gap-3 p-4 transition active:scale-[.98]">
-                  <div className="flex items-start justify-between">
-                    <Crest name={h.name} short={h.short} hue={h.hue} size={42} />
-                    {s.urgent ? (
-                      <span className="inline-flex items-center gap-0.5 rounded-full bg-bad-fill px-2 py-0.5 text-[10.5px] font-bold text-bad ring-1 ring-bad/20"><Zap className="size-3" /> Urgent</span>
-                    ) : (
-                      <span className="rounded-full bg-white/80 px-2 py-0.5 text-[11px] font-bold text-night ring-1 ring-night/5">${s.rate}/h</span>
-                    )}
-                  </div>
+                  {s.urgent && (
+                    <span className="inline-flex w-fit items-center gap-0.5 rounded-full bg-bad-fill px-2 py-0.5 text-[10.5px] font-bold text-bad ring-1 ring-bad/20"><Zap className="size-3" /> Urgent</span>
+                  )}
                   <div>
                     <p className="truncate text-[15px] leading-tight font-bold">{h.name}</p>
                     <p className="mt-0.5 flex items-center gap-1 text-[12px] text-muted"><MapPin className="size-3" /> {km(doctor, h)} km · {s.specialty}</p>
@@ -291,7 +250,6 @@ export default function DoctorHome() {
                   <div className="flex items-center gap-3 border-t border-night/[.06] pt-2.5 text-[12px] font-semibold text-night/80">
                     <span className="flex items-center gap-1"><CalendarDays className="size-3.5 text-violet-ink" /> {fmtDate(s.date, { weekday: "short", day: "numeric" })}</span>
                     <span className="flex items-center gap-1"><Clock className="size-3.5 text-violet-ink" /> {s.start}</span>
-                    {s.urgent && <span className="ml-auto">${s.rate}/h</span>}
                   </div>
                 </Link>
               </motion.div>
@@ -300,31 +258,28 @@ export default function DoctorHome() {
         </section>
       )}
 
-      {/* updates */}
-      {updates.length > 0 && (
-        <section>
-          <Heading>Recent updates</Heading>
-          <div className="lg divide-y divide-night/[.06] overflow-hidden">
-            {updates.map((n) => (
-              <Link key={n.id} href={n.href ?? "#"} className="lg-row flex items-start gap-3 px-3.5 py-3">
-                <span className={cn("mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl", n.read ? "bg-slate-100 text-slate-500" : "bg-lavender-mist text-violet-ink")}><Bell className="size-4" /></span>
-                <p className="flex-1 text-[13.5px] leading-snug">{n.text}</p>
-                <ArrowRight className="mt-1 size-4 shrink-0 text-muted" />
-              </Link>
-            ))}
+      {/* status, demoted: availability and documents */}
+      <section className="lg divide-y divide-night/[.06] overflow-hidden">
+        <div className="flex items-center gap-3 px-3.5 py-3">
+          <div className="min-w-0 flex-1">
+            <p className="text-[14px] font-semibold">Open to shifts</p>
+            <p className="truncate text-[12.5px] text-muted">{doctor.available ? "Hospitals within 50 km can find you" : "Hidden from hospitals"}</p>
           </div>
-        </section>
-      )}
-
-      {/* profile nudge */}
-      <Link href="/doctor/profile" className="lg flex items-center gap-3 p-3.5">
-        <span className="flex size-10 items-center justify-center rounded-2xl bg-lavender text-night"><Sparkles className="size-5" /></span>
-        <div className="min-w-0 flex-1">
-          <p className="text-[14px] font-semibold">Your profile is {Math.round(((prog.reqDone + prog.optDone) / (prog.reqTotal + prog.optTotal)) * 100)}% complete</p>
-          <p className="text-[12.5px] text-muted">A fuller profile gets more shift requests</p>
+          <Switch
+            label="Open to shifts"
+            checked={doctor.available}
+            onChange={(v) => {
+              setAvailable(doctor.id, v);
+              toast(v ? "You're open to shifts. Hospitals can find you" : "Hidden. Location sharing off", v ? "ok" : "info");
+            }}
+          />
         </div>
-        <ClipboardCheck className="size-5 text-violet-ink" />
-      </Link>
+        <Link href="/doctor/profile" className="lg-row flex items-center gap-3 px-3.5 py-3">
+          <ShieldCheck className={cn("size-5", prog.reqDone === prog.reqTotal ? "text-ok" : "text-warn")} />
+          <p className="min-w-0 flex-1 text-[14px] font-semibold">{prog.reqDone} of {prog.reqTotal} required documents verified</p>
+          <ChevronRight className="size-4 text-muted" />
+        </Link>
+      </section>
     </div>
   );
 }

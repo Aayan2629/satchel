@@ -33,6 +33,12 @@ export default function TransferPage() {
   const myHospitals = hospitals.filter((h) => PATIENTS.some((p) => p.hospitalId === h.id) || doctor.workedAt.includes(h.id) || checklists.some((c) => c.doctorId === doctor.id && c.hospitalId === h.id));
   const [fromId, setFromId] = useState(myHospitals.find((h) => h.id === "bourke")?.id ?? myHospitals[0]?.id ?? "bourke");
   const [stage, setStage] = useState<"list" | "patient" | "note" | "thinking" | "review">("list");
+  // opened from a hospital's page: start at that hospital
+  useEffect(() => {
+    const from = new URLSearchParams(window.location.search).get("from");
+    if (from && myHospitals.some((h) => h.id === from)) setFromId(from);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [patient, setPatient] = useState<Patient | null>(null);
   const [pickId, setPickId] = useState("");
   const [plan, setPlan] = useState<Plan | null>(null);

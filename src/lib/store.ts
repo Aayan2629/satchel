@@ -74,6 +74,24 @@ function bourkeRequest(doctors: Doctor[], documents: DoctorDocument[], shifts: S
   return { id: "req-bourke", shiftId: shift.id, doctorId: doctor.id, status: "pending", createdAt: now(), score: m.score, reason: m.reason };
 }
 
+// Broken Hill and Cobar have asked too, so the doctor has several requests to go through
+const MORE_REQUESTS = [
+  { id: "req-brokenhill", shiftId: "s4" },
+  { id: "req-cobar", shiftId: "s7" },
+];
+
+function moreRequests(doctors: Doctor[], documents: DoctorDocument[], shifts: Shift[], hospitals: Hospital[], existing: ShiftRequest[]): ShiftRequest[] {
+  const doctor = doctors.find((d) => d.id === "sam");
+  if (!doctor) return [];
+  return MORE_REQUESTS.flatMap(({ id, shiftId }) => {
+    const shift = shifts.find((x) => x.id === shiftId);
+    const hospital = shift && hospitals.find((h) => h.id === shift.hospitalId);
+    if (!shift || !hospital || shift.status !== "open" || existing.some((r) => r.shiftId === shiftId && r.doctorId === doctor.id)) return [];
+    const m = scoreDoctor(doctor, shift, hospital, documents);
+    return [{ id, shiftId, doctorId: doctor.id, status: "pending" as const, createdAt: now(), score: m.score, reason: m.reason }];
+  });
+}
+
 const bourkeNotice = (date: string): AppNotification => ({ id: "n1", to: "doctor:sam", text: `Bourke District Hospital asked you to cover emergency on ${date}.`, at: now(), read: false, href: "/doctor/shifts" });
 
 function seed() {
@@ -88,7 +106,7 @@ function seed() {
     hospitals: HOSPITALS,
     wards: WARDS,
     shifts,
-    requests: (req ? [req] : []) as ShiftRequest[],
+    requests: [...(req ? [req] : []), ...moreRequests(doctors, documents, shifts, HOSPITALS, [])] as ShiftRequest[],
     shortlist: {} as Record<string, string[]>,
     checklists: [] as Checklist[],
     tickets: transfers.tickets as TransferTicket[],
@@ -390,12 +408,13 @@ export const useStore = create<State>()(
     },
     {
       name: "satchel-demo-v8",
-      version: 6,
+      version: 7,
       // v2: Dr Ben Carter became a medical oncologist, and Orange Hospital lists oncology
       // v3: Bourke's request to Sam for its weekend ED shift
       // v4: Sam lives in North Bourke, close to Bourke District Hospital
       // v5: Sarah, Aisha, Amara and Arjun live near Bourke too
       // v6: a transfer out of Bourke and one coming in from Cobar
+      // v7: Broken Hill and Cobar also ask Sam for shifts
       migrate: (persisted, version) => {
         const s = persisted as State;
         if (version < 2) {
@@ -426,6 +445,7 @@ export const useStore = create<State>()(
             });
           }
         }
+        if (version < 7) s.requests = [...s.requests, ...moreRequests(s.doctors, s.documents, s.shifts, s.hospitals, s.requests)];
         if (version < 5) {
           const fresh = seedDoctors();
           const moved = ["sarah", "aisha", "mei", "james"];

@@ -63,7 +63,7 @@ let stylePromise: Promise<StyleSpecification> | null = null;
 const satchelStyle = () => (stylePromise ??= loadSatchelMapStyle().catch((e) => { stylePromise = null; throw e; }));
 
 /* the vector basemap; falls back to raster tiles if the style can't load */
-function Basemap() {
+export function Basemap() {
   const map = useMap();
   const [failed, setFailed] = useState(false);
   useEffect(() => {
