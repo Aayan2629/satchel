@@ -167,7 +167,7 @@ function DoctorProfile() {
         <div className="px-4 pb-4">
           <div className="-mt-[56px] flex items-end justify-between">
             <button onClick={() => setEditing({ kind: "prefs" })} aria-label="Open to shifts settings" className="cursor-pointer rounded-full ring-4 ring-white/90">
-              <Avatar name={doctor.name} initials={doctor.initials} hue={doctor.hue} photo={doctor.photo} size={112} open={doctor.available} />
+              <Avatar name={doctor.name} initials={doctor.initials} hue={doctor.hue} photo={doctor.photo} size={112} />
             </button>
             <button onClick={() => setEditing({ kind: "intro" })} className="lg-chip mb-1 inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-semibold text-violet-ink transition hover:scale-[1.03]">
               <Pencil className="size-3.5" /> Edit profile

@@ -210,7 +210,7 @@ function Onboarding() {
                 <button onClick={() => file.current?.click()} className="group relative cursor-pointer" aria-label="Upload a photo">
                   {photo ? (
                     <motion.div key={photo} initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>
-                      <Avatar name={full} initials={initials} hue={hue} photo={photo} size={168} open={open} />
+                      <Avatar name={full} initials={initials} hue={hue} photo={photo} size={168} />
                     </motion.div>
                   ) : (
                     <span className="flex size-[168px] items-center justify-center rounded-full border-2 border-dashed border-violet/40 bg-lavender-mist/60 text-violet-ink transition group-hover:border-violet"><Camera className="size-12" /></span>
@@ -284,7 +284,7 @@ function Onboarding() {
             {s.key === "open" && (
               <div className="space-y-4">
                 <div className="flex items-center gap-4 rounded-3xl bg-lavender-mist p-4 ring-1 ring-violet/10">
-                  <Avatar name={full} initials={initials} hue={hue} photo={photo} size={84} open={open} />
+                  <Avatar name={full} initials={initials} hue={hue} photo={photo} size={84} />
                   <div className="min-w-0">
                     <p className="truncate text-[17px] font-bold">{full}</p>
                     <p className="truncate text-[13.5px] text-muted">{headline}</p>
@@ -341,7 +341,7 @@ function Celebrate({ doctor }: { doctor: Doctor }) {
         />
       ))}
       <motion.div initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 200, damping: 14 }}>
-        <Avatar name={doctor.name} initials={doctor.initials} hue={doctor.hue} photo={doctor.photo} size={150} open={doctor.available} />
+        <Avatar name={doctor.name} initials={doctor.initials} hue={doctor.hue} photo={doctor.photo} size={150} />
       </motion.div>
       <motion.h1 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="mt-6 text-[30px] leading-tight font-bold tracking-tightest">
         Welcome, <span className="text-smile">{doctor.name}</span>
