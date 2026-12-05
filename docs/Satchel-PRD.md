@@ -1,6 +1,6 @@
 # Satchel: Product Requirements Document (PRD)
 
-Version 2.4, Sat 5 Dec 2026 (adds staying current, rural referral pathways, paramedics, AI calls, Australian data residency and compliance, and the corrected NSW transfer flow, with an in-depth hospital and transfer section 4A)  
+Version 2.5, Sat 5 Dec 2026 (adds staying current, rural referral pathways, paramedics, AI calls, Australian data residency and compliance, and the corrected NSW transfer flow, with an in-depth hospital and transfer section 4A)  
 Hacks of Kindness (MLAI x Web Directions), rural healthcare brief  
 Challenge owner: Dr Anu G
 
@@ -457,11 +457,12 @@ Never stored: patient name, date of birth, address, Medicare number, MRN, or any
 
 The map makes "many small hospitals, one main hospital" obvious at a glance. Diagram of the intended look: `Satchel-area-map.svg` (in the same folder as this PRD).
 
-- **FR-4A.1** (P0) Area map using Apple Maps via MapKit JS, on the main hospital's dashboard (S15) and on the doctor's Transfer screen (S9).
+- **FR-4A.1** (P0) Area map using Apple Maps via MapKit JS, on the main hospital's dashboard (S15), on the doctor's Transfer screen (S9) and as the doctor's Hospitals tab (S8).
 - **FR-4A.2** (P0) The main hospital is a large Night bag pin with a Violet glow, labelled "Main hospital" with live ICU beds free (for example "ICU 2 of 6 free").
 - **FR-4A.3** (P0) Small hospitals are smaller white pins with a Violet ring. A dashed Violet line runs from each small hospital to the main hospital. No lines between small hospitals.
 - **FR-4A.4** (P0) A hospital with an open ticket shows it: the active transfer line is solid and thick, and the pin shows the ticket's status ("Accepted", "In queue"). Tapping a pin opens that hospital's card and its ticket.
 - **FR-4A.5** (P1) A faint grey dotted line from the main hospital toward the city hospital, labelled "only if needed".
+- **FR-4A.7** (P0) Doctor Hospitals tab (S8) is an Apple Maps view of hospitals near the doctor: the doctor's location as a dot, the main hospital as a large pin, small hospitals as smaller pins. Tapping a pin opens a sheet with the hospital name, distance, open shifts and a Join button (starts that hospital's checklist). Joined hospitals show a tick. A short list under the map shows the same hospitals by distance, with no logos.
 - **FR-4A.6** (P0) The same MapKit setup is used for the "Find a doctor" map (FR-5.1), so there is one map component in the code.
 
 Demo coordinates (fictional hospitals placed at real Western NSW towns so the map looks right):
@@ -475,6 +476,8 @@ Demo coordinates (fictional hospitals placed at real Western NSW towns so the ma
 | Hospital E | Small | Warren | -31.7000 | 147.8350 |
 | Hospital F | Small | Coonabarabran | -31.2730 | 149.2780 |
 | Metro City Hospital | City | Westmead | -33.8020 | 150.9870 |
+
+- **FR-4A.8** (P0) Fallback: every map uses Apple Maps when it's available and switches automatically to OpenStreetMap (Leaflet) when it isn't (no MapKit key, or MapKit fails to load). Pins, colours and taps behave the same on both.
 
 MapKit JS setup notes for the build:
 - Needs an Apple Developer MapKit JS key (team has the Apple Developer Program). Store the team ID, key ID and private key as server environment variables, never in the browser code or the repo.
@@ -517,7 +520,7 @@ Doctor app (phone)
 - **S5** Availability calendar (tap to turn days green; Available switch)
 - **S6** Shift requests inbox (accept or decline, validity warnings)
 - **S7** Join hospital checklist (pre-filled, flagged items, protocols to read)
-- **S8** My hospitals (joined hospitals, protocol search, first-day info)
+- **S8** Hospitals map (Apple Maps of nearby hospitals; tap a pin to see shifts and join; opens each hospital's protocols and first-day info)
 - **S9** Transfer patient (record voice note, review ticket, status tracker)
 
 Hospital dashboard (desktop)
@@ -625,7 +628,7 @@ Add, at the top in place of the status card, **one simple card**:
 
 #### 3. Hospitals tab becomes a map (`/doctor/hospitals`)
 
-- The tab shows a **map of hospitals near the doctor** (Apple Maps via MapKit JS, as in PRD section 4A.9). Until the MapKit key is set up, use the map component already in the repo (Leaflet) so it works in the demo.
+- The tab shows an **Apple Maps** view of hospitals near the doctor (MapKit JS, FR-4A.7 and section 4A.9). Apple Maps first. If Apple Maps isn't available (no MapKit key yet, or it fails to load), the same map shows with OpenStreetMap (Leaflet, already in the repo) instead, with the same pins and sheet.
 - Pins: the main (referral) hospital larger, small hospitals smaller. The doctor's own location as a dot.
 - Tapping a pin opens a bottom sheet with the hospital name, distance, any open shifts and a "Join" button (starts that hospital's checklist). Joined hospitals show a tick.
 - Under the map, a short list of the same hospitals by distance (name, km, joined or not). No logos.
@@ -702,7 +705,7 @@ Matching itself (score and Gale-Shapley) is deterministic code, not AI, so it is
 - Backend and database: Supabase in the Sydney region (Postgres, auth, file storage, realtime for ticket status and bed counts)
 - AI: Claude on Amazon Bedrock with the Australian cross-region profile (Sydney and Melbourne) for document extraction, requirement mapping, protocol search and ticket structuring; a speech-to-text service for voice notes (Australian-hosted where possible)
 - Phone calls: ElevenLabs Agents with a Twilio number on Australian routing (au1), using Claude on Bedrock AU as the agent's custom LLM
-- Maps: Apple MapKit JS for both the area map and the Find a doctor map, token signed by a Next.js API route (see 4A.9)
+- Maps: Apple MapKit JS for every map: the area map, the doctor's Hospitals tab and the Find a doctor map, with the token signed by a Next.js API route (see 4A.9)
 - Matching: Gale-Shapley implemented in TypeScript
 - Repo: GitHub, satchel
 
