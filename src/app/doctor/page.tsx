@@ -290,7 +290,7 @@ export default function DoctorHome() {
       {nearby.length > 0 && (
         <section>
           <Heading action={<Link href="/doctor/hospitals" className="flex items-center gap-0.5 text-[13px] font-semibold text-violet-ink">All hospitals <ChevronRight className="size-3.5" /></Link>}>Shifts near you</Heading>
-          <div className="no-scroll -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2">
+          <div className="no-scroll flex snap-x snap-mandatory gap-3 overflow-x-auto rounded-[24px] pb-2">
             {nearby.map(({ s, h }, i) => (
               <motion.div key={s.id} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 + i * 0.06 }} className="snap-start">
                 <Link href={`/doctor/hospitals/${h.id}`} className="lg flex w-[232px] flex-col gap-3 p-4 transition active:scale-[.98]">
