@@ -47,7 +47,6 @@ export default function DoctorHome() {
   const doctor = doctors.find((d) => d.id === me.doctorId);
   if (!doctor) return null;
 
-  const first = doctor.name.replace(/^Dr\.?\s+/, "").split(" ")[0];
   const prog = profileProgress(documents, doctor.id);
 
   /* everything that needs the doctor, most urgent first */
@@ -122,7 +121,7 @@ export default function DoctorHome() {
         <div className="min-w-0">
           <p className="text-[13px] font-medium text-muted">{fmtDate(isoToday(), { weekday: "long", day: "numeric", month: "long" })}</p>
           <h1 className="truncate text-[27px] leading-tight font-bold tracking-tightest">
-            {greeting()}, {first}
+            {greeting()}
           </h1>
         </div>
         <div className="flex items-center gap-2">
