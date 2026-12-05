@@ -13,9 +13,9 @@ const dm = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Satchel: credentialled once, ready anywhere",
+  title: "Satchel — Less admin. Faster critical care.",
   description:
-    "Satchel is LinkedIn for doctors: one verified profile that travels with the doctor to every hospital, plus fast shift matching and privacy-safe patient transfers.",
+    "Satchel reduces administrative burden in resource-constrained critical care for doctors, nurses and hospital administrators—combining patient transfers, hospital protocols and personnel onboarding in one auditable platform.",
 };
 
 export const viewport: Viewport = {
