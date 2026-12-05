@@ -1,22 +1,42 @@
 @import "tailwindcss";
 
 @theme {
-  --color-teal-brand: #0f766e;
-  --color-teal-bright: #14b8a6;
-  --color-teal-soft: #ccfbf1;
-  --color-teal-mist: #f0fdfa;
-  --color-deep: #0a2e2c;
-  --color-cream: #f6f4ef;
-  --color-ink: #0a2e2c;
-  --color-muted: #55706d;
-  --color-line: #e6ebea;
-  --color-ok: #16a34a;
-  --color-warn: #d97706;
-  --color-bad: #dc2626;
+  /* Satchel brand palette (docs/Satchel-Brand-Guidelines-Night.pdf, p17) */
+  --color-night: #1b1626;
+  --color-lavender: #e4d8fb;
+  --color-lavender-mist: #f4effd;
+  --color-peach: #fbece4;
+  --color-coral: #f2896a;
+  --color-coral-deep: #d9603d;
+  --color-violet: #6f52e6;
+  --color-violet-ink: #5238c4;
+  --color-lilac: #a78bfa;
+  --color-ink: #1b1626;
+  --color-muted: #4f4862;
+  --color-line: #e5ddf3;
+  /* the four document states, the only colours besides the palette (p18) */
+  --color-ok: #356b17;
+  --color-ok-fill: #e6f0d8;
+  --color-warn: #8a5a00;
+  --color-warn-fill: #fbeec4;
+  --color-bad: #b42318;
+  --color-bad-fill: #fbe3df;
+  --color-missing: #55595f;
+  --color-missing-fill: #ebe7e0;
+  --color-cream: #fbece4; /* old name, now Peach */
+  /* neutrals, tinted toward Night instead of Tailwind's blue-grey */
+  --color-slate-50: #f8f6fb;
+  --color-slate-100: #f0ecf6;
+  --color-slate-200: #e3ddec;
+  --color-slate-300: #cbc3d8;
+  --color-slate-400: #9a91ab;
+  --color-slate-500: #5e5770;
+  --color-slate-600: #4f4862;
   --font-sans: var(--font-dm), ui-sans-serif, system-ui, -apple-system, "SF Pro Text", sans-serif;
   --radius-card: 22px;
-  --shadow-soft: 0 1px 2px rgba(10, 46, 44, 0.04), 0 8px 24px -12px rgba(10, 46, 44, 0.12);
-  --shadow-lift: 0 2px 4px rgba(10, 46, 44, 0.05), 0 24px 48px -20px rgba(10, 46, 44, 0.28);
+  --shadow-soft: 0 1px 2px rgba(27, 22, 38, 0.04), 0 8px 24px -12px rgba(27, 22, 38, 0.12);
+  --shadow-lift: 0 2px 4px rgba(27, 22, 38, 0.05), 0 24px 48px -20px rgba(27, 22, 38, 0.28);
+  --shadow-glow: 0 0 0 1.5px #a78bfa, 0 0 0 6px rgba(111, 82, 230, 0.1), 0 18px 40px -16px rgba(111, 82, 230, 0.45);
 }
 
 html {
@@ -32,7 +52,7 @@ body {
 }
 
 ::selection {
-  background: var(--color-teal-soft);
+  background: var(--color-lavender);
 }
 
 .tracking-tightest {
@@ -45,7 +65,7 @@ body {
   height: 6px;
 }
 .thin-scroll::-webkit-scrollbar-thumb {
-  background: #d5dedd;
+  background: #d6cbee;
   border-radius: 99px;
 }
 .no-scroll::-webkit-scrollbar {
@@ -65,7 +85,7 @@ body {
   }
 }
 .shimmer {
-  background: linear-gradient(90deg, #eef3f2 0%, #dff4f0 40%, #eef3f2 80%);
+  background: linear-gradient(90deg, #f4effd 0%, #e4d8fb 40%, #f4effd 80%);
   background-size: 800px 100%;
   animation: shimmer 1.2s linear infinite;
 }
@@ -90,14 +110,14 @@ body {
 }
 
 .grid-bg {
-  background-image: linear-gradient(to right, rgba(15, 118, 110, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 118, 110, 0.06) 1px, transparent 1px);
+  background-image: linear-gradient(to right, rgba(167, 139, 250, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(167, 139, 250, 0.08) 1px, transparent 1px);
   background-size: 48px 48px;
 }
 
 .leaflet-container {
   font-family: var(--font-sans);
-  background: #eef3f2;
+  background: #f4effd;
 }
 .leaflet-div-icon {
   background: transparent;
@@ -114,84 +134,74 @@ body {
   }
 }
 
-/* ================= glass dashboard, ported from the Tampkit staff app (v3), recoloured to Satchel teal ================= */
+/* ================= hospital dashboard: Lavender canvas, white glass cards, no glow (brand p27) ================= */
 .hd-shell {
   position: relative;
   isolation: isolate;
-  background: #eff4f3;
-  --sh: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.6), 0 24px 48px -28px rgba(10, 46, 44, 0.28);
-}
-.hd-shell::before {
-  content: "";
-  position: fixed;
-  inset: -60px;
-  z-index: -2;
-  pointer-events: none;
-  background:
-    radial-gradient(40% 44% at 6% 4%, rgba(94, 234, 212, 0.45), transparent 70%),
-    radial-gradient(36% 40% at 94% 2%, rgba(147, 197, 253, 0.45), transparent 70%),
-    radial-gradient(44% 46% at 76% 96%, rgba(165, 243, 252, 0.4), transparent 70%),
-    #f6f9f9;
-  filter: blur(26px) saturate(1.15);
-}
-.hd-shell::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.78));
+  background: #f4effd;
+  --sh: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 1px rgba(27, 22, 38, 0.05), 0 24px 48px -28px rgba(27, 22, 38, 0.22);
 }
 .glass {
   background: rgba(255, 255, 255, 0.78);
   -webkit-backdrop-filter: blur(24px) saturate(160%);
   backdrop-filter: blur(24px) saturate(160%);
-  box-shadow: var(--sh, 0 1px 2px rgba(10, 46, 44, 0.04), 0 8px 24px -12px rgba(10, 46, 44, 0.12));
+  box-shadow: var(--sh, 0 1px 2px rgba(27, 22, 38, 0.04), 0 8px 24px -12px rgba(27, 22, 38, 0.12));
 }
 .glass-rail {
   background: rgba(255, 255, 255, 0.66);
   -webkit-backdrop-filter: blur(30px) saturate(180%);
   backdrop-filter: blur(30px) saturate(180%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 0 0 1px rgba(255, 255, 255, 0.6), 0 30px 60px -24px rgba(10, 46, 44, 0.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 0 0 1px rgba(255, 255, 255, 0.6), 0 30px 60px -24px rgba(27, 22, 38, 0.3);
 }
 .glass-pill {
   background: rgba(255, 255, 255, 0.92);
-  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(10, 46, 44, 0.05), 0 6px 14px -8px rgba(10, 46, 44, 0.3);
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(27, 22, 38, 0.05), 0 6px 14px -8px rgba(27, 22, 38, 0.3);
 }
 .chip-glass {
   background: rgba(255, 255, 255, 0.72);
-  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(10, 46, 44, 0.08);
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(27, 22, 38, 0.08);
 }
+/* primary action: flat Violet, never a gradient or glow (brand p17, p21) */
 .btn-grad {
-  background: linear-gradient(135deg, #2dd4bf 0%, #0d9488 45%, #0e7490 100%);
+  background: #6f52e6;
   color: #fff;
-  text-shadow: 0 1px 0 rgba(0, 60, 55, 0.25);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(0, 60, 55, 0.18), 0 8px 20px -8px rgba(15, 118, 110, 0.6);
-  transition: transform 0.15s, box-shadow 0.2s, filter 0.2s;
+  box-shadow: 0 6px 16px -8px rgba(111, 82, 230, 0.55);
+  transition: transform 0.15s, background-color 0.2s, box-shadow 0.2s;
 }
 .btn-grad:hover {
+  background: #5f43d9;
   transform: translateY(-1px);
-  filter: brightness(1.04) saturate(1.05);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 14px 26px -10px rgba(15, 118, 110, 0.7);
+  box-shadow: 0 10px 22px -10px rgba(111, 82, 230, 0.6);
+}
+/* coral is the one action on a Night page (brand p29) */
+.btn-coral {
+  background: #f2896a;
+  color: #1b1626;
+  transition: transform 0.15s, background-color 0.2s;
+}
+.btn-coral:hover {
+  background: #f49b80;
+  transform: translateY(-1px);
 }
 .hero-glass {
-  background:
-    radial-gradient(60% 90% at 0% 0%, rgba(45, 212, 191, 0.42), transparent 60%),
-    radial-gradient(55% 90% at 100% 100%, rgba(96, 165, 250, 0.32), transparent 62%),
-    linear-gradient(120deg, rgba(240, 253, 250, 0.9), rgba(255, 255, 255, 0.92) 50%, rgba(239, 246, 255, 0.9));
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
-  backdrop-filter: blur(24px) saturate(160%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.6), 0 24px 50px -26px rgba(15, 118, 110, 0.55);
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(27, 22, 38, 0.05), 0 24px 50px -30px rgba(27, 22, 38, 0.3);
 }
+/* accent text: Violet for links and kickers; Coral only for one large word per headline */
 .text-acc {
-  background: linear-gradient(95deg, #0d9488 0%, #06b6d4 45%, #3b82f6 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: #5238c4;
+}
+.text-smile {
+  color: #d9603d;
 }
 .done-banner {
-  background: #eef4ff;
-  box-shadow: inset 0 0 0 1px #cfe0fd;
+  background: #e6f0d8;
+  box-shadow: inset 0 0 0 1px rgba(53, 107, 23, 0.18);
+}
+/* the glow marks what belongs to the doctor: their verified profile card (brand p21) */
+.glow-card {
+  background: #fff;
+  box-shadow: var(--shadow-glow);
 }
 
 /* motion: things move into place when a page opens */
@@ -267,30 +277,17 @@ body {
   .glass,
   .glass-rail,
   .hero-glass {
-    background: #fbfcfc;
+    background: #fff;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
 }
 
-/* ================= doctor app: aurora backdrop + liquid glass ================= */
+/* ================= doctor app: Lavender canvas, white cards (brand p26) ================= */
 .app-bg {
   position: relative;
   isolation: isolate;
-  background: #eef5f4;
-}
-.app-bg::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(55% 32% at 0% 0%, rgba(45, 212, 191, 0.38), transparent 70%),
-    radial-gradient(50% 30% at 100% 8%, rgba(125, 211, 252, 0.4), transparent 70%),
-    radial-gradient(60% 34% at 90% 70%, rgba(167, 243, 208, 0.32), transparent 70%),
-    radial-gradient(55% 30% at 0% 95%, rgba(147, 197, 253, 0.3), transparent 70%),
-    linear-gradient(180deg, #f2f8f7 0%, #eef5f6 100%);
+  background: #ece4fc;
 }
 .lg {
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.62) 100%);
@@ -300,24 +297,23 @@ body {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.95),
     inset 0 0 0 1px rgba(255, 255, 255, 0.55),
-    0 0 0 1px rgba(10, 46, 44, 0.05),
-    0 18px 40px -26px rgba(10, 46, 44, 0.35);
+    0 0 0 1px rgba(27, 22, 38, 0.05),
+    0 18px 40px -26px rgba(27, 22, 38, 0.35);
 }
+/* a Night card, with the Violet glow rising from one corner */
 .lg-deep {
   background:
-    radial-gradient(90% 120% at 0% 0%, rgba(94, 234, 212, 0.55), transparent 60%),
-    radial-gradient(80% 120% at 100% 100%, rgba(59, 130, 246, 0.45), transparent 60%),
-    linear-gradient(135deg, #0f766e 0%, #0b4f5c 55%, #0a2e2c 100%);
+    radial-gradient(70% 90% at 100% 100%, rgba(111, 82, 230, 0.55), transparent 65%),
+    #1b1626;
   color: #fff;
   border-radius: 26px;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
-    0 24px 48px -24px rgba(15, 118, 110, 0.7);
+    inset 0 0 0 1px rgba(167, 139, 250, 0.35),
+    0 24px 48px -24px rgba(111, 82, 230, 0.6);
 }
 .lg-chip {
   background: rgba(255, 255, 255, 0.7);
-  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(10, 46, 44, 0.07);
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(27, 22, 38, 0.07);
 }
 .lg-row {
   transition: background-color 0.2s, transform 0.2s;
@@ -332,12 +328,12 @@ body {
   width: 100%;
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.85);
-  box-shadow: inset 0 0 0 1px rgba(10, 46, 44, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(27, 22, 38, 0.1);
   padding: 11px 13px;
   font-size: 15px;
   outline: none;
   transition: box-shadow 0.15s;
 }
 .field:focus {
-  box-shadow: inset 0 0 0 2px #14b8a6, 0 0 0 4px rgba(20, 184, 166, 0.15);
+  box-shadow: inset 0 0 0 2px #6f52e6, 0 0 0 4px rgba(111, 82, 230, 0.15);
 }

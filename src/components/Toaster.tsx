@@ -31,9 +31,9 @@ export function Toaster() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.98, transition: { duration: 0.15 } }}
               transition={{ type: "spring", stiffness: 420, damping: 30 }}
-              className="pointer-events-auto flex max-w-md items-center gap-2.5 rounded-2xl bg-deep px-4 py-3 text-sm font-medium text-white shadow-lift"
+              className="pointer-events-auto flex max-w-md items-center gap-2.5 rounded-2xl bg-night px-4 py-3 text-sm font-medium text-white shadow-lift"
             >
-              <Icon className={t.tone === "warn" ? "size-4 text-amber-300" : "size-4 text-teal-bright"} aria-hidden />
+              <Icon className={t.tone === "warn" ? "size-4 text-[#F5C95C]" : "size-4 text-lilac"} aria-hidden />
               {t.text}
             </motion.div>
           );

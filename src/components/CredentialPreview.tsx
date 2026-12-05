@@ -35,7 +35,7 @@ export function CredentialPreview({ doc, doctor, compact = false }: { doc: Docto
   return (
     <div className="space-y-3">
       <div
-        className={cn("relative overflow-hidden bg-white shadow-[0_1px_0_rgba(0,0,0,.04),0_18px_40px_-20px_rgba(10,46,44,.45)] ring-1 ring-black/5", look.kind === "card" ? "mx-auto aspect-[1.586] max-w-[340px] rounded-2xl" : "rounded-xl", compact && "scale-[.98]")}
+        className={cn("relative overflow-hidden bg-white shadow-[0_1px_0_rgba(0,0,0,.04),0_18px_40px_-20px_rgba(27,22,38,.45)] ring-1 ring-black/5", look.kind === "card" ? "mx-auto aspect-[1.586] max-w-[340px] rounded-2xl" : "rounded-xl", compact && "scale-[.98]")}
         style={{ backgroundImage: `repeating-radial-gradient(circle at 100% 0%, ${soft} 0 2px, transparent 2px 9px)` }}
       >
         {/* watermark */}
@@ -115,7 +115,7 @@ export function CredentialPreview({ doc, doctor, compact = false }: { doc: Docto
         )}
       </div>
       <div className="flex items-center justify-between px-1">
-        <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-teal-brand"><BadgeCheck className="size-4" /> Checked by Satchel</span>
+        <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-violet-ink"><BadgeCheck className="size-4" /> Checked by Satchel</span>
         <StatusBadge status={status} small />
       </div>
     </div>

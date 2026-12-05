@@ -56,17 +56,17 @@ function Messages() {
                 </motion.span>
               ))}
             </div>
-            <button aria-label="New message" className="flex size-10 cursor-pointer items-center justify-center rounded-full bg-white shadow-[0_6px_18px_-8px_rgba(10,46,44,.3)]"><SquarePen className="size-[18px]" /></button>
+            <button aria-label="New message" className="flex size-10 cursor-pointer items-center justify-center rounded-full bg-white shadow-[0_6px_18px_-8px_rgba(27,22,38,.3)]"><SquarePen className="size-[18px]" /></button>
           </div>
         </div>
-        <label className="mt-4 flex h-11 items-center gap-2 rounded-full bg-white px-4 shadow-[0_6px_18px_-10px_rgba(10,46,44,.3)]">
+        <label className="mt-4 flex h-11 items-center gap-2 rounded-full bg-white px-4 shadow-[0_6px_18px_-10px_rgba(27,22,38,.3)]">
           <Search className="size-4 text-muted" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a conversation" className="h-full flex-1 bg-transparent text-[14.5px] outline-none placeholder:text-muted/70" />
         </label>
         <div className="no-scroll mt-3 flex gap-2 overflow-x-auto">
           {FILTERS.map((f) => (
             <button key={f} onClick={() => setFilter(f)} className={cn("relative shrink-0 cursor-pointer rounded-full px-4 py-1.5 text-[13px] font-semibold", filter === f ? "text-white" : "bg-white text-muted ring-1 ring-black/5")}>
-              {filter === f && <motion.span layoutId="msg-filter" className="absolute inset-0 rounded-full bg-deep" transition={{ type: "spring", stiffness: 500, damping: 36 }} />}
+              {filter === f && <motion.span layoutId="msg-filter" className="absolute inset-0 rounded-full bg-night" transition={{ type: "spring", stiffness: 500, damping: 36 }} />}
               <span className="relative">{f}</span>
             </button>
           ))}
@@ -88,8 +88,8 @@ function Messages() {
                       <span className="shrink-0 text-[11.5px] text-muted">{timeAgo(t.updatedAt)}</span>
                     </span>
                     <span className="flex items-center justify-between gap-2">
-                      <span className={cn("truncate text-[13.5px]", t.unreadDoctor ? "font-semibold text-deep" : "text-muted")}>{last?.from === "doctor" ? "You: " : ""}{lastLine(last)}</span>
-                      {t.unreadDoctor > 0 && <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-teal-brand px-1.5 text-[11px] font-bold text-white">{t.unreadDoctor}</span>}
+                      <span className={cn("truncate text-[13.5px]", t.unreadDoctor ? "font-semibold text-night" : "text-muted")}>{last?.from === "doctor" ? "You: " : ""}{lastLine(last)}</span>
+                      {t.unreadDoctor > 0 && <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-violet px-1.5 text-[11px] font-bold text-white">{t.unreadDoctor}</span>}
                     </span>
                   </span>
                 </button>

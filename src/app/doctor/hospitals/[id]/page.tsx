@@ -43,7 +43,7 @@ export default function HospitalDetail() {
 
   return (
     <div>
-      <div className="bg-gradient-to-br from-[#0d9488] via-[#0e7490] to-[#1e3a8a] px-5 pt-12 pb-6 text-white lg:pt-14">
+      <div className="bg-night px-5 pt-12 pb-6 text-white lg:pt-14">
         <button onClick={() => router.push("/doctor/hospitals")} className="-ml-2 inline-flex cursor-pointer items-center gap-0.5 rounded-full px-2 py-1.5 text-[15px] font-semibold text-white/85">
           <ChevronLeft className="size-5" /> Hospitals
         </button>
@@ -67,7 +67,7 @@ export default function HospitalDetail() {
               ["first", "First day"],
             ] as const
           ).map(([k, l]) => (
-            <button key={k} onClick={() => setTab(k)} className={cn("relative flex-1 cursor-pointer rounded-full py-2", tab === k ? "text-deep" : "text-muted")}>
+            <button key={k} onClick={() => setTab(k)} className={cn("relative flex-1 cursor-pointer rounded-full py-2", tab === k ? "text-night" : "text-muted")}>
               {tab === k && <motion.span layoutId="hosp-seg" className="absolute inset-0 rounded-full bg-white shadow-sm" transition={{ type: "spring", stiffness: 500, damping: 36 }} />}
               <span className="relative">{l}</span>
             </button>
@@ -79,7 +79,7 @@ export default function HospitalDetail() {
         {tab === "checklist" && (
           <div className="space-y-4">
             {(chk?.approved || approvedBefore) && (
-              <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="flex items-center gap-3 rounded-3xl bg-emerald-500 p-4 text-white shadow-lift">
+              <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="flex items-center gap-3 rounded-3xl bg-ok p-4 text-white shadow-lift">
                 <PartyPopper className="size-8" />
                 <div>
                   <p className="font-bold">You&rsquo;re approved here</p>
@@ -102,7 +102,7 @@ export default function HospitalDetail() {
                       <p className="text-sm text-muted">Ticked off from your Satchel</p>
                       <p className="text-3xl font-bold tracking-tightest">{done}<span className="text-lg text-muted"> of {items.length}</span></p>
                     </div>
-                    <p className="text-sm font-semibold text-teal-brand">{acked} of {mustRead.length} protocols read</p>
+                    <p className="text-sm font-semibold text-violet-ink">{acked} of {mustRead.length} protocols read</p>
                   </div>
                 </div>
 
@@ -113,16 +113,16 @@ export default function HospitalDetail() {
                       <motion.div key={i.type.id} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: idx * 0.04 }} className="flex items-center gap-3 border-b border-line px-4 py-3 last:border-0">
                         <span className="relative">
                           <IssuerTile typeId={i.type.id} issuer={i.doc?.issuer} size={38} />
-                          <span className={cn("absolute -right-1.5 -bottom-1.5 flex size-[18px] items-center justify-center rounded-full ring-2 ring-white", bad ? "bg-amber-400 text-white" : "bg-emerald-500 text-white")}>
+                          <span className={cn("absolute -right-1.5 -bottom-1.5 flex size-[18px] items-center justify-center rounded-full ring-2 ring-white", bad ? "bg-warn text-white" : "bg-ok text-white")}>
                             {bad ? <CircleAlert className="size-3" /> : <Check className="size-3" strokeWidth={3} />}
                           </span>
                         </span>
                         <div className="min-w-0 flex-1">
                           <p className="text-[14px] font-semibold">{i.type.name}</p>
-                          {bad && <p className="text-xs text-amber-700">{i.state === "missing" ? "Not in your Satchel yet" : i.state === "expired" ? "Expired" : "Expires before your shift ends"}</p>}
+                          {bad && <p className="text-xs text-warn">{i.state === "missing" ? "Not in your Satchel yet" : i.state === "expired" ? "Expired" : "Expires before your shift ends"}</p>}
                         </div>
                         {bad ? (
-                          <Link href={`/doctor/documents/${i.type.id}?return=/doctor/hospitals/${h.id}`} className="inline-flex items-center rounded-full bg-teal-brand px-3 py-1.5 text-xs font-bold text-white">Fix</Link>
+                          <Link href={`/doctor/documents/${i.type.id}?return=/doctor/hospitals/${h.id}`} className="inline-flex items-center rounded-full bg-violet px-3 py-1.5 text-xs font-bold text-white">Fix</Link>
                         ) : (
                           i.state === "expiring" && <StatusBadge status="expiring" small />
                         )}
@@ -138,7 +138,7 @@ export default function HospitalDetail() {
                       const ok = chk.acknowledged.includes(p.id);
                       return (
                         <button key={p.id} onClick={() => setReading(p.id)} className="lg flex w-full cursor-pointer items-center gap-3 p-4 text-left">
-                          <span className={cn("flex size-9 items-center justify-center rounded-2xl", ok ? "bg-emerald-500 text-white" : "bg-teal-mist text-teal-brand")}>{ok ? <Check className="size-4" strokeWidth={3} /> : <BookOpen className="size-4" />}</span>
+                          <span className={cn("flex size-9 items-center justify-center rounded-2xl", ok ? "bg-ok text-white" : "bg-lavender-mist text-violet-ink")}>{ok ? <Check className="size-4" strokeWidth={3} /> : <BookOpen className="size-4" />}</span>
                           <span className="flex-1 text-sm font-semibold">{p.title.split(": ")[1]}</span>
                           <ChevronRight className="size-4 text-slate-300" />
                         </button>
@@ -148,8 +148,8 @@ export default function HospitalDetail() {
                 </div>
 
                 {chk.submitted ? (
-                  <div className="flex items-center gap-3 rounded-3xl bg-amber-50 p-4 ring-1 ring-amber-200">
-                    <Clock className="size-6 text-amber-600" />
+                  <div className="flex items-center gap-3 rounded-3xl bg-warn-fill p-4 ring-1 ring-warn/25">
+                    <Clock className="size-6 text-warn" />
                     <p className="text-sm"><span className="font-bold">Pack submitted.</span> {h.short} reviews only what&rsquo;s flagged, then the committee signs off.</p>
                   </div>
                 ) : (
@@ -177,7 +177,7 @@ export default function HospitalDetail() {
                 e.preventDefault();
                 ask(q);
               }}
-              className="flex items-center gap-2 rounded-full bg-white p-1.5 pl-4 shadow-soft ring-1 ring-line focus-within:ring-teal-brand"
+              className="flex items-center gap-2 rounded-full bg-white p-1.5 pl-4 shadow-soft ring-1 ring-line focus-within:ring-violet"
             >
               <Search className="size-4 text-muted" />
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Ask ${h.short}'s protocols`} aria-label="Ask the protocols" className="h-9 flex-1 bg-transparent text-[15px] outline-none" />
@@ -185,7 +185,7 @@ export default function HospitalDetail() {
             </form>
             <div className="no-scroll -mx-4 flex gap-2 overflow-x-auto px-4">
               {["Who do I call when a patient deteriorates?", "Needlestick injury", "Where is the spill kit?", "How do I transfer a patient?"].map((s) => (
-                <button key={s} onClick={() => ask(s)} className="shrink-0 cursor-pointer rounded-full bg-white px-3.5 py-2 text-[13px] font-medium shadow-soft ring-1 ring-line hover:ring-teal-brand/40">{s}</button>
+                <button key={s} onClick={() => ask(s)} className="shrink-0 cursor-pointer rounded-full bg-white px-3.5 py-2 text-[13px] font-medium shadow-soft ring-1 ring-line hover:ring-violet/40">{s}</button>
               ))}
             </div>
             <AnimatePresence mode="wait">
@@ -196,7 +196,7 @@ export default function HospitalDetail() {
                   ) : (
                     <>
                       <p className="text-[15px] leading-relaxed">{answer.answer}</p>
-                      <button onClick={() => setReading(answer.protocolId)} className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-teal-mist px-3 py-1.5 text-xs font-bold text-teal-brand">
+                      <button onClick={() => setReading(answer.protocolId)} className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-lavender-mist px-3 py-1.5 text-xs font-bold text-violet-ink">
                         <BookOpen className="size-3.5" /> Source: {answer.title.split(": ")[1]}, page {answer.page}
                       </button>
                     </>
@@ -207,7 +207,7 @@ export default function HospitalDetail() {
             <div className="lg overflow-hidden">
               {h.protocols.map((p) => (
                 <button key={p.id} onClick={() => setReading(p.id)} className="flex w-full cursor-pointer items-center gap-3 border-b border-line px-4 py-3.5 text-left last:border-0 hover:bg-slate-50">
-                  <BookOpen className="size-4 text-teal-brand" />
+                  <BookOpen className="size-4 text-violet-ink" />
                   <span className="flex-1 text-sm font-semibold">{p.title.split(": ")[1]}</span>
                   <span className="text-xs text-muted">{p.pages.length} pages</span>
                 </button>

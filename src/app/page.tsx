@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, BadgeCheck, BedDouble, Building2, CalendarCheck2, Check, ChevronDown, Clock3, FileCheck2, MapPin, Mic, PhoneOff, ShieldCheck, Stethoscope, Truck, Users } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { Avatar, Button, Logo, Mark, StatusBadge, cn } from "@/components/ui";
+import { Avatar, Button, Logo, StatusBadge, cn } from "@/components/ui";
 import { seedDoctors } from "@/lib/data";
 
 const FACES = seedDoctors();
@@ -47,17 +47,17 @@ export default function Landing() {
 
 function Nav() {
   return (
-    <header className="sticky top-0 z-50 border-b border-black/5 bg-white/75 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-white/10 bg-night/90 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
         <Link href="/" aria-label="Satchel home">
-          <Logo />
+          <Logo dark />
         </Link>
-        <nav className="hidden items-center gap-7 text-sm font-medium text-muted md:flex">
-          <a href="#how" className="hover:text-deep">How it works</a>
-          <a href="#doctors" className="hover:text-deep">Doctors</a>
-          <a href="#hospitals" className="hover:text-deep">Hospitals</a>
-          <a href="#transfers" className="hover:text-deep">Transfers</a>
-          <a href="#qa" className="hover:text-deep">Q&A</a>
+        <nav className="hidden items-center gap-7 text-sm font-medium text-white/70 md:flex">
+          <a href="#how" className="hover:text-white">How it works</a>
+          <a href="#doctors" className="hover:text-white">Doctors</a>
+          <a href="#hospitals" className="hover:text-white">Hospitals</a>
+          <a href="#transfers" className="hover:text-white">Transfers</a>
+          <a href="#qa" className="hover:text-white">Q&A</a>
         </nav>
         <Link href="/start">
           <Button size="sm">
@@ -71,32 +71,32 @@ function Nav() {
 
 function Hero() {
   return (
-    <section className="relative">
-      <div className="grid-bg absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)]" aria-hidden />
-      <div className="absolute top-[-200px] left-1/2 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-teal-bright/20 blur-[120px]" aria-hidden />
+    <section className="relative isolate overflow-hidden bg-night">
+      <div className="grid-bg absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)]" aria-hidden />
+      <div className="pointer-events-none absolute -z-10 right-[-200px] bottom-[-260px] h-[560px] w-[760px] rounded-full bg-violet/35 blur-[140px]" aria-hidden />
       <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pt-16 pb-20 md:pt-24 lg:grid-cols-[1.1fr_.9fr]">
-        <div>
-          <motion.h1 {...fade} transition={{ ...fade.transition, delay: 0.05 }} className="text-[52px] leading-[0.98] font-bold tracking-tightest text-deep sm:text-[72px]">
+        <div className="text-white">
+          <motion.h1 {...fade} transition={{ ...fade.transition, delay: 0.05 }} className="text-[52px] leading-[0.98] font-bold tracking-tightest text-white sm:text-[72px]">
             Credentialled once.
             <br />
-            <span className="bg-gradient-to-r from-teal-brand to-teal-bright bg-clip-text text-transparent">Ready anywhere.</span>
+            Ready <span className="text-coral">anywhere.</span>
           </motion.h1>
-          <motion.p {...fade} transition={{ ...fade.transition, delay: 0.1 }} className="mt-6 max-w-xl text-lg leading-relaxed text-muted">
+          <motion.p {...fade} transition={{ ...fade.transition, delay: 0.1 }} className="mt-6 max-w-xl text-lg leading-relaxed text-white/80">
             Satchel is LinkedIn for doctors. One verified profile that travels with the doctor to every hospital, so rural hospitals can find the right doctor and get them working in days, not weeks.
           </motion.p>
           <motion.div {...fade} transition={{ ...fade.transition, delay: 0.15 }} className="mt-9 flex flex-wrap items-center gap-3">
             <Link href="/start">
-              <Button size="lg">
+              <Button size="lg" variant="coral">
                 Get started <ArrowRight className="size-4" />
               </Button>
             </Link>
             <a href="#how">
-              <Button size="lg" variant="ghost">
+              <Button size="lg" variant="ghost" className="!text-white ring-1 ring-white/60 hover:!bg-white/10">
                 See how it works
               </Button>
             </a>
           </motion.div>
-          <motion.div {...fade} transition={{ ...fade.transition, delay: 0.2 }} className="mt-10 flex items-center gap-4 text-sm text-muted">
+          <motion.div {...fade} transition={{ ...fade.transition, delay: 0.2 }} className="mt-10 flex items-center gap-4 text-sm text-white/70">
             <div className="flex -space-x-2.5">
               {[172, 205, 330, 20, 290].map((h, i) => (
                 <Avatar key={h} name={FACES[i].name} initials={FACES[i].initials} hue={h} photo={FACES[i].photo} size={34} ring />
@@ -131,28 +131,28 @@ function HeroPhone() {
         initial={{ opacity: 0, y: 40, rotate: 2 }}
         animate={{ opacity: 1, y: 0, rotate: 0 }}
         transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-        className="absolute left-1/2 top-0 h-[590px] w-[290px] -translate-x-1/2 rounded-[48px] bg-deep p-3 shadow-[0_40px_80px_-30px_rgba(10,46,44,.6)]"
+        className="absolute left-1/2 top-0 h-[590px] w-[290px] -translate-x-1/2 rounded-[48px] bg-night p-3 shadow-[0_40px_80px_-30px_rgba(111,82,230,.55)] ring-1 ring-lilac/40"
       >
-        <div className="relative h-full overflow-hidden rounded-[38px] bg-[#f7f8f8]">
-          <div className="absolute top-2 left-1/2 z-10 h-6 w-24 -translate-x-1/2 rounded-full bg-deep" />
-          <div className="h-28 bg-gradient-to-br from-teal-bright to-teal-brand" />
+        <div className="relative h-full overflow-hidden rounded-[38px] bg-[#ece4fc]">
+          <div className="absolute top-2 left-1/2 z-10 h-6 w-24 -translate-x-1/2 rounded-full bg-night" />
+          <div className="h-28 bg-lavender" />
           <div className="-mt-12 px-4">
             <Avatar name="Dr Priya Sharma" initials="PS" hue={172} photo={FACES[0].photo} size={84} ring />
             <div className="mt-2 flex items-center gap-1.5">
               <p className="text-lg font-bold tracking-tight">Dr Priya Sharma</p>
-              <BadgeCheck className="size-5 fill-teal-brand text-white" />
+              <BadgeCheck className="size-5 fill-violet text-white" />
             </div>
             <p className="text-[13px] text-muted">Emergency physician, rural locum</p>
             <div className="mt-3 flex items-center justify-between rounded-2xl bg-white p-3 shadow-soft">
               <span className="flex items-center gap-2 text-[13px] font-semibold">
-                <span className="relative flex size-2.5 text-emerald-500 pulse-ring"><span className="relative size-2.5 rounded-full bg-emerald-500" /></span>
+                <span className="relative flex size-2.5 text-ok pulse-ring"><span className="relative size-2.5 rounded-full bg-ok" /></span>
                 Available for shifts
               </span>
-              <span className="h-5 w-9 rounded-full bg-emerald-500 p-0.5"><span className="ml-auto block size-4 rounded-full bg-white" /></span>
+              <span className="h-5 w-9 rounded-full bg-ok p-0.5"><span className="ml-auto block size-4 rounded-full bg-white" /></span>
             </div>
             <div className="mt-3 rounded-2xl bg-white p-3 shadow-soft">
-              <div className="mb-2 flex justify-between text-[12px] font-semibold"><span>Required to work</span><span className="text-teal-brand">8 of 8</span></div>
-              <div className="h-1.5 rounded-full bg-gradient-to-r from-teal-bright to-teal-brand" />
+              <div className="mb-2 flex justify-between text-[12px] font-semibold"><span>Required to work</span><span className="text-violet-ink">8 of 8</span></div>
+              <div className="h-1.5 rounded-full bg-violet" />
             </div>
             <div className="mt-3 grid grid-cols-2 gap-2">
               {[
@@ -162,7 +162,7 @@ function HeroPhone() {
                 ["Hep B", "verified"],
               ].map(([n, s]) => (
                 <div key={n} className="rounded-2xl bg-white p-2.5 shadow-soft">
-                  <FileCheck2 className="mb-1.5 size-4 text-teal-brand" />
+                  <FileCheck2 className="mb-1.5 size-4 text-violet-ink" />
                   <p className="text-[12px] font-semibold">{n}</p>
                   <div className="mt-1"><StatusBadge status={s as "verified"} small /></div>
                 </div>
@@ -178,7 +178,7 @@ function HeroPhone() {
       </Float>
       <Float className="top-[260px] -right-2 w-56 sm:-right-12" delay={0.9}>
         <div className="flex items-center gap-2">
-          <span className="flex size-8 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600"><Check className="size-4" strokeWidth={3} /></span>
+          <span className="flex size-8 items-center justify-center rounded-xl bg-ok-fill text-ok"><Check className="size-4" strokeWidth={3} /></span>
           <div>
             <p className="text-sm font-semibold">Bourke checklist</p>
             <p className="text-xs text-muted">11 of 11 ticked from your Satchel</p>
@@ -187,7 +187,7 @@ function HeroPhone() {
       </Float>
       <Float className="bottom-8 left-0 w-60 sm:-left-6" delay={1.2}>
         <p className="text-[11px] font-semibold tracking-wide text-muted uppercase">Transfer BOU-48211</p>
-        <div className="mt-2 flex gap-1">{[1, 1, 1, 0, 0].map((on, i) => <span key={i} className={cn("h-1.5 flex-1 rounded-full", on ? "bg-teal-brand" : "bg-slate-200")} />)}</div>
+        <div className="mt-2 flex gap-1">{[1, 1, 1, 0, 0].map((on, i) => <span key={i} className={cn("h-1.5 flex-1 rounded-full", on ? "bg-violet" : "bg-slate-200")} />)}</div>
         <p className="mt-2 text-sm font-semibold">Bed confirmed at Dubbo</p>
       </Float>
     </div>
@@ -206,10 +206,10 @@ function Numbers() {
       <div className="mx-auto grid max-w-6xl gap-px overflow-hidden px-5 py-14 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
         {rows.map((r, i) => (
           <motion.div key={r.label} {...fade} transition={{ ...fade.transition, delay: i * 0.06 }} className="py-4">
-            <r.Icon className="mb-4 size-6 text-teal-brand" />
-            <p className="text-3xl font-bold tracking-tightest text-deep/35 line-through decoration-2">{r.before}</p>
+            <r.Icon className="mb-4 size-6 text-violet-ink" />
+            <p className="text-3xl font-bold tracking-tightest text-night/35 line-through decoration-2">{r.before}</p>
             <p className="mt-1 text-sm text-muted">{r.label}</p>
-            <p className="mt-3 inline-flex items-center gap-1.5 text-lg font-bold text-teal-brand">
+            <p className="mt-3 inline-flex items-center gap-1.5 text-lg font-bold text-violet-ink">
               <ArrowRight className="size-4" /> {r.after}
             </p>
           </motion.div>
@@ -246,7 +246,7 @@ function How() {
         {steps.map((s, i) => (
           <motion.div key={s.n} {...fade} transition={{ ...fade.transition, delay: i * 0.08 }} className="group rounded-[28px] border border-line bg-white p-7 shadow-soft transition-shadow hover:shadow-lift">
             <div className="flex items-center justify-between">
-              <span className="flex size-12 items-center justify-center rounded-2xl bg-teal-mist text-teal-brand transition-transform group-hover:scale-105"><s.Icon className="size-6" /></span>
+              <span className="flex size-12 items-center justify-center rounded-2xl bg-lavender-mist text-violet-ink transition-transform group-hover:scale-105"><s.Icon className="size-6" /></span>
               <span className="text-sm font-bold text-slate-300">{s.n}</span>
             </div>
             <h3 className="mt-6 text-xl font-bold tracking-tight">{s.t}</h3>
@@ -260,23 +260,23 @@ function How() {
 
 function Sides() {
   return (
-    <section className="bg-deep py-24 text-white">
+    <section className="bg-night py-24 text-white">
       <div className="mx-auto grid max-w-6xl gap-6 px-5 lg:grid-cols-2">
         <motion.div {...fade} id="doctors" className="scroll-mt-24 rounded-[32px] bg-white/5 p-8 ring-1 ring-white/10">
-          <p className="text-sm font-semibold text-teal-bright">For doctors · on your phone</p>
+          <p className="text-sm font-semibold text-lilac">For doctors · on your phone</p>
           <h3 className="mt-3 text-3xl font-bold tracking-tightest">Your whole career, in one profile</h3>
           <ul className="mt-6 space-y-3.5 text-white/80">
             {["Every credential, immunisation and training module in one place", "Required vs optional, so you always know the minimum", "Alerts 90, 60, 30 and 7 days before anything expires", "Tap the days you're free. Hospitals only see free or busy", "Each hospital's protocols, searchable, with the source page", "A first-day guide: logins, keys, parking, accommodation"].map((t) => (
-              <li key={t} className="flex gap-3"><Check className="mt-0.5 size-5 shrink-0 text-teal-bright" />{t}</li>
+              <li key={t} className="flex gap-3"><Check className="mt-0.5 size-5 shrink-0 text-lilac" />{t}</li>
             ))}
           </ul>
         </motion.div>
-        <motion.div {...fade} id="hospitals" className="scroll-mt-24 rounded-[32px] bg-gradient-to-br from-teal-brand to-[#0b4f49] p-8">
-          <p className="text-sm font-semibold text-teal-soft">For hospitals · on your desktop</p>
+        <motion.div {...fade} id="hospitals" className="scroll-mt-24 rounded-[32px] bg-violet p-8">
+          <p className="text-sm font-semibold text-lavender">For hospitals · on your desktop</p>
           <h3 className="mt-3 text-3xl font-bold tracking-tightest">Find the right doctor in minutes</h3>
           <ul className="mt-6 space-y-3.5 text-white/85">
             {["A live map of available doctors near you", "Ranked by fit, with the reason shown", "Shortlist, then request with one tap. Urgent goes to your top three", "Onboarding packs arrive complete. Review only what's flagged", "Bed board and transfer tickets in one place", "Match the week fills many shifts at once"].map((t) => (
-              <li key={t} className="flex gap-3"><Check className="mt-0.5 size-5 shrink-0 text-teal-soft" />{t}</li>
+              <li key={t} className="flex gap-3"><Check className="mt-0.5 size-5 shrink-0 text-lavender" />{t}</li>
             ))}
           </ul>
         </motion.div>
@@ -297,7 +297,7 @@ function Matching() {
   return (
     <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-24 lg:grid-cols-2">
       <motion.div {...fade}>
-        <p className="text-sm font-semibold text-teal-brand">Matching you can explain</p>
+        <p className="text-sm font-semibold text-violet-ink">Matching you can explain</p>
         <h2 className="mt-3 text-4xl font-bold tracking-tightest">The best doctor for the job, and why</h2>
         <p className="mt-5 text-lg leading-relaxed text-muted">
           Every available doctor gets a match score, and the reason is always on screen. When many shifts need filling at once, Satchel runs the Gale-Shapley stable matching algorithm, the economics behind the US medical residency match and the 2012 Nobel Prize in Economics. No hospital and doctor are left who would both rather swap.
@@ -310,14 +310,14 @@ function Matching() {
             <p className="font-semibold">Dr Priya Sharma</p>
             <p className="text-sm text-muted">Emergency, 350 km away, free that day, ready to start</p>
           </div>
-          <span className="rounded-2xl bg-teal-mist px-3 py-1.5 text-2xl font-bold text-teal-brand">94</span>
+          <span className="rounded-2xl bg-lavender-mist px-3 py-1.5 text-2xl font-bold text-violet-ink">94</span>
         </div>
         <div className="mt-6 space-y-3">
           {parts.map(([l, v], i) => (
             <div key={l} className="grid grid-cols-[110px_1fr_32px] items-center gap-3 text-sm">
               <span className="text-muted">{l}</span>
               <div className="h-2 overflow-hidden rounded-full bg-slate-100">
-                <motion.div initial={{ width: 0 }} whileInView={{ width: `${(v / 30) * 100}%` }} viewport={{ once: true }} transition={{ delay: 0.2 + i * 0.08, duration: 0.7 }} className="h-full rounded-full bg-gradient-to-r from-teal-bright to-teal-brand" />
+                <motion.div initial={{ width: 0 }} whileInView={{ width: `${(v / 30) * 100}%` }} viewport={{ once: true }} transition={{ delay: 0.2 + i * 0.08, duration: 0.7 }} className="h-full rounded-full bg-violet" />
               </div>
               <span className="text-right font-semibold">{v}</span>
             </div>
@@ -335,7 +335,7 @@ function Transfers() {
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 lg:grid-cols-2">
         <motion.div {...fade} className="order-2 rounded-[28px] border border-line bg-white p-6 shadow-lift lg:order-1">
           <div className="flex items-center justify-between">
-            <span className="rounded-full bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700">Urgent</span>
+            <span className="rounded-full bg-bad-fill px-2.5 py-1 text-xs font-semibold text-bad">Urgent</span>
             <span className="text-xs font-semibold text-muted">BOU-48211</span>
           </div>
           <p className="mt-4 text-xl font-bold tracking-tight">Chest pain with STEMI on ECG</p>
@@ -344,19 +344,19 @@ function Transfers() {
             {["Mr J*** S****", "born 4 March 1958"].map((r) => (
               <span key={r} className="rounded-md bg-slate-100 px-2 py-1 text-xs text-slate-500 line-through">{r}</span>
             ))}
-            <span className="rounded-md bg-teal-mist px-2 py-1 text-xs font-semibold text-teal-brand">2 identifiers removed by AI</span>
+            <span className="rounded-md bg-lavender-mist px-2 py-1 text-xs font-semibold text-violet-ink">2 identifiers removed by AI</span>
           </div>
           <ol className="mt-6 space-y-2.5">
             {steps.map((s, i) => (
               <li key={s} className="flex items-center gap-3 text-sm">
-                <span className={cn("flex size-6 items-center justify-center rounded-full", i < 3 ? "bg-teal-brand text-white" : "bg-slate-100 text-slate-400")}>{i < 3 ? <Check className="size-3.5" strokeWidth={3} /> : i + 1}</span>
+                <span className={cn("flex size-6 items-center justify-center rounded-full", i < 3 ? "bg-violet text-white" : "bg-slate-100 text-slate-400")}>{i < 3 ? <Check className="size-3.5" strokeWidth={3} /> : i + 1}</span>
                 <span className={i < 3 ? "font-semibold" : "text-muted"}>{s}</span>
               </li>
             ))}
           </ol>
         </motion.div>
         <motion.div {...fade} className="order-1 lg:order-2">
-          <p className="text-sm font-semibold text-teal-brand">Patient transfers</p>
+          <p className="text-sm font-semibold text-violet-ink">Patient transfers</p>
           <h2 className="mt-3 text-4xl font-bold tracking-tightest">One voice note instead of eight phone calls</h2>
           <p className="mt-5 text-lg leading-relaxed text-muted">
             The doctor records one summary. AI turns it into a ticket for the specialist, the retrieval team and the nurses at once, and strips out anything that identifies the patient. Everyone sees the same status, and the bed board updates itself.
@@ -370,7 +370,7 @@ function Transfers() {
               const Icon = I as typeof Mic;
               return (
                 <div key={t as string} className="rounded-2xl bg-white p-4 shadow-soft">
-                  <Icon className="mb-2 size-5 text-teal-brand" />
+                  <Icon className="mb-2 size-5 text-violet-ink" />
                   <p className="font-semibold">{t as string}</p>
                 </div>
               );
@@ -412,18 +412,18 @@ function FAQ() {
 function CTA() {
   return (
     <section className="px-5 pb-24">
-      <motion.div {...fade} className="relative mx-auto max-w-6xl overflow-hidden rounded-[36px] bg-gradient-to-br from-teal-brand via-[#0d6b64] to-deep px-8 py-16 text-center text-white">
-        <Mark className="absolute -right-10 -bottom-16 size-72 opacity-10" fg="#fff" acc="#0f766e" />
+      <motion.div {...fade} className="relative isolate mx-auto max-w-6xl overflow-hidden rounded-[36px] bg-night px-8 py-16 text-center text-white">
+        <div className="pointer-events-none absolute -z-10 right-[-120px] bottom-[-180px] h-[420px] w-[520px] rounded-full bg-violet/40 blur-[120px]" aria-hidden />
         <h2 className="text-4xl font-bold tracking-tightest sm:text-5xl">Pack your Satchel.</h2>
         <p className="mx-auto mt-4 max-w-lg text-lg text-white/80">Doctors on their phone, hospitals on their desktop. Try both sides of the demo.</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link href="/start?as=doctor">
-            <Button size="lg" variant="dark" className="bg-white !text-deep hover:bg-teal-mist">
+            <Button size="lg" variant="coral">
               <Users className="size-4" /> I&rsquo;m a doctor
             </Button>
           </Link>
           <Link href="/start?as=hospital">
-            <Button size="lg" variant="dark" className="ring-1 ring-white/30">
+            <Button size="lg" variant="dark" className="ring-1 ring-white/60">
               <Building2 className="size-4" /> I&rsquo;m a hospital
             </Button>
           </Link>
@@ -441,7 +441,7 @@ function Footer() {
         <p className="flex items-center gap-1.5"><Truck className="size-4" /> Built at MLAI Hacks of Kindness 2026.</p>
       </div>
       <div className="mx-auto max-w-6xl px-5 pb-8 text-[12px] leading-relaxed text-muted">
-        <p className="font-semibold text-deep/70">Where the data comes from</p>
+        <p className="font-semibold text-night/70">Where the data comes from</p>
         <p className="mt-1">Doctor photos: Unsplash. Map: OpenStreetMap contributors and CARTO. Hospital names are real NSW sites, but crests, staff and shifts are our own demo designs, not their official branding. Ahpra register checks and NSW bed-state feeds are simulated in this demo and planned for the real build. Doctors and credentials shown are samples.</p>
       </div>
     </footer>

@@ -46,20 +46,20 @@ export default function RequestsPage() {
                   <div>
                     <p className="flex items-center gap-2 text-lg font-bold tracking-tight">
                       {s.specialty}
-                      {s.urgent && <span className="inline-flex items-center gap-0.5 rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-bold text-red-700"><Zap className="size-3" /> Urgent</span>}
+                      {s.urgent && <span className="inline-flex items-center gap-0.5 rounded-full bg-bad-fill px-2 py-0.5 text-[11px] font-bold text-bad"><Zap className="size-3" /> Urgent</span>}
                     </p>
                     <p className="text-sm text-muted">{fmtDate(s.date, { weekday: "long", day: "numeric", month: "long" })} · {s.start} to {s.end} · ${s.rate}/h</p>
                     <p className="mt-1.5 text-sm">{s.reason}</p>
                   </div>
-                  <span className={cn("shrink-0 rounded-full px-3 py-1 text-xs font-bold", s.status === "filled" ? "bg-emerald-50 text-emerald-700" : "bg-teal-mist text-teal-brand")}>{s.status === "filled" ? "Filled" : "Open"}</span>
+                  <span className={cn("shrink-0 rounded-full px-3 py-1 text-xs font-bold", s.status === "filled" ? "bg-ok-fill text-ok" : "bg-lavender-mist text-violet-ink")}>{s.status === "filled" ? "Filled" : "Open"}</span>
                 </div>
 
                 {assigned && (
-                  <div className="mt-4 flex items-center gap-3 rounded-2xl bg-emerald-50 p-3">
+                  <div className="mt-4 flex items-center gap-3 rounded-2xl bg-ok-fill p-3">
                     <Avatar name={assigned.name} initials={assigned.initials} hue={assigned.hue} photo={assigned.photo} size={40} />
                     <div className="flex-1">
                       <p className="font-semibold">{assigned.name} accepted</p>
-                      <p className="text-xs text-emerald-800">{chk?.approved ? "Approved, ready to start" : chk?.submitted ? "Pack submitted, waiting for your review" : "Finishing their checklist"}</p>
+                      <p className="text-xs text-ok">{chk?.approved ? "Approved, ready to start" : chk?.submitted ? "Pack submitted, waiting for your review" : "Finishing their checklist"}</p>
                     </div>
                     <Link href="/hospital/onboarding"><Button size="sm" variant="soft">Onboarding</Button></Link>
                   </div>
@@ -70,7 +70,7 @@ export default function RequestsPage() {
                     <p className="mt-5 mb-2 text-[13px] font-semibold tracking-wide text-muted uppercase">Pipeline</p>
                     {people.length === 0 ? (
                       <div className="rounded-2xl border border-dashed border-line p-5 text-center text-sm text-muted">
-                        No one shortlisted yet. <Link href="/hospital/find" className="font-semibold text-teal-brand">Find a doctor</Link>
+                        No one shortlisted yet. <Link href="/hospital/find" className="font-semibold text-violet-ink">Find a doctor</Link>
                       </div>
                     ) : (
                       <div className="space-y-2">
@@ -86,12 +86,12 @@ export default function RequestsPage() {
                               </div>
                               <ScoreRing score={m.score} size={40} />
                               {r ? (
-                                <span className={cn("inline-flex w-28 items-center justify-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold", r.status === "accepted" ? "bg-emerald-50 text-emerald-700" : r.status === "pending" ? "bg-amber-50 text-amber-700" : "bg-slate-100 text-slate-500")}>
+                                <span className={cn("inline-flex w-28 items-center justify-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold", r.status === "accepted" ? "bg-ok-fill text-ok" : r.status === "pending" ? "bg-warn-fill text-warn" : "bg-slate-100 text-slate-500")}>
                                   {r.status === "accepted" ? <Check className="size-3" /> : r.status === "pending" ? <Clock className="size-3" /> : <X className="size-3" />}
                                   {r.status === "pending" ? "Waiting" : r.status}
                                 </span>
                               ) : (
-                                <button onClick={() => toggleShortlist(s.id, d.id)} className="inline-flex w-28 cursor-pointer items-center justify-center gap-1 rounded-full bg-teal-mist px-2.5 py-1 text-xs font-bold text-teal-brand" aria-label="Remove from shortlist">
+                                <button onClick={() => toggleShortlist(s.id, d.id)} className="inline-flex w-28 cursor-pointer items-center justify-center gap-1 rounded-full bg-lavender-mist px-2.5 py-1 text-xs font-bold text-violet-ink" aria-label="Remove from shortlist">
                                   <Bookmark className="size-3" /> Shortlisted
                                 </button>
                               )}

@@ -36,7 +36,7 @@ export default function TransfersPage() {
               ["out", `Outgoing (${outgoing.filter((t) => !t.closed).length})`],
             ] as const
           ).map(([k, l]) => (
-            <button key={k} onClick={() => setTab(k)} className={cn("relative cursor-pointer rounded-full px-4 py-2", tab === k ? "text-deep" : "text-muted")}>
+            <button key={k} onClick={() => setTab(k)} className={cn("relative cursor-pointer rounded-full px-4 py-2", tab === k ? "text-night" : "text-muted")}>
               {tab === k && <motion.span layoutId="tr-seg" className="absolute inset-0 rounded-full bg-white shadow-sm" />}
               <span className="relative">{l}</span>
             </button>
@@ -75,52 +75,52 @@ function TicketRow({ t, incoming }: { t: TransferTicket; incoming: boolean }) {
         <div className="grid lg:grid-cols-[1fr_340px]">
           <div className="p-5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className={cn("rounded-full px-2.5 py-1 text-xs font-bold", t.closed ? "bg-slate-100 text-slate-500" : t.urgency === "Immediate" ? "bg-red-600 text-white" : t.urgency === "Urgent" ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-700")}>{t.closed ? "Closed" : t.urgency}</span>
+              <span className={cn("rounded-full px-2.5 py-1 text-xs font-bold", t.closed ? "bg-slate-100 text-slate-500" : t.urgency === "Immediate" ? "bg-bad text-white" : t.urgency === "Urgent" ? "bg-bad-fill text-bad" : "bg-warn-fill text-warn")}>{t.closed ? "Closed" : t.urgency}</span>
               <span className="text-xs font-bold text-muted">{t.ref}</span>
               <span className="text-xs text-muted">· {new Date(t.createdAt).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" })}</span>
             </div>
             <p className="mt-3 flex flex-wrap items-center gap-2 text-sm font-semibold text-muted">
-              <Crest name={from.name} short={from.short} hue={from.hue} size={26} /> {from.name} <ArrowRight className="size-4" /> <Crest name={to.name} short={to.short} hue={to.hue} size={26} /> <span className="text-deep">{to.name}</span>
+              <Crest name={from.name} short={from.short} hue={from.hue} size={26} /> {from.name} <ArrowRight className="size-4" /> <Crest name={to.name} short={to.short} hue={to.hue} size={26} /> <span className="text-night">{to.name}</span>
             </p>
             <p className="mt-1 text-2xl leading-tight font-bold tracking-tight">{t.problem}</p>
             {!t.closed && (
               <>
                 <p className="mt-1 text-sm text-muted">{t.patientLabel ?? `Age ${t.ageRange}`} · from {doc?.name} · {t.transport}</p>
-                {t.reason && <p className="mt-3 rounded-2xl bg-red-50 px-3.5 py-2.5 text-sm font-semibold text-red-900 ring-1 ring-red-100">{t.reason}</p>}
+                {t.reason && <p className="mt-3 rounded-2xl bg-bad-fill px-3.5 py-2.5 text-sm font-semibold text-bad ring-1 ring-bad/20">{t.reason}</p>}
                 {t.vitals && (
                   <div className="mt-3 flex flex-wrap gap-2">
                     {t.vitals.map((v) => (
-                      <span key={v.label} className="rounded-xl bg-white/70 px-3 py-1.5 text-sm ring-1 ring-line"><span className="text-xs text-muted">{v.label}</span> <b className={cn(v.flag && "text-red-600")}>{v.value}</b></span>
+                      <span key={v.label} className="rounded-xl bg-white/70 px-3 py-1.5 text-sm ring-1 ring-line"><span className="text-xs text-muted">{v.label}</span> <b className={cn(v.flag && "text-bad")}>{v.value}</b></span>
                     ))}
                   </div>
                 )}
                 {t.findings && (
                   <ul className="mt-3 grid gap-1 text-sm sm:grid-cols-2">
-                    {t.findings.map((f) => <li key={f} className="flex items-start gap-1.5"><Activity className="mt-0.5 size-4 shrink-0 text-teal-brand" /> {f}</li>)}
+                    {t.findings.map((f) => <li key={f} className="flex items-start gap-1.5"><Activity className="mt-0.5 size-4 shrink-0 text-violet-ink" /> {f}</li>)}
                   </ul>
                 )}
                 {t.etaMins !== undefined && (
-                  <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-deep px-3.5 py-1.5 text-sm font-semibold text-white">
+                  <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-night px-3.5 py-1.5 text-sm font-semibold text-white">
                     {t.mode === "Plane" ? <Plane className="size-4" /> : <Car className="size-4" />} Arrives in about {fmtMins(t.etaMins)} by {t.mode === "Plane" ? "plane" : "road"}
                     {t.windowMins && <span className="flex items-center gap-1 text-white/70"><Clock className="size-3.5" /> {fmtMins(t.windowMins)} window</span>}
                   </p>
                 )}
                 <div className="mt-3 flex flex-wrap gap-1.5">
-                  {t.needs.map((n) => <span key={n} className="rounded-full bg-teal-mist px-2.5 py-1 text-xs font-semibold text-teal-brand">{n}</span>)}
+                  {t.needs.map((n) => <span key={n} className="rounded-full bg-lavender-mist px-2.5 py-1 text-xs font-semibold text-violet-ink">{n}</span>)}
                   <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold"><BedDouble className="size-3.5" /> {t.bedType} bed · {free} free</span>
                 </div>
               </>
             )}
 
             {t.team && !t.closed && incoming && (
-              <div className="mt-5 rounded-2xl bg-teal-mist/60 p-4 ring-1 ring-teal-brand/15">
+              <div className="mt-5 rounded-2xl bg-lavender-mist/60 p-4 ring-1 ring-violet/15">
                 <p className="flex items-center justify-between text-sm font-bold">
-                  <span className="flex items-center gap-1.5"><Users className="size-4 text-teal-brand" /> Get the team ready</span>
-                  <span className={t.team.every((m) => m.ready) ? "text-emerald-600" : "text-muted"}>{t.team.filter((m) => m.ready).length} of {t.team.length} ready</span>
+                  <span className="flex items-center gap-1.5"><Users className="size-4 text-violet-ink" /> Get the team ready</span>
+                  <span className={t.team.every((m) => m.ready) ? "text-ok" : "text-muted"}>{t.team.filter((m) => m.ready).length} of {t.team.length} ready</span>
                 </p>
                 <div className="mt-3 grid gap-2 sm:grid-cols-2">
                   {t.team.map((m, i) => (
-                    <button key={m.role} onClick={() => teamReady(t.id, i)} className={cn("flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-semibold ring-1 transition", m.ready ? "bg-emerald-500 text-white ring-emerald-500" : "bg-white ring-line hover:ring-teal-brand/40")}>
+                    <button key={m.role} onClick={() => teamReady(t.id, i)} className={cn("flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-semibold ring-1 transition", m.ready ? "bg-ok text-white ring-ok" : "bg-white ring-line hover:ring-violet/40")}>
                       <span className={cn("flex size-5 items-center justify-center rounded-md", m.ready ? "bg-white/25" : "ring-1 ring-slate-300")}>{m.ready && <Check className="size-3.5" strokeWidth={3} />}</span>
                       {m.role}
                       <span className="ml-auto text-[11px] font-medium opacity-80">{m.ready ? "Ready" : "Paged"}</span>
@@ -134,8 +134,8 @@ function TicketRow({ t, incoming }: { t: TransferTicket; incoming: boolean }) {
             <ol className="mt-5 grid grid-cols-6 gap-1.5">
               {TICKET_STEPS.slice(0, 6).map((s, i) => (
                 <li key={s}>
-                  <motion.div className={cn("h-1.5 rounded-full", i <= t.step ? "bg-teal-brand" : "bg-slate-200")} initial={false} animate={{ scaleX: 1 }} />
-                  <p className={cn("mt-1.5 text-[11px] leading-tight font-semibold", i <= t.step ? "text-deep" : "text-slate-400")}>{s}</p>
+                  <motion.div className={cn("h-1.5 rounded-full", i <= t.step ? "bg-violet" : "bg-slate-200")} initial={false} animate={{ scaleX: 1 }} />
+                  <p className={cn("mt-1.5 text-[11px] leading-tight font-semibold", i <= t.step ? "text-night" : "text-slate-400")}>{s}</p>
                 </li>
               ))}
             </ol>
@@ -144,7 +144,7 @@ function TicketRow({ t, incoming }: { t: TransferTicket; incoming: boolean }) {
               <div className="mt-4 flex flex-wrap gap-4 text-xs font-semibold text-muted">
                 {["Specialist on call", "Retrieval team", "Ward nurses"].map((r, i) => (
                   <span key={r} className="inline-flex items-center gap-1.5">
-                    <span className={cn("flex size-5 items-center justify-center rounded-full", seen(i === 0 ? 0 : i) ? "bg-emerald-500 text-white" : "bg-slate-100")}>{seen(i === 0 ? 0 : i) ? <Check className="size-3" strokeWidth={3} /> : <Eye className="size-3" />}</span>
+                    <span className={cn("flex size-5 items-center justify-center rounded-full", seen(i === 0 ? 0 : i) ? "bg-ok text-white" : "bg-slate-100")}>{seen(i === 0 ? 0 : i) ? <Check className="size-3" strokeWidth={3} /> : <Eye className="size-3" />}</span>
                     {r}
                   </span>
                 ))}
@@ -178,7 +178,7 @@ function TicketRow({ t, incoming }: { t: TransferTicket; incoming: boolean }) {
                 )}
               </div>
             )}
-            {t.closed && <p className="mt-4 flex items-center gap-1.5 text-sm font-semibold text-emerald-700"><ShieldCheck className="size-4" /> Clinical details deleted. Only the timeline is kept for reporting.</p>}
+            {t.closed && <p className="mt-4 flex items-center gap-1.5 text-sm font-semibold text-ok"><ShieldCheck className="size-4" /> Clinical details deleted. Only the timeline is kept for reporting.</p>}
           </div>
           <div className="h-56 border-t border-line lg:h-auto lg:border-t-0 lg:border-l">
             <DoctorMap

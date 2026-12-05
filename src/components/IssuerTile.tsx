@@ -45,7 +45,7 @@ const ICON: Record<string, { Icon: LucideIcon; hue: number }> = {
 };
 
 export function DocIcon({ typeId, size = 48 }: { typeId: string; size?: number }) {
-  const { Icon, hue } = ICON[typeId] ?? { Icon: FileText, hue: 172 };
+  const { Icon } = ICON[typeId] ?? { Icon: FileText };
   return (
     <span
       className="flex shrink-0 items-center justify-center"
@@ -53,9 +53,9 @@ export function DocIcon({ typeId, size = 48 }: { typeId: string; size?: number }
         width: size,
         height: size,
         borderRadius: size * 0.3,
-        color: `hsl(${hue} 65% 34%)`,
-        background: `linear-gradient(160deg, hsl(${hue} 80% 96%), hsl(${hue} 70% 89%))`,
-        boxShadow: `inset 0 1px 0 #fff, 0 0 0 1px hsl(${hue} 50% 40% / .12), 0 6px 14px -8px hsl(${hue} 60% 30% / .45)`,
+        // icons are Night only (brand p22); the tile is Lavender, never a per-document colour
+        color: "#1B1626",
+        background: "#E4D8FB",
       }}
     >
       <Icon style={{ width: size * 0.46, height: size * 0.46 }} strokeWidth={2} />
@@ -71,14 +71,14 @@ export function IssuerTile({ typeId, issuer, size = 48 }: { typeId: string; issu
   const direct = DIRECT[domain];
   if (direct) {
     return (
-      <span className="flex shrink-0 items-center justify-center shadow-[0_6px_14px_-8px_rgba(10,46,44,.4)]" style={{ width: size, height: size, borderRadius: size * 0.3, background: direct.bg }} title={domain}>
+      <span className="flex shrink-0 items-center justify-center shadow-[0_6px_14px_-8px_rgba(27,22,38,.4)]" style={{ width: size, height: size, borderRadius: size * 0.3, background: direct.bg }} title={domain}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={direct.src} alt="" className="object-contain" style={{ width: size * 0.82, height: size * 0.82 }} onError={() => setFailed(true)} />
       </span>
     );
   }
   return (
-    <span className="flex shrink-0 items-center justify-center bg-white shadow-[inset_0_1px_0_#fff,0_0_0_1px_rgba(10,46,44,.07),0_6px_14px_-8px_rgba(10,46,44,.4)]" style={{ width: size, height: size, borderRadius: size * 0.3 }} title={domain}>
+    <span className="flex shrink-0 items-center justify-center bg-white shadow-[inset_0_1px_0_#fff,0_0_0_1px_rgba(27,22,38,.07),0_6px_14px_-8px_rgba(27,22,38,.4)]" style={{ width: size, height: size, borderRadius: size * 0.3 }} title={domain}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={logoUrl(domain)}
