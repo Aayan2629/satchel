@@ -6,7 +6,6 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ThreadFace, lastLine, threadName } from "@/components/Chat";
 import { DocIcon } from "@/components/IssuerTile";
 import { NotificationBell } from "@/components/Notifications";
 import { Avatar, Crest, Switch, cn } from "@/components/ui";
@@ -44,7 +43,7 @@ function Heading({ children, count, action }: { children: ReactNode; count?: num
 }
 
 export default function DoctorHome() {
-  const { me, doctors, documents, requests, shifts, hospitals, threads, checklists, notifications, setAvailable } = useStore();
+  const { me, doctors, documents, requests, shifts, hospitals, checklists, notifications, setAvailable } = useStore();
   const doctor = doctors.find((d) => d.id === me.doctorId);
   if (!doctor) return null;
 
@@ -88,22 +87,6 @@ export default function DoctorHome() {
       if (!h) return;
       items.push({ key: c.id, tone: "blue", lead: <Crest name={h.name} short={h.short} hue={h.hue} size={44} />, title: `Finish your ${h.short} checklist`, sub: `${c.acknowledged.length} of ${h.protocols.filter((p) => p.mustRead).length} protocols read`, cta: "Open", href: `/doctor/hospitals/${h.id}` });
     });
-
-  threads
-    .filter((t) => t.doctorId === doctor.id && t.unreadDoctor > 0)
-    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
-    .forEach((t) =>
-      items.push({
-        key: t.id,
-        tone: "brand",
-        lead: <ThreadFace thread={t} side="doctor" size={44} />,
-        title: threadName(t, "doctor", hospitals, doctors),
-        sub: lastLine(t.messages[t.messages.length - 1]),
-        cta: "Reply",
-        href: `/doctor/messages?t=${t.id}`,
-        tag: `${t.unreadDoctor} new`,
-      }),
-    );
 
   const order = { red: 0, amber: 1, brand: 2, blue: 3 };
   items.sort((a, b) => order[a.tone] - order[b.tone]);

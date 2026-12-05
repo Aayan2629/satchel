@@ -169,12 +169,12 @@ export const useStore = create<State>()(
           notify(`hospital:${shift.hospitalId}`, `${D(req.doctorId).name} accepted the ${shift.specialty.toLowerCase()} shift on ${shift.date}. Their onboarding checklist has started.`, "/hospital/onboarding");
           get().joinHospital(req.doctorId, shift.hospitalId, shift.id);
           const h = H(shift.hospitalId);
-          const id = post(
+          post(
             (t) => t.kind === "shift" && t.shiftId === shift.id,
             () => ({ id: uid("th"), kind: "shift", doctorId: req.doctorId, hospitalId: h.id, title: `${h.name}`, shiftId: shift.id }),
             welcomeMessages({ first: D(req.doctorId).name.replace("Dr ", "").split(" ")[0], hospitalId: h.id, shiftId: shift.id, town: h.town, date: shift.date, start: shift.start }),
           );
-          notify(`doctor:${req.doctorId}`, `${STAFF[h.id].name} from ${h.short} messaged you about your shift.`, `/doctor/messages?t=${id}`);
+          notify(`doctor:${req.doctorId}`, `${STAFF[h.id].name} from ${h.short} emailed you about your shift.`, `/doctor/hospitals/${h.id}`);
         },
         joinHospital: (doctorId, hospitalId, shiftId) => {
           const existing = get().checklists.find((c) => c.doctorId === doctorId && c.hospitalId === hospitalId && !c.approved);
