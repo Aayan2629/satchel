@@ -41,6 +41,10 @@ export const FLOW: FlowItem[] = [
   { id: "family", title: "Tell the patient's family", detail: "Satchel stores nothing about the family.", action: "remind", doneLabel: "Family told" },
 ];
 
+// the patient can't leave until the Portal request is in and the family has been told
+export const BEFORE_LEAVING: FlowTask[] = ["portal", "family"];
+export const stillToDo = (t: Pick<TransferTicket, "done">) => FLOW.filter((f) => BEFORE_LEAVING.includes(f.id) && !t.done?.[f.id]);
+
 // FR-11.5: the shared tracker everyone sees
 export const STAGES = [
   "Drafted",

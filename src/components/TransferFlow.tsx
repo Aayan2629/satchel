@@ -9,7 +9,7 @@ import { identifyLines, ISBAR } from "@/lib/handover";
 import { transferTargets } from "@/lib/logic";
 import { toast } from "@/components/Toaster";
 import { cn } from "@/components/ui";
-import { FLOW, STAGES, TIMEFRAMES, currentStage, mins, overdue, portalFields, recordNote, tracker, transferContacts, type Contact } from "@/lib/flow";
+import { FLOW, STAGES, TIMEFRAMES, currentStage, stillToDo, mins, overdue, portalFields, recordNote, tracker, transferContacts, type Contact } from "@/lib/flow";
 import { useStore } from "@/lib/store";
 import type { Doctor, Hospital, TransferTicket } from "@/lib/types";
 
@@ -238,22 +238,29 @@ export function BedsideHandover({ t, doctor }: { t: TransferTicket; doctor: Pick
   const [crew, setCrew] = useState("");
   if (t.step < 1 || t.step > 3) return null;
   const h = t.handover ?? {};
+  const todo = stillToDo(t);
+  const blocked = todo.length > 0;
   return (
     <div className="mt-3 rounded-2xl bg-slate-50 p-3">
       <p className="flex items-center gap-1.5 text-[13px] font-bold"><Handshake className="size-4 text-violet-ink" /> Bedside handover</p>
       <p className="mt-0.5 text-[12.5px] text-muted">When the retrieval team arrives, both teams sign. Responsibility then passes to the retrieval team.</p>
+      {blocked && (
+        <p className="mt-2 flex items-start gap-1.5 rounded-xl bg-warn-fill px-2.5 py-2 text-[12.5px] font-semibold text-warn">
+          <AlertTriangle className="mt-0.5 size-3.5 shrink-0" /> Before the patient can leave: {todo.map((f) => (f.id === "portal" ? "submit the Patient Flow Portal request" : "tell the patient's family")).join(" and ")}.
+        </p>
+      )}
       <div className="mt-2.5 space-y-2">
         {h.sending ? (
           <p className="flex items-center gap-1.5 text-[12.5px] font-semibold text-ok"><Check className="size-3.5" strokeWidth={3} /> Sending team: {h.sending.by}, {time(h.sending.at)}</p>
         ) : (
-          <Button size="sm" className="w-full" onClick={() => signHandover(t.id, "sending", doctor.name)}>Sign for the sending team</Button>
+          <Button size="sm" className="w-full" disabled={blocked} onClick={() => signHandover(t.id, "sending", doctor.name)}>Sign for the sending team</Button>
         )}
         {h.retrieval ? (
           <p className="flex items-center gap-1.5 text-[12.5px] font-semibold text-ok"><Check className="size-3.5" strokeWidth={3} /> Retrieval team: {h.retrieval.by}, {time(h.retrieval.at)}</p>
         ) : (
           <div className="flex gap-2">
             <input value={crew} onChange={(e) => setCrew(e.target.value)} placeholder="Retrieval doctor or nurse" aria-label="Retrieval team member's name" className="field h-9 min-w-0 flex-1 !py-0 text-[13.5px]" />
-            <Button size="sm" variant="dark" disabled={crew.trim().length < 3} onClick={() => { signHandover(t.id, "retrieval", crew.trim()); toast(h.sending ? "Handover signed. Patient on the way" : "Retrieval team signed"); }}>Sign</Button>
+            <Button size="sm" variant="dark" disabled={blocked || crew.trim().length < 3} onClick={() => { signHandover(t.id, "retrieval", crew.trim()); toast(h.sending ? "Handover signed. Patient on the way" : "Retrieval team signed"); }}>Sign</Button>
           </div>
         )}
       </div>
