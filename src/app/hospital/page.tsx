@@ -15,6 +15,7 @@ export default function Overview() {
   const { me, hospitals, doctors, shifts, requests, checklists, tickets, wards } = useStore();
   const h = hospitals.find((x) => x.id === me.hospitalId)!;
   const [hideDone, setHideDone] = useState(false);
+  const open = shifts.filter((s) => s.hospitalId === h.id && s.status === "open");
   const myWards = wards.filter((w) => w.hospitalId === h.id);
   const free = myWards.reduce((a, w) => a + w.free, 0);
   const total = myWards.reduce((a, w) => a + w.total, 0);
@@ -151,6 +152,27 @@ export default function Overview() {
 
         <div className="space-y-5">
           <section className="glass tkm-rise rounded-[28px] p-5" style={d(2)}>
+            <div className="flex items-center justify-between">
+              <p className="text-[18px] font-bold tracking-tight">Today</p>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-ok/10 px-2.5 py-1 text-xs font-bold text-ok"><span className="size-1.5 rounded-full bg-ok" /> {h.emergencyLevel}</span>
+            </div>
+            <ul className="mt-3 space-y-1">
+              {[
+                { n: open.length, l: open.length === 1 ? "open shift" : "open shifts", href: "/hospital/requests", Icon: CalendarPlus },
+                { n: free, l: free === 1 ? "bed free" : "beds free", href: "/hospital/beds", Icon: BedDouble },
+                { n: nearby.length, l: nearby.length === 1 ? "doctor nearby" : "doctors nearby", href: "/hospital/find", Icon: Search },
+              ].map((x, i) => (
+                <li key={x.href} className="tkm-sub" style={d(i + 3)}>
+                  <Link href={x.href} className="flex items-center gap-3 rounded-2xl p-2 hover:bg-white/70">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-lavender-mist text-violet-ink"><x.Icon className="size-5" /></span>
+                    <span className="flex-1 text-[14.5px]"><span className="text-[18px] font-bold">{x.n}</span> {x.l}</span>
+                    <ArrowUpRight className="size-4 text-muted" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section className="glass tkm-rise rounded-[28px] p-5" style={d(3)}>
             <div className="flex items-center justify-between">
               <p className="text-[18px] font-bold tracking-tight">Available near you</p>
               <Link href="/hospital/find" className="text-acc text-sm font-bold hover:underline">See all</Link>
