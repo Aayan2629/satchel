@@ -4,7 +4,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { HOSPITALS, WARDS, seedDoctors, seedDocuments, seedShifts } from "./data";
 import { type Message, type Thread, STAFF, msg, seedThreads, welcomeMessages } from "./messages";
-import { DEFAULT_WEIGHTS, km, scoreDoctor, uid, type Weights } from "./logic";
+import { DEFAULT_WEIGHTS, scoreDoctor, transferTargets, uid, type Weights } from "./logic";
 import type { AppNotification, Checklist, Doctor, DoctorDocument, Hospital, Shift, ShiftRequest, TransferTicket, Ward } from "./types";
 
 interface State {
@@ -185,7 +185,12 @@ export const useStore = create<State>()(
           get()
             .requests.filter((r) => r.shiftId === req.shiftId && r.status === "filled")
             .forEach((r) => notify(`doctor:${r.doctorId}`, `The ${shift.specialty.toLowerCase()} shift at ${H(shift.hospitalId).short} on ${shift.date} has been filled.`));
-          notify(`hospital:${shift.hospitalId}`, `${D(req.doctorId).name} accepted the ${shift.specialty.toLowerCase()} shift on ${shift.date}. Their onboarding checklist has started.`, "/hospital/onboarding");
+          const approvedHere = get().checklists.some((c) => c.doctorId === req.doctorId && c.hospitalId === shift.hospitalId && c.approved);
+          notify(
+            `hospital:${shift.hospitalId}`,
+            `${D(req.doctorId).name} accepted the ${shift.specialty.toLowerCase()} shift on ${shift.date}. ${approvedHere ? "Already approved here, so no new pack is needed." : "Their onboarding checklist has started."}`,
+            "/hospital/onboarding",
+          );
           get().joinHospital(req.doctorId, shift.hospitalId, shift.id);
           const h = H(shift.hospitalId);
           post(
@@ -196,6 +201,9 @@ export const useStore = create<State>()(
           notify(`doctor:${req.doctorId}`, `${STAFF[h.id].name} from ${h.short} emailed you about your shift.`, `/doctor/hospitals/${h.id}`);
         },
         joinHospital: (doctorId, hospitalId, shiftId) => {
+          // approval is once per hospital: an approved doctor takes more shifts without a new pack
+          const approved = get().checklists.find((c) => c.doctorId === doctorId && c.hospitalId === hospitalId && c.approved);
+          if (approved) return approved.id;
           const existing = get().checklists.find((c) => c.doctorId === doctorId && c.hospitalId === hospitalId && !c.approved);
           if (existing) {
             if (shiftId && !existing.shiftId) set((s) => ({ checklists: s.checklists.map((c) => (c.id === existing.id ? { ...c, shiftId } : c)) }));
@@ -294,10 +302,9 @@ export const useStore = create<State>()(
           const t = get().tickets.find((x) => x.id === id)!;
           const declined = [...t.declinedBy, t.toHospitalId];
           const from = H(t.fromHospitalId);
-          const options = get()
-            .hospitals.filter((h) => h.id !== t.fromHospitalId && !declined.includes(h.id))
-            .filter((h) => get().wards.some((w) => w.hospitalId === h.id && w.bedType === t.bedType && w.free > 0))
-            .sort((a, b) => km(from, a) - km(from, b));
+          const options = transferTargets(from, get().hospitals)
+            .filter((h) => !declined.includes(h.id))
+            .filter((h) => get().wards.some((w) => w.hospitalId === h.id && w.bedType === t.bedType && w.free > 0));
           const nextH = options[0];
           set((s) => ({ tickets: s.tickets.map((x) => (x.id === id ? { ...x, declinedBy: declined, toHospitalId: nextH ? nextH.id : x.toHospitalId } : x)) }));
           if (nextH) {

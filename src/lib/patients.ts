@@ -1,4 +1,4 @@
-import { km } from "./logic";
+import { km, transferTargets } from "./logic";
 import type { Hospital, TransferTicket, Ward } from "./types";
 
 // sample patients, as if read from each small hospital's own patient system
@@ -103,8 +103,7 @@ export function travel(from: Hospital, to: Hospital) {
 export const fmtMins = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, "0")}m`);
 
 export function planTransfer(p: Patient, from: Hospital, hospitals: Hospital[], wards: Ward[]) {
-  return hospitals
-    .filter((h) => h.id !== from.id)
+  return transferTargets(from, hospitals)
     .map((h) => {
       const t = travel(from, h);
       const free = wards.filter((w) => w.hospitalId === h.id && w.bedType === p.bedType).reduce((a, w) => a + w.free, 0);
