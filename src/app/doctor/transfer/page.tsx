@@ -1,9 +1,11 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import { Activity, AlertTriangle, Ambulance, BedDouble, Car, Check, ChevronLeft, ChevronRight, Clock, FileText, Loader2, Mic, Pill, Plane, ShieldCheck, Sparkles, Square, Users, Wand2, Wrench } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { IsbarReview } from "@/components/Isbar";
+import { ContactsCard, FlowChecklist, Tracker } from "@/components/TransferFlow";
+import { currentStage } from "@/lib/flow";
 import { Button, Crest, Empty, cn } from "@/components/ui";
 import { toast } from "@/components/Toaster";
 import { DEMO_TRANSCRIPT, type StructuredTicket } from "@/lib/ai-mock";
@@ -11,7 +13,7 @@ import { ISBAR, ageRange, fillGap, identifyLines, redactionKinds, type RecordFor
 import { km, transferTargets } from "@/lib/logic";
 import { PATIENTS, fmtMins, planTransfer, type Patient } from "@/lib/patients";
 import { newRef, useStore } from "@/lib/store";
-import { TICKET_STEPS, type HandoverGap, type Hospital, type Isbar, type TransferTicket } from "@/lib/types";
+import { type HandoverGap, type Hospital, type Isbar, type TransferTicket } from "@/lib/types";
 
 type Draft = { ticket: StructuredTicket; isbar: Isbar; gaps: HandoverGap[] };
 type IsbarKey = (typeof ISBAR)[number]["key"];
@@ -163,7 +165,7 @@ export default function TransferPage() {
                     <span className="block truncate font-bold">{p.condition}</span>
                     <span className="block truncate text-[13px] text-muted">{p.bed} · since {p.arrived}</span>
                     <span className={cn("mt-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold", sent ? "bg-lavender-mist text-violet-ink" : "bg-bad-fill text-bad")}>
-                      {sent ? <><Check className="size-3" strokeWidth={3} /> Transfer {TICKET_STEPS[sent.step].toLowerCase()}</> : <><Wrench className="size-3" /> Needs {p.needService.toLowerCase()}</>}
+                      {sent ? <><Check className="size-3" strokeWidth={3} /> Transfer: {currentStage(sent).toLowerCase()}</> : <><Wrench className="size-3" /> Needs {p.needService.toLowerCase()}</>}
                     </span>
                   </span>
                   <ChevronRight className="size-5 text-slate-300" />
@@ -290,8 +292,10 @@ export default function TransferPage() {
 }
 
 function TicketCard({ t }: { t: TransferTicket }) {
-  const hospitals = useStore((s) => s.hospitals);
+  const { hospitals, doctors } = useStore();
   const to = hospitals.find((h) => h.id === t.toHospitalId)!;
+  const from = hospitals.find((h) => h.id === t.fromHospitalId)!;
+  const doctor = doctors.find((d) => d.id === t.doctorId);
   return (
     <motion.div layout className="lg p-5">
       <div className="flex items-center justify-between">
@@ -318,16 +322,17 @@ function TicketCard({ t }: { t: TransferTicket }) {
           </div>
         </div>
       )}
-      <div className="mt-4 flex gap-1">
-        {TICKET_STEPS.slice(0, 6).map((s, i) => (
-          <motion.span key={s} className={cn("h-1.5 flex-1 rounded-full", i <= t.step ? "bg-violet" : "bg-slate-200")} initial={false} animate={{ opacity: 1 }} />
-        ))}
+      <div className="mt-4">
+        <Tracker t={t} compact />
       </div>
-      <AnimatePresence mode="wait">
-        <motion.p key={t.step} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className="mt-2 flex items-center gap-1.5 text-sm font-bold text-violet-ink">
-          <Check className="size-4" strokeWidth={3} /> {TICKET_STEPS[t.step]}
-        </motion.p>
-      </AnimatePresence>
+      {!t.closed && doctor && (
+        <>
+          <div className="mt-3">
+            <FlowChecklist t={t} from={from} to={to} doctor={doctor} />
+          </div>
+          <ContactsCard to={to} className="mt-3 bg-slate-50 ring-0" />
+        </>
+      )}
     </motion.div>
   );
 }

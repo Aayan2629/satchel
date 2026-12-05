@@ -147,6 +147,8 @@ export interface HandoverGap {
 export const TICKET_STEPS = ["Requested", "Accepted", "Bed confirmed", "Transport booked", "On the way", "Arrived", "Closed"] as const;
 export type TicketStep = (typeof TICKET_STEPS)[number];
 
+export type FlowTask = "advice" | "acc" | "bedManager" | "portal" | "family";
+
 export interface TransferTicket {
   id: string;
   ref: string;
@@ -178,6 +180,8 @@ export interface TransferTicket {
   // the de-identified ISBAR handover, and the sending doctor's approval of it
   isbar?: Isbar;
   approvedBy?: string;
+  // the sending doctor's NSW flow checklist (see lib/flow.ts), who ticked each step and when
+  done?: Partial<Record<FlowTask, { at: string; by: string }>>;
   approvedAt?: string;
 }
 
