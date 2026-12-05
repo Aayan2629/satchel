@@ -79,6 +79,13 @@ function AppleHospitalMap({ pins, me, selected, onSelect, token }: Props & { tok
         const first = !map.current;
         if (first) {
           map.current = new mapkit.Map(el.current, { showsCompass: mapkit.FeatureVisibility.Hidden, showsMapTypeControl: false, showsZoomControl: true, showsPointsOfInterest: false, colorScheme: mapkit.Map.ColorSchemes.Light });
+          // close hospitals merge into one numbered bubble; tapping it zooms in
+          map.current.annotationForCluster = (cluster: MK) =>
+            new mapkit.Annotation(cluster.coordinate, () => {
+              const node = html(`<div class="satchel-cluster">${cluster.memberAnnotations.length}</div>`);
+              node.addEventListener("click", () => map.current.showItems(cluster.memberAnnotations, { padding: new mapkit.Padding(80, 60, 80, 60), animate: true }));
+              return node;
+            }, { anchorOffset: new DOMPoint(0, 20), displayPriority: mapkit.Annotation.DisplayPriority.Required });
           map.current.addAnnotation(
             new mapkit.Annotation(new mapkit.Coordinate(me.lat, me.lng), () => html(meHtml(me)), { title: "", anchorOffset: new DOMPoint(0, 23), displayPriority: 1000, enabled: false }),
           );
@@ -95,12 +102,16 @@ function AppleHospitalMap({ pins, me, selected, onSelect, token }: Props & { tok
               node.addEventListener("click", () => onSelect(p.id));
               return node;
             },
-            { anchorOffset: new DOMPoint(dx, 2 + dy), displayPriority: p.id === selected ? 900 : p.kind === "urgent" ? 800 : 700, calloutEnabled: false },
+            { anchorOffset: new DOMPoint(dx, 2 + dy), displayPriority: mapkit.Annotation.DisplayPriority.Required, clusteringIdentifier: "hospitals", calloutEnabled: false, size: { width: 56, height: 68 } },
           );
           return a;
         });
         map.current.addAnnotations(anns.current);
-        if (first) map.current.showItems(anns.current, { padding: new mapkit.Padding(56, 48, 56, 48) });
+        const byDist = (a: HospitalPin, c: HospitalPin) => Math.hypot(a.lat - me.lat, a.lng - me.lng) - Math.hypot(c.lat - me.lat, c.lng - me.lng);
+        const near = new Set([...pins].sort(byDist).slice(0, 4).map((p) => p.id));
+        if (first) map.current.showItems(anns.current.filter((_, i) => near.has(pins[i].id)), { padding: new mapkit.Padding(70, 48, 40, 48) });
+        const sel = pins.find((p) => p.id === selected);
+        if (!first && sel) map.current.setCenterAnimated(new mapkit.Coordinate(sel.lat, sel.lng));
       })
       .catch(() => live && setFailed(true));
     return () => {
@@ -189,25 +200,69 @@ function GoogleHospitalMap({ pins, me, selected, onSelect, apiKey }: Props & { a
 function Fit({ pins, me }: { pins: HospitalPin[]; me: Me }) {
   const map = useMap();
   useEffect(() => {
-    const b = L.latLngBounds([...pins.map((p) => [p.lat, p.lng] as [number, number]), [me.lat, me.lng]]);
-    map.fitBounds(b, { padding: [48, 48], maxZoom: 9 });
+    // frame the doctor and the hospitals closest to them; far ones are a pan (or a tap in the list) away
+    const near = [...pins].sort((a, c) => Math.hypot(a.lat - me.lat, a.lng - me.lng) - Math.hypot(c.lat - me.lat, c.lng - me.lng)).slice(0, 4);
+    const b = L.latLngBounds([...near.map((p) => [p.lat, p.lng] as [number, number]), [me.lat, me.lng]]);
+    const fit = () => {
+      map.invalidateSize();
+      map.fitBounds(b, { paddingTopLeft: [44, 70], paddingBottomRight: [44, 30], maxZoom: 9 });
+    };
+    fit();
+    const t = setTimeout(fit, 400);
+    return () => clearTimeout(t);
   }, [map, pins.length]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
 }
 
+function ShowSelected({ pins, selected }: { pins: HospitalPin[]; selected: string | null }) {
+  const map = useMap();
+  useEffect(() => {
+    const p = pins.find((x) => x.id === selected);
+    if (p && !map.getBounds().pad(-0.15).contains([p.lat, p.lng])) map.flyTo([p.lat, p.lng], Math.max(map.getZoom(), 6), { duration: 0.6 });
+  }, [map, pins, selected]);
+  return null;
+}
+
+/* at the current zoom, move pins that would sit on the You marker or on each other to the side */
+function PixelNudges({ pins, me, onChange }: { pins: HospitalPin[]; me: Me; onChange: (o: Record<string, [number, number]>) => void }) {
+  const map = useMap();
+  useEffect(() => {
+    const run = () => {
+      const z = map.getZoom();
+      const placed = [map.project([me.lat, me.lng], z)];
+      const out: Record<string, [number, number]> = {};
+      pins.forEach((p) => {
+        const pt = map.project([p.lat, p.lng], z);
+        let dx = 0;
+        while (placed.some((q) => Math.hypot(q.x - (pt.x + dx), q.y - pt.y) < 34) && dx < 200) dx += 34;
+        placed.push(pt.add([dx, 0]));
+        out[p.id] = [dx, 0];
+      });
+      onChange(out);
+    };
+    run();
+    map.on("zoomend", run);
+    return () => {
+      map.off("zoomend", run);
+    };
+  }, [map, pins, me, onChange]);
+  return null;
+}
+
 function LeafletHospitalMap({ pins, me, selected, onSelect }: Props) {
-  const off = useMemo(() => nudges(pins, me), [pins, me]);
+  const [off, setOff] = useState<Record<string, [number, number]>>({});
   return (
-    <MapContainer center={[me.lat, me.lng]} zoom={6} scrollWheelZoom className="h-full w-full" zoomControl={false} attributionControl>
+    <MapContainer center={[me.lat, me.lng]} zoom={6} zoomSnap={0.25} scrollWheelZoom className="h-full w-full" zoomControl={false} attributionControl>
+      <PixelNudges pins={pins} me={me} onChange={setOff} />
       <TileLayer url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png" attribution="&copy; OpenStreetMap contributors &copy; CARTO" maxZoom={18} />
       {pins.map((p) => {
         const active = p.id === selected;
         const { w, h, svg } = pinSvg(p, active);
-        const [dx, dy] = off[p.id];
+        const [dx, dy] = off[p.id] ?? [0, 0];
         const main = p.main ? `<span class="satchel-pin-main">Main</span>` : "";
         return (
           <Marker
-            key={`${p.id}-${p.kind}-${active}`}
+            key={`${p.id}-${p.kind}-${active}-${dx}`}
             position={[p.lat, p.lng]}
             title={p.name}
             zIndexOffset={active ? 4000 : p.kind === "urgent" ? 3000 : p.kind === "request" ? 2000 : 1000}
@@ -218,6 +273,7 @@ function LeafletHospitalMap({ pins, me, selected, onSelect }: Props) {
       })}
       <Marker position={[me.lat, me.lng]} icon={L.divIcon({ className: "", iconSize: [46, 46], iconAnchor: [23, 23], html: meHtml(me) })} zIndexOffset={9000} interactive={false} />
       <Fit pins={pins} me={me} />
+      <ShowSelected pins={pins} selected={selected} />
     </MapContainer>
   );
 }
