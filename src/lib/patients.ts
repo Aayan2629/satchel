@@ -47,7 +47,7 @@ export const PATIENTS: Patient[] = [
     summary: "Right-sided weakness and slurred speech, started 50 minutes ago.",
     vitals: [{ label: "HR", value: "88" }, { label: "BP", value: "178/96", flag: true }, { label: "SpO2", value: "97%" }, { label: "GCS", value: "14" }],
     obsAt: "08:25",
-    findings: ["Face, arm and speech deficits", "Blood sugar normal", "On no blood thinners"],
+    findings: ["Face, arm and speech deficits", "Blood sugar 6.2 mmol/L", "No blood thinners, confirmed with her GP medication list and family"],
     meds: [],
     allergies: "Nil known",
     needService: "Stroke team", gap: "Equipment",
