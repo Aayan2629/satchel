@@ -15,7 +15,14 @@ export default function ShiftsPage() {
   const { me, doctors, requests, shifts, hospitals, documents, respond, checklists } = useStore();
   const doctor = doctors.find((d) => d.id === me.doctorId)!;
   const mine = requests.filter((r) => r.doctorId === doctor.id);
-  const pending = mine.filter((r) => r.status === "pending");
+  // urgent shifts first, then soonest
+  const shiftOf = (id: string) => shifts.find((x) => x.id === id);
+  const pending = mine
+    .filter((r) => r.status === "pending")
+    .sort((a, b) => {
+      const sa = shiftOf(a.shiftId), sb = shiftOf(b.shiftId);
+      return Number(!!sb?.urgent) - Number(!!sa?.urgent) || (sa?.date ?? "").localeCompare(sb?.date ?? "");
+    });
   const past = mine.filter((r) => r.status !== "pending");
   const [open, setOpen] = useState<string | null>(null);
 

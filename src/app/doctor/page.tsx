@@ -63,8 +63,9 @@ export default function DoctorHome() {
 
   requests
     .filter((r) => r.doctorId === doctor.id && r.status === "pending")
-    .forEach((r) => {
-      const s = shifts.find((x) => x.id === r.shiftId);
+    .map((r) => ({ r, s: shifts.find((x) => x.id === r.shiftId) }))
+    .sort((a, b) => Number(!!b.s?.urgent) - Number(!!a.s?.urgent) || (a.s?.date ?? "").localeCompare(b.s?.date ?? ""))
+    .forEach(({ r, s }) => {
       const h = s && hospitals.find((x) => x.id === s.hospitalId);
       if (!s || !h) return;
       items.push({
