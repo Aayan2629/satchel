@@ -46,7 +46,7 @@ export function Logo({ dark = false, size = "md" }: { dark?: boolean; size?: "sm
   );
 }
 
-export function Avatar({ name, initials, size = 44, ring = false, online, photo, open }: { name: string; initials: string; hue: number; size?: number; ring?: boolean; online?: boolean; photo?: string; open?: boolean }) {
+export function Avatar({ name, initials, size = 44, ring = false, online, photo }: { name: string; initials: string; hue: number; size?: number; ring?: boolean; online?: boolean; photo?: string }) {
   const [broken, setBroken] = useState(false);
   const showPhoto = photo && !broken;
   return (
@@ -64,30 +64,10 @@ export function Avatar({ name, initials, size = 44, ring = false, online, photo,
           {initials}
         </span>
       )}
-      {open && <OpenRing size={size} />}
-      {online !== undefined && !open && (
+      {online !== undefined && (
         <span className={cn("absolute right-0 bottom-0 rounded-full ring-2 ring-white", online ? "bg-ok" : "bg-slate-300")} style={{ width: Math.max(10, size * 0.24), height: Math.max(10, size * 0.24) }} />
       )}
     </span>
-  );
-}
-
-/* LinkedIn-style "open to" frame: a green arc with text around the bottom of the photo */
-function OpenRing({ size }: { size: number }) {
-  const r = size / 2 - 2;
-  const id = `arc-${size}`;
-  return (
-    <svg className="pointer-events-none absolute inset-0" width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden>
-      <defs>
-        <path id={id} d={`M ${size / 2 - r * Math.cos(Math.PI / 5)} ${size / 2 + r * Math.sin(Math.PI / 5) * -1 + r * 0.95} A ${r - size * 0.06} ${r - size * 0.06} 0 0 0 ${size / 2 + r * Math.cos(Math.PI / 5)} ${size / 2 + r * Math.sin(Math.PI / 5) * -1 + r * 0.95}`} />
-              </defs>
-      <path d={`M ${size * 0.06} ${size / 2} A ${size * 0.44} ${size * 0.44} 0 0 0 ${size * 0.94} ${size / 2}`} fill="none" stroke="#356B17" strokeWidth={size * 0.13} strokeLinecap="round" />
-      {size >= 80 && (
-        <text fill="#fff" fontSize={size * 0.085} fontWeight={800} letterSpacing={size * 0.004}>
-          <textPath href={`#${id}`} startOffset="50%" textAnchor="middle">#OPENTOSHIFTS</textPath>
-        </text>
-      )}
-    </svg>
   );
 }
 
