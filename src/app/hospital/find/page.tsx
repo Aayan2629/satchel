@@ -107,12 +107,12 @@ export default function FindDoctor() {
             </div>
           </div>
 
-          <div className="grid gap-5 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-            <div className="h-[420px] overflow-hidden rounded-card border border-line shadow-soft xl:sticky xl:top-24 xl:h-[calc(100dvh-260px)] xl:min-h-[520px]">
+          <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
+            <div className="h-[560px] overflow-hidden rounded-card border border-line shadow-soft xl:sticky xl:top-24 xl:h-[calc(100dvh-220px)] xl:min-h-[640px]">
               <DoctorMap pins={pins} onSelect={(id) => id !== h.id && setSelected(id)} />
             </div>
 
-            <div className="space-y-3">
+            <div className="thin-scroll space-y-2.5 xl:max-h-[calc(100dvh-220px)] xl:min-h-[640px] xl:overflow-y-auto xl:pr-1">
               <AnimatePresence initial={false}>
                 {results.map((r, i) => {
                   const req = reqFor(r.doctor.id);
@@ -131,30 +131,30 @@ export default function FindDoctor() {
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: i * 0.03 }}
                       onMouseEnter={() => setSelected(r.doctor.id)}
-                      className={cn("rounded-card border bg-white p-4 shadow-soft transition", selected === r.doctor.id ? "border-violet/50 shadow-lift" : "border-line", r.free === "busy" && "opacity-60")}
+                      className={cn("rounded-2xl border bg-white p-3 shadow-soft transition", selected === r.doctor.id ? "border-violet/50 shadow-lift" : "border-line", r.free === "busy" && "opacity-60")}
                     >
-                      <div className="flex items-start gap-4">
-                        <Avatar name={r.doctor.name} initials={r.doctor.initials} hue={r.doctor.hue} photo={r.doctor.photo} size={56} online={r.doctor.available} />
+                      <div className="flex items-start gap-3">
+                        <Avatar name={r.doctor.name} initials={r.doctor.initials} hue={r.doctor.hue} photo={r.doctor.photo} size={40} online={r.doctor.available} />
                         <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <p className="text-[17px] font-bold tracking-tight">{r.doctor.name}</p>
-                            {i === 0 && r.free !== "busy" && <span className="inline-flex items-center gap-1 rounded-full bg-violet px-2 py-0.5 text-[11px] font-bold text-white"><Sparkles className="size-3" /> Best match</span>}
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <p className="text-[15px] leading-tight font-bold tracking-tight">{r.doctor.name}</p>
+                            {i === 0 && r.free !== "busy" && <span className="inline-flex items-center gap-1 rounded-full bg-violet px-1.5 py-0.5 text-[10.5px] font-bold text-white"><Sparkles className="size-3" /> Best match</span>}
                           </div>
-                          <p className="text-sm text-muted">{r.doctor.title} · {r.doctor.years} yrs</p>
-                          <p className="mt-2 text-[14px] leading-snug"><span className="font-semibold text-violet-ink">Why: </span>{r.reason}</p>
-                          <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-xs font-semibold">
-                            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-1"><MapPin className="size-3" /> {r.distance} km</span>
-                            <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-1", r.ready ? "bg-ok-fill text-ok" : "bg-warn-fill text-warn")}>{r.ready ? <Check className="size-3" strokeWidth={3} /> : <Clock className="size-3" />} {r.ready ? "Ready to start" : r.reason.includes("renewal") ? "Renewal due" : "Paperwork needed"}</span>
+                          <p className="truncate text-[13px] text-muted" title={r.doctor.title}>{r.doctor.specialty} · {r.doctor.years} yrs</p>
+                          <p className="mt-1.5 line-clamp-2 text-[13px] leading-snug" title={r.reason}><span className="font-semibold text-violet-ink">Why: </span>{r.reason}</p>
+                          <div className="mt-2 flex flex-wrap items-center gap-1 text-[11.5px] font-semibold">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-1.5 py-0.5"><MapPin className="size-3" /> {r.distance} km</span>
+                            <span className={cn("inline-flex items-center gap-1 rounded-full px-1.5 py-0.5", r.ready ? "bg-ok-fill text-ok" : "bg-warn-fill text-warn")}>{r.ready ? <Check className="size-3" strokeWidth={3} /> : <Clock className="size-3" />} {r.ready ? "Ready to start" : r.reason.includes("renewal") ? "Renewal due" : "Paperwork needed"}</span>
                             <span className="ml-1 flex items-center gap-0.5" aria-label="Availability around the shift">
                               {strip.map((s) => (
-                                <span key={s.k} title={s.k} className={cn("h-5 w-3 rounded-[4px]", s.v === "free" ? "bg-ok" : s.v === "busy" ? "bg-slate-300" : "bg-slate-100", s.o === 0 && "outline-2 outline-offset-1 outline-night")} />
+                                <span key={s.k} title={s.k} className={cn("h-4 w-2 rounded-[3px]", s.v === "free" ? "bg-ok" : s.v === "busy" ? "bg-slate-300" : "bg-slate-100", s.o === 0 && "outline-2 outline-offset-1 outline-night")} />
                               ))}
                             </span>
                           </div>
                         </div>
-                        <ScoreRing score={r.score} />
+                        <ScoreRing score={r.score} size={42} />
                       </div>
-                      <div className="mt-3 flex items-center justify-end gap-2 border-t border-line pt-3">
+                      <div className="mt-2.5 flex items-center justify-end gap-1.5 border-t border-line pt-2.5 [&_button]:h-8 [&_button]:px-3 [&_button]:text-[13px]">
                         <Button size="sm" variant="ghost" onClick={() => setProfile(r.doctor.id)}>
                           <UserRound className="size-4" /> Profile
                         </Button>
@@ -162,7 +162,7 @@ export default function FindDoctor() {
                           {on ? <BookmarkCheck className="size-4" /> : <Bookmark className="size-4" />} {on ? "Shortlisted" : "Shortlist"}
                         </Button>
                         {req ? (
-                          <span className={cn("rounded-full px-3 py-2 text-sm font-semibold capitalize", req.status === "accepted" ? "bg-ok-fill text-ok" : req.status === "declined" ? "bg-slate-100 text-slate-500" : "bg-warn-fill text-warn")}>{req.status === "pending" ? "Request sent" : req.status}</span>
+                          <span className={cn("rounded-full px-3 py-1.5 text-[13px] font-semibold capitalize", req.status === "accepted" ? "bg-ok-fill text-ok" : req.status === "declined" ? "bg-slate-100 text-slate-500" : "bg-warn-fill text-warn")}>{req.status === "pending" ? "Request sent" : req.status}</span>
                         ) : (
                           <Button
                             size="sm"
