@@ -45,8 +45,8 @@ export default function HospitalDetail() {
   };
 
   return (
-    <div>
-      <div className="bg-night px-5 pt-12 pb-6 text-white lg:pt-14">
+    <div className="mx-auto w-full max-w-5xl">
+      <div className="rounded-3xl bg-night p-5 text-white sm:p-7">
         <button onClick={() => router.push("/doctor/hospitals")} className="-ml-2 inline-flex cursor-pointer items-center gap-0.5 rounded-full px-2 py-1.5 text-[15px] font-semibold text-white/85">
           <ChevronLeft className="size-5" /> Hospitals
         </button>
@@ -60,13 +60,13 @@ export default function HospitalDetail() {
         <p className="mt-1 text-sm text-white/75">{h.type} · {h.emergencyLevel} · {h.beds} beds</p>
         {shift && <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold"><Clock className="size-3.5" /> Shift {fmtDate(shift.date, { weekday: "short", day: "numeric", month: "short" })}, {shift.start} to {shift.end}</p>}
         {worksHere && (
-          <Link href={`/doctor/transfer?from=${h.id}`} className="mt-4 flex items-center justify-center gap-2 rounded-full bg-white py-3 text-[15px] font-bold text-night">
+          <Link href={`/doctor/transfer?from=${h.id}`} className="mt-4 inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-3 text-[15px] font-bold text-night">
             <Ambulance className="size-5" /> Transfer a patient
           </Link>
         )}
       </div>
 
-      <div className="sticky top-0 z-20 border-b border-white/60 bg-white/55 px-4 py-2.5 backdrop-blur-xl">
+      <div className="my-4 max-w-xl">
         <div className="flex rounded-full bg-slate-200/70 p-1 text-[13px] font-semibold">
           {(
             [
@@ -83,7 +83,7 @@ export default function HospitalDetail() {
         </div>
       </div>
 
-      <div className="px-4 pt-4">
+      <div className="min-w-0">
         {tab === "checklist" && (
           <div className="space-y-4">
             {(chk?.approved || approvedBefore) && (
@@ -114,65 +114,70 @@ export default function HospitalDetail() {
                   </div>
                 </div>
 
-                <div className="lg overflow-hidden">
-                  {items.map((i, idx) => {
-                    const bad = i.state === "missing" || i.state === "expired" || i.state === "expires-before-shift";
-                    return (
-                      <motion.div key={i.type.id} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: idx * 0.04 }} className="flex items-center gap-3 border-b border-line px-4 py-3 last:border-0">
-                        <span className="relative">
-                          <IssuerTile typeId={i.type.id} issuer={i.doc?.issuer} size={38} />
-                          <span className={cn("absolute -right-1.5 -bottom-1.5 flex size-[18px] items-center justify-center rounded-full ring-2 ring-white", bad ? "bg-warn text-white" : "bg-ok text-white")}>
-                            {bad ? <CircleAlert className="size-3" /> : <Check className="size-3" strokeWidth={3} />}
-                          </span>
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <p className="text-[14px] font-semibold">{i.type.name}</p>
-                          {bad && <p className="text-xs text-warn">{i.state === "missing" ? "Not in your Satchel yet" : i.state === "expired" ? "Expired" : "Expires before your shift ends"}</p>}
-                        </div>
-                        {bad ? (
-                          <Link href={`/doctor/documents/${i.type.id}?return=/doctor/hospitals/${h.id}`} className="inline-flex items-center rounded-full bg-violet px-3 py-1.5 text-xs font-bold text-white">Fix</Link>
-                        ) : (
-                          i.state === "expiring" && <StatusBadge status="expiring" small />
-                        )}
-                      </motion.div>
-                    );
-                  })}
-                </div>
-
-                <div>
-                  <p className="mb-2 px-1 text-[13px] font-semibold tracking-wide text-muted uppercase">Read before you start</p>
-                  <div className="space-y-2">
-                    {mustRead.map((p) => {
-                      const ok = chk.acknowledged.includes(p.id);
+                <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(15rem,1fr)]">
+                  <div className="lg overflow-hidden">
+                    {items.map((i, idx) => {
+                      const bad = i.state === "missing" || i.state === "expired" || i.state === "expires-before-shift";
                       return (
-                        <button key={p.id} onClick={() => setReading(p.id)} className="lg flex w-full cursor-pointer items-center gap-3 p-4 text-left">
-                          <span className={cn("flex size-9 items-center justify-center rounded-2xl", ok ? "bg-ok text-white" : "bg-lavender-mist text-violet-ink")}>{ok ? <Check className="size-4" strokeWidth={3} /> : <BookOpen className="size-4" />}</span>
-                          <span className="flex-1 text-sm font-semibold">{p.title}</span>
-                          <ChevronRight className="size-4 text-slate-300" />
-                        </button>
+                        <motion.div key={i.type.id} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: idx * 0.04 }} className="flex items-center gap-3 border-b border-line px-4 py-3 last:border-0">
+                          <span className="relative">
+                            <IssuerTile typeId={i.type.id} issuer={i.doc?.issuer} size={38} />
+                            <span className={cn("absolute -right-1.5 -bottom-1.5 flex size-[18px] items-center justify-center rounded-full ring-2 ring-white", bad ? "bg-warn text-white" : "bg-ok text-white")}>
+                              {bad ? <CircleAlert className="size-3" /> : <Check className="size-3" strokeWidth={3} />}
+                            </span>
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-[14px] font-semibold">{i.type.name}</p>
+                            {bad && <p className="text-xs text-warn">{i.state === "missing" ? "Not in your Satchel yet" : i.state === "expired" ? "Expired" : "Expires before your shift ends"}</p>}
+                          </div>
+                          {bad ? (
+                            <Link href={`/doctor/documents/${i.type.id}?return=/doctor/hospitals/${h.id}`} className="inline-flex items-center rounded-full bg-violet px-3 py-1.5 text-xs font-bold text-white">Fix</Link>
+                          ) : (
+                            i.state === "expiring" && <StatusBadge status="expiring" small />
+                          )}
+                        </motion.div>
                       );
                     })}
                   </div>
+
+                  <div className="min-w-0 space-y-4">
+                    <div>
+                      <p className="mb-2 px-1 text-[13px] font-semibold tracking-wide text-muted uppercase">Read before you start</p>
+                      <div className="space-y-2">
+                        {mustRead.map((p) => {
+                          const ok = chk.acknowledged.includes(p.id);
+                          return (
+                            <button key={p.id} onClick={() => setReading(p.id)} className="lg flex w-full cursor-pointer items-center gap-3 p-4 text-left">
+                              <span className={cn("flex size-9 items-center justify-center rounded-2xl", ok ? "bg-ok text-white" : "bg-lavender-mist text-violet-ink")}>{ok ? <Check className="size-4" strokeWidth={3} /> : <BookOpen className="size-4" />}</span>
+                              <span className="flex-1 text-sm font-semibold">{p.title}</span>
+                              <ChevronRight className="size-4 text-slate-300" />
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {chk.submitted ? (
+                      <div className="flex items-center gap-3 rounded-3xl bg-warn-fill p-4 ring-1 ring-warn/25">
+                        <Clock className="size-6 text-warn" />
+                        <p className="text-sm"><span className="font-bold">Pack submitted.</span> {h.short} reviews only what&rsquo;s flagged, then the committee signs off.</p>
+                      </div>
+                    ) : (
+                      <Button
+                        size="lg"
+                        className="w-full"
+                        disabled={!canSubmit}
+                        onClick={() => {
+                          submitChecklist(chk.id);
+                          toast(`Pack sent to ${h.short}`);
+                        }}
+                      >
+                        <Send className="size-4" /> Submit my pack
+                      </Button>
+                    )}
+                  </div>
                 </div>
 
-                {chk.submitted ? (
-                  <div className="flex items-center gap-3 rounded-3xl bg-warn-fill p-4 ring-1 ring-warn/25">
-                    <Clock className="size-6 text-warn" />
-                    <p className="text-sm"><span className="font-bold">Pack submitted.</span> {h.short} reviews only what&rsquo;s flagged, then the committee signs off.</p>
-                  </div>
-                ) : (
-                  <Button
-                    size="lg"
-                    className="w-full"
-                    disabled={!canSubmit}
-                    onClick={() => {
-                      submitChecklist(chk.id);
-                      toast(`Pack sent to ${h.short}`);
-                    }}
-                  >
-                    <Send className="size-4" /> Submit my pack
-                  </Button>
-                )}
               </>
             )}
           </div>
@@ -188,10 +193,10 @@ export default function HospitalDetail() {
               className="flex items-center gap-2 rounded-full bg-white p-1.5 pl-4 shadow-soft ring-1 ring-line focus-within:ring-violet"
             >
               <Search className="size-4 text-muted" />
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Ask ${h.short}'s protocols`} aria-label="Ask the protocols" className="h-9 flex-1 bg-transparent text-[15px] outline-none" />
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Ask ${h.short}'s protocols`} aria-label="Ask the protocols" className="h-9 min-w-0 flex-1 bg-transparent text-[15px] outline-none" />
               <Button size="sm" type="submit">Ask</Button>
             </form>
-            <div className="no-scroll -mx-4 flex gap-2 overflow-x-auto px-4">
+            <div className="flex flex-wrap gap-2">
               {["Who do I call when a patient deteriorates?", "Needlestick injury", "Where is the spill kit?", "How do I transfer a patient?"].map((s) => (
                 <button key={s} onClick={() => ask(s)} className="shrink-0 cursor-pointer rounded-full bg-white px-3.5 py-2 text-[13px] font-medium shadow-soft ring-1 ring-line hover:ring-violet/40">{s}</button>
               ))}
@@ -226,7 +231,7 @@ export default function HospitalDetail() {
         )}
 
         {tab === "first" && (
-          <div className="space-y-4">
+          <div className="grid items-start gap-4 md:grid-cols-2">
             <div className="lg overflow-hidden">
               {h.firstDay.map((f) => (
                 <div key={f.label} className="border-b border-line px-4 py-3 last:border-0">

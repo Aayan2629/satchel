@@ -58,6 +58,7 @@ function Onboarding() {
   const isNew = useSearchParams().get("new") === "1";
   const { me, doctors, saveDoctor } = useStore();
   const base = isNew ? undefined : doctors.find((d) => d.id === me.doctorId);
+  const towns = base && !TOWNS.some((x) => x.town === base.town) ? [base, ...TOWNS] : TOWNS;
   const [step, setStep] = useState(isNew ? 0 : 1);
   const [dir, setDir] = useState(1);
   const [photo, setPhoto] = useState<string | undefined>(base?.photo);
@@ -111,7 +112,7 @@ function Onboarding() {
   };
 
   function finish() {
-    const t = TOWNS.find((x) => x.town === town)!;
+    const t = towns.find((x) => x.town === town)!;
     const doc: Doctor = {
       ...(base ?? {
         id: uid("doc"),
@@ -152,9 +153,9 @@ function Onboarding() {
 
   if (s.key === "welcome") {
     return (
-      <div className="relative flex min-h-full flex-col overflow-hidden bg-lavender-mist px-6 pt-14 pb-8">
+      <div className="relative mx-auto flex max-w-lg flex-col overflow-hidden rounded-3xl bg-lavender-mist p-6 sm:p-9">
         <div className="relative"><Logo /></div>
-        <div className="relative mt-8 h-64">
+        <div className="relative mx-auto mt-8 h-64 w-full max-w-xs">
           {[
             { y: 0, x: 0, r: -4, d: 0.1, title: "Ahpra registration", sub: "Verified · to Feb 2028", tone: "" },
             { y: 74, x: 34, r: 3, d: 0.25, title: "Indemnity insurance", sub: "Expires in 5 days · renew", tone: "" },
@@ -186,7 +187,7 @@ function Onboarding() {
   }
 
   return (
-    <div className="flex min-h-full flex-col bg-white px-5 pt-12 lg:pt-14">
+    <div className="mx-auto flex max-w-2xl flex-col rounded-3xl border border-line bg-white p-5 sm:p-8">
       <div className="flex items-center justify-between">
         <button onClick={() => (step > (isNew ? 0 : 1) ? go(step - 1) : router.back())} aria-label="Back" className="-ml-2 flex size-10 cursor-pointer items-center justify-center rounded-full hover:bg-black/5">
           <ChevronLeft className="size-6" />
@@ -268,7 +269,7 @@ function Onboarding() {
                 </button>
                 <p className="text-center text-[12px] font-semibold text-muted">or pick a town</p>
                 <div className="grid grid-cols-2 gap-2">
-                  {TOWNS.map((t) => (
+                  {towns.map((t) => (
                     <motion.button whileTap={{ scale: 0.96 }} key={t.town} onClick={() => setTown(t.town)} className={cn("flex h-14 cursor-pointer items-center justify-center gap-1.5 rounded-2xl text-[15px] font-semibold ring-1 transition", town === t.town ? "btn-grad ring-transparent" : "bg-white ring-line hover:ring-violet/40")}>
                       <MapPin className="size-4" /> {t.town}
                     </motion.button>
@@ -329,7 +330,7 @@ function Celebrate({ doctor }: { doctor: Doctor }) {
   const router = useRouter();
   const bits = Array.from({ length: 28 });
   return (
-    <div className="relative flex min-h-full flex-col items-center overflow-hidden bg-lavender-mist px-6 pt-20 pb-8 text-center">
+    <div className="relative mx-auto flex max-w-xl flex-col items-center overflow-hidden rounded-3xl bg-lavender-mist px-6 py-10 text-center">
       {bits.map((_, i) => (
         <motion.span
           key={i}

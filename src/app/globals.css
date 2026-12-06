@@ -59,7 +59,20 @@ body {
   letter-spacing: -0.045em;
 }
 
-/* scrollbars inside the phone and panels */
+html:has(.doctor-workspace dialog[open]) {
+  overflow: hidden;
+}
+@media (min-width: 768px) {
+  html:has(.doctor-workspace) {
+    scroll-padding-top: 88px;
+  }
+}
+@media (max-width: 767px) {
+  body:has(.doctor-workspace nav.fixed) .toast-stack {
+    bottom: calc(4.75rem + env(safe-area-inset-bottom));
+  }
+}
+/* Scrollbars in panels */
 .thin-scroll::-webkit-scrollbar {
   width: 6px;
   height: 6px;

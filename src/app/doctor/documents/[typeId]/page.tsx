@@ -74,7 +74,7 @@ function AddDocument() {
   }
 
   return (
-    <div className="min-h-full bg-white px-5 pt-12 pb-8 lg:pt-14">
+    <div className="mx-auto w-full max-w-4xl rounded-3xl border border-line bg-white p-4 sm:p-6">
       <button onClick={() => router.back()} className="-ml-2 inline-flex cursor-pointer items-center gap-0.5 rounded-full px-2 py-1.5 text-[15px] font-semibold text-violet-ink">
         <ChevronLeft className="size-5" /> Back
       </button>
@@ -91,12 +91,12 @@ function AddDocument() {
 
       <AnimatePresence mode="wait">
         {stage === "pick" && (
-          <motion.div key="pick" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-6 space-y-3">
+          <motion.div key="pick" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-6 max-w-xl space-y-3">
             <input ref={input} type="file" accept="image/*,application/pdf" capture="environment" className="hidden" onChange={(e) => e.target.files?.[0] && read(e.target.files[0])} />
             <button onClick={() => input.current?.click()} className="flex w-full cursor-pointer flex-col items-center rounded-[28px] border-2 border-dashed border-violet/30 bg-lavender-mist/60 px-6 py-10 text-center transition hover:border-violet/60">
               <span className="flex size-16 items-center justify-center rounded-3xl bg-violet text-white shadow-lift"><Camera className="size-8" /></span>
-              <p className="mt-4 text-lg font-bold">Snap a photo</p>
-              <p className="mt-1 text-sm text-muted">or upload a PDF. AI reads it, you just confirm.</p>
+              <p className="mt-4 text-lg font-bold">Upload a document</p>
+              <p className="mt-1 text-sm text-muted">Choose a photo or PDF, then review the details.</p>
             </button>
             <Button variant="soft" className="w-full" onClick={() => read()}>
               <FileUp className="size-4" /> Use a sample document
@@ -128,30 +128,35 @@ function AddDocument() {
             <div className="flex items-center gap-2 rounded-2xl bg-lavender-mist px-3.5 py-2.5 text-sm font-semibold text-violet-ink">
               <Sparkles className="size-4" /> {source === "claude" ? "Read by Claude." : "Details filled in."} Check each one, then save.
             </div>
-            <CredentialPreview
-              doctor={doctor}
-              doc={{ id: `${doctor.id}-${typeId}`, doctorId: doctor.id, typeId, fields, issuer: issuer || undefined, expiry: t.hasExpiry ? expiry || undefined : undefined, uploadedAt: new Date().toISOString().slice(0, 10) }}
-            />
-            <div className="space-y-3 rounded-[28px] bg-lavender-mist p-4 ring-1 ring-black/5">
-              {t.fields.map((f) => (
-                <label key={f} className="block">
-                  <span className="text-xs font-semibold text-muted">{f}</span>
-                  <input value={fields[f] ?? ""} onChange={(e) => setFields({ ...fields, [f]: e.target.value })} className="mt-1 h-11 w-full rounded-xl border border-line bg-white px-3 text-[15px] font-medium outline-none focus:border-violet focus:ring-4 focus:ring-violet/10" />
-                </label>
-              ))}
-              {t.hasExpiry && (
-                <label className="block">
-                  <span className="text-xs font-semibold text-muted">Expiry date</span>
-                  <input type="date" value={expiry} onChange={(e) => setExpiry(e.target.value)} className="mt-1 h-11 w-full rounded-xl border border-line bg-white px-3 text-[15px] font-medium outline-none focus:border-violet focus:ring-4 focus:ring-violet/10" />
-                </label>
-              )}
+            <div className="grid items-start gap-4 md:grid-cols-2">
+              <CredentialPreview
+                doctor={doctor}
+                doc={{ id: `${doctor.id}-${typeId}`, doctorId: doctor.id, typeId, fields, issuer: issuer || undefined, expiry: t.hasExpiry ? expiry || undefined : undefined, uploadedAt: new Date().toISOString().slice(0, 10) }}
+              />
+              <div className="min-w-0 space-y-3">
+                <div className="space-y-3 rounded-[28px] bg-lavender-mist p-4 ring-1 ring-black/5">
+                  {t.fields.map((f) => (
+                    <label key={f} className="block">
+                      <span className="text-xs font-semibold text-muted">{f}</span>
+                      <input value={fields[f] ?? ""} onChange={(e) => setFields({ ...fields, [f]: e.target.value })} className="mt-1 h-11 w-full rounded-xl border border-line bg-white px-3 text-[15px] font-medium outline-none focus:border-violet focus:ring-4 focus:ring-violet/10" />
+                    </label>
+                  ))}
+                  {t.hasExpiry && (
+                    <label className="block">
+                      <span className="text-xs font-semibold text-muted">Expiry date</span>
+                      <input type="date" value={expiry} onChange={(e) => setExpiry(e.target.value)} className="mt-1 h-11 w-full rounded-xl border border-line bg-white px-3 text-[15px] font-medium outline-none focus:border-violet focus:ring-4 focus:ring-violet/10" />
+                    </label>
+                  )}
+                </div>
+                <Button className="w-full" size="lg" onClick={save} disabled={t.hasExpiry && !expiry}>
+                  <Check className="size-5" /> Looks right, save
+                </Button>
+                <Button variant="ghost" className="w-full" onClick={() => setStage("pick")}>
+                  Try another photo
+                </Button>
+              </div>
             </div>
-            <Button className="w-full" size="lg" onClick={save} disabled={t.hasExpiry && !expiry}>
-              <Check className="size-5" /> Looks right, save
-            </Button>
-            <Button variant="ghost" className="w-full" onClick={() => setStage("pick")}>
-              Try another photo
-            </Button>
+
           </motion.div>
         )}
       </AnimatePresence>

@@ -88,7 +88,7 @@ function matchFields(doctor: Doctor, documents: DoctorDocument[]): Record<string
   };
 }
 
-const action = "btn-grad flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl px-3 py-3 font-bold text-white disabled:opacity-45";
+const action = "btn-grad flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-5 py-3 font-bold text-white disabled:opacity-45 lg:w-fit";
 const titles = { blank: "Fill a new form", matched: "Suggested answers", review: "Review answers", preview: "Your PDF draft" };
 type Step = keyof typeof titles;
 
@@ -109,7 +109,7 @@ function FormDemo({ doctor, documents }: { doctor: Doctor; documents: DoctorDocu
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
-    heading.current?.closest(".overflow-y-auto")?.scrollTo(0, 0);
+    window.scrollTo(0, 0);
   }, [step]);
 
   function fill() {
@@ -169,65 +169,72 @@ function FormDemo({ doctor, documents }: { doctor: Doctor; documents: DoctorDocu
   const checkNumber = wwcc?.fields["WWC number"]?.trim();
   const filled = Object.values(values).filter(v => v.trim()).length;
   return (
-    <main className="space-y-3 px-4 pt-12 lg:pt-14">
+    <main className="space-y-5">
       <div className="flex justify-between text-sm font-semibold text-violet-ink">
         <Link href="/doctor" className="flex items-center gap-1"><ArrowLeft className="size-4" /> Home</Link>
         <a href={publisher} target="_blank" rel="noreferrer" className="flex items-center gap-1">Hospital original <ExternalLink className="size-3.5" /></a>
       </div>
-      <div>
-        <h1 ref={heading} tabIndex={-1} className="text-[26px] font-bold tracking-tightest outline-none">{titles[step]}</h1>
-        <p className="text-sm font-semibold">The Sydney Private Hospital · Visiting practitioner rights</p>
-        <p className="mt-1 text-[13px] text-muted">
-          {step === "blank" && `Demo · Uses preset matches from ${doctor.name}’s profile and saved credentials.`}
-          {step === "matched" && `${filled} fields prefilled in teal. Review the sources and add your requested scope of practice.`}
-          {step === "review" && "Tap a source to check a suggestion. You can finish unanswered questions in the PDF."}
-          {step === "preview" && "Unsigned demo draft. Disclosures, attachments and hospital approvals are still outstanding."}
-        </p>
-      </div>
-      {step !== "review" && <PdfPages key={step} values={step === "blank" ? {} : values} animate={step === "matched"} />}
-      {step === "blank" && <button className={action} onClick={fill}><Sparkles size={18} /> Fill from my Satchel</button>}
-      {step === "matched" && <button className={action} onClick={() => setStep("review")}>Review answers <ArrowRight size={18} /></button>}
-      {step === "review" && <>
-        {Object.keys(matches).filter(k => !personalFields.has(k)).map(renderField)}
-        <section className="space-y-2 rounded-2xl bg-white/90 p-4 text-sm">
-          <h2 className="font-bold">Working With Children Check</h2>
-          {wwcc && checkNumber ? <>
-            <button className="flex items-center gap-2 font-semibold text-violet-ink"
-              onClick={() => setSource({ doc: wwcc, label: "WWC number", value: checkNumber })}>
-              <FileSearch size={16} /> {checkNumber}
-            </button>
-            <p>{wwcc.expiry ? (docStatus(wwcc) === "expired" ? "Expired " : "Expires ") +
-              fmtDate(wwcc.expiry, { day: "numeric", month: "short", year: "numeric" }) : "Expiry date unavailable"}</p>
-          </> : <p>No WWCC number saved.</p>}
-          <p className="text-muted">Online verification pending. Hospital staff complete section 21.12 on page 3.</p>
-        </section>
-        <h2 className="pt-2 font-bold">Your application</h2>
-        <p className="text-sm text-muted">Which procedures and scope of practice are you requesting at this hospital?</p>
-        {renderField("REQUIRED 2")}
-        {[1, 2].map(page => (
-          <details key={page} open={page === 1} className="rounded-2xl bg-white/70">
-            <summary className="cursor-pointer px-4 py-3 text-sm font-bold">
-              {page === 1 ? "Appointments and personal details" : "Registration date and referees"}
-            </summary>
-            <div className="space-y-2 p-2">
-              {Object.keys(widgets).filter(k => widgets[k].page === page && (!matches[k] || personalFields.has(k)) && k !== "REQUIRED 2").map(renderField)}
-            </div>
-          </details>
-        ))}
-        <label className="flex cursor-pointer gap-3 rounded-2xl border border-violet/20 bg-white/80 p-4 text-sm">
-          <input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} className="size-5 shrink-0 accent-violet" />
-          I’ve reviewed my draft. I’ll complete the hospital’s declarations separately.
-        </label>
-        <button disabled={!confirmed || !filled} className={action} onClick={() => setStep("preview")}>Preview draft <ArrowRight size={18} /></button>
-      </>}
-      {step === "preview" && <>
-        {error && <p role="alert" className="text-sm text-bad">{error}</p>}
-        <button className={action} disabled={busy} onClick={download}><Download size={18} /> {busy ? "Preparing PDF…" : "Download editable PDF"}</button>
-        <div className="flex justify-between px-2 text-sm font-bold text-violet-ink">
-          <button disabled={busy} onClick={() => setStep("review")}>Edit answers</button>
-          <button disabled={busy} onClick={() => setStep("blank")}>Start again</button>
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,.72fr)] xl:gap-10">
+        <div className={step === "review" ? "hidden min-w-0 lg:sticky lg:top-24 lg:order-1 lg:block" : "order-2 min-w-0 lg:sticky lg:top-24 lg:order-1"}>
+          <PdfPages key={step} values={step === "blank" ? {} : values} animate={step === "matched"} />
         </div>
-      </>}
+        <div className="order-1 space-y-4 lg:order-2">
+          <div>
+            <h1 ref={heading} tabIndex={-1} className="text-3xl font-bold tracking-tightest outline-none sm:text-4xl">{titles[step]}</h1>
+            <p className="mt-2 text-sm font-semibold">The Sydney Private Hospital · Visiting practitioner rights</p>
+            <p className="mt-1 text-[13px] text-muted">
+              {step === "blank" && `Demo · Uses preset matches from ${doctor.name}’s profile and saved credentials.`}
+              {step === "matched" && `${filled} fields prefilled in teal. Review the sources and add your requested scope of practice.`}
+              {step === "review" && "Tap a source to check a suggestion. You can finish unanswered questions in the PDF."}
+              {step === "preview" && "Unsigned demo draft. Disclosures, attachments and hospital approvals are still outstanding."}
+            </p>
+          </div>
+
+          {step === "blank" && <button className={action} onClick={fill}><Sparkles size={18} /> Fill from my Satchel</button>}
+          {step === "matched" && <button className={action} onClick={() => setStep("review")}>Review answers <ArrowRight size={18} /></button>}
+          {step === "review" && <>
+            {Object.keys(matches).filter(k => !personalFields.has(k)).map(renderField)}
+            <section className="space-y-2 rounded-2xl bg-white/90 p-4 text-sm">
+              <h2 className="font-bold">Working With Children Check</h2>
+              {wwcc && checkNumber ? <>
+                <button className="flex items-center gap-2 font-semibold text-violet-ink"
+                  onClick={() => setSource({ doc: wwcc, label: "WWC number", value: checkNumber })}>
+                  <FileSearch size={16} /> {checkNumber}
+                </button>
+                <p>{wwcc.expiry ? (docStatus(wwcc) === "expired" ? "Expired " : "Expires ") +
+                  fmtDate(wwcc.expiry, { day: "numeric", month: "short", year: "numeric" }) : "Expiry date unavailable"}</p>
+              </> : <p>No WWCC number saved.</p>}
+              <p className="text-muted">Online verification pending. Hospital staff complete section 21.12 on page 3.</p>
+            </section>
+            <h2 className="pt-2 font-bold">Your application</h2>
+            <p className="text-sm text-muted">Which procedures and scope of practice are you requesting at this hospital?</p>
+            {renderField("REQUIRED 2")}
+            {[1, 2].map(page => (
+              <details key={page} open={page === 1} className="rounded-2xl bg-white/70">
+                <summary className="cursor-pointer px-4 py-3 text-sm font-bold">
+                  {page === 1 ? "Appointments and personal details" : "Registration date and referees"}
+                </summary>
+                <div className="space-y-2 p-2">
+                  {Object.keys(widgets).filter(k => widgets[k].page === page && (!matches[k] || personalFields.has(k)) && k !== "REQUIRED 2").map(renderField)}
+                </div>
+              </details>
+            ))}
+            <label className="flex cursor-pointer gap-3 rounded-2xl border border-violet/20 bg-white/80 p-4 text-sm">
+              <input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} className="size-5 shrink-0 accent-violet" />
+              I’ve reviewed my draft. I’ll complete the hospital’s declarations separately.
+            </label>
+            <button disabled={!confirmed || !filled} className={action} onClick={() => setStep("preview")}>Preview draft <ArrowRight size={18} /></button>
+          </>}
+          {step === "preview" && <>
+            {error && <p role="alert" className="text-sm text-bad">{error}</p>}
+            <button className={action} disabled={busy} onClick={download}><Download size={18} /> {busy ? "Preparing PDF…" : "Download editable PDF"}</button>
+            <div className="flex justify-between px-2 text-sm font-bold text-violet-ink">
+              <button disabled={busy} onClick={() => setStep("review")}>Edit answers</button>
+              <button disabled={busy} onClick={() => setStep("blank")}>Start again</button>
+            </div>
+          </>}
+        </div>
+      </div>
       <FormSource doctor={doctor} source={source} onClose={() => setSource(null)} />
     </main>
   );

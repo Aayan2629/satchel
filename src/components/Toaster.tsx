@@ -20,7 +20,7 @@ export const toast = (text: string, tone?: Toast["tone"]) => useToast.getState()
 export function Toaster() {
   const toasts = useToast((s) => s.toasts);
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-6 z-[100] flex flex-col items-center gap-2 px-4" aria-live="polite">
+    <div className="toast-stack pointer-events-none fixed inset-x-0 bottom-6 z-[100] flex flex-col items-center gap-2 px-4" aria-live="polite">
       <AnimatePresence>
         {toasts.map((t) => {
           const Icon = t.tone === "ok" ? CheckCircle2 : t.tone === "warn" ? AlertTriangle : Info;

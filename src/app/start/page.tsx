@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowRight, Building2, Monitor, RotateCcw, Smartphone, Stethoscope } from "lucide-react";
+import { ArrowRight, Building2, Monitor, RotateCcw, PanelsTopLeft, Stethoscope } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect } from "react";
@@ -63,7 +63,7 @@ function Start() {
             <p className="mt-3 text-center text-muted">Pick one to sign in. You can open the other side in a second tab and watch them talk to each other.</p>
             <div className="mt-10 grid gap-4 sm:grid-cols-2">
               {[
-                { id: "doctor" as const, title: "I'm a doctor", sub: "Dr Sam Donegan", Icon: Stethoscope, Device: Smartphone, device: "Phone app" },
+                { id: "doctor" as const, title: "I'm a doctor", sub: "Dr Sam Donegan", Icon: Stethoscope, Device: PanelsTopLeft, device: "Doctor workspace" },
                 { id: "hospital" as const, title: "I'm a hospital", sub: "Bourke District Hospital", Icon: Building2, Device: Monitor, device: "Desktop dashboard" },
               ].map((o) => (
                 <motion.button

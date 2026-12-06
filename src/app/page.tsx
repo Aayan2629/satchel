@@ -779,7 +779,7 @@ function CTA() {
           Give your team back hours for patient care.
         </h2>
         <p className="mx-auto mt-4 max-w-xl text-lg text-white/80">
-          Try both sides of the live demo—open the clinician phone app and hospital desktop dashboard in two tabs and watch transfers, protocols and onboarding sync in real time.
+          Try both sides of the live demo—open the doctor workspace and hospital desktop dashboard in two tabs and watch transfers, protocols and onboarding sync in real time.
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link href="/start?as=doctor" className={linkBtn("coral", "lg")}>

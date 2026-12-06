@@ -32,90 +32,97 @@ export default function CalendarPage() {
   const freeCount = Object.values(doctor.availability).filter((v) => v === "free").length;
 
   return (
-    <div className="px-4 pt-12 lg:pt-14">
+    <div className="min-w-0">
       <h1 className="px-1 text-[30px] font-bold tracking-tightest">Calendar</h1>
       <p className="px-1 text-sm text-muted">Tap the days you&rsquo;re free. Hospitals only see free or busy, never why.</p>
 
-      <div className="mt-4 flex rounded-full bg-slate-200/70 p-1 text-sm font-semibold">
-        {(
-          [
-            ["free", "Free days"],
-            ["hours", "Busy hours"],
-          ] as const
-        ).map(([k, l]) => (
-          <button key={k} onClick={() => setMode(k)} className={cn("relative flex-1 cursor-pointer rounded-full py-2 transition-colors", mode === k ? "text-night" : "text-muted")}>
-            {mode === k && <motion.span layoutId="cal-seg" className="absolute inset-0 rounded-full bg-white shadow-sm" transition={{ type: "spring", stiffness: 500, damping: 36 }} />}
-            <span className="relative">{l}</span>
-          </button>
-        ))}
-      </div>
+      <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(15rem,1fr)]">
+        <div className="min-w-0">
+          <div className="flex rounded-full bg-slate-200/70 p-1 text-sm font-semibold">
+            {(
+              [
+                ["free", "Free days"],
+                ["hours", "Busy hours"],
+              ] as const
+            ).map(([k, l]) => (
+              <button key={k} onClick={() => setMode(k)} className={cn("relative flex-1 cursor-pointer rounded-full py-2 transition-colors", mode === k ? "text-night" : "text-muted")}>
+                {mode === k && <motion.span layoutId="cal-seg" className="absolute inset-0 rounded-full bg-white shadow-sm" transition={{ type: "spring", stiffness: 500, damping: 36 }} />}
+                <span className="relative">{l}</span>
+              </button>
+            ))}
+          </div>
 
-      <div className="lg mt-4 p-3">
-        <div className="grid grid-cols-7 pb-2 text-center text-[11px] font-semibold text-muted">
-          {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => (
-            <span key={i}>{d}</span>
-          ))}
-        </div>
-        <div className="grid grid-cols-7 gap-1.5">
-          {days.map((d) => {
-            const k = dayKey(d);
-            const past = k < todayKey;
-            const state = doctor.availability[k];
-            const shift = booked.find((s) => s.date === k);
-            const hours = doctor.busyHours[k];
-            return (
-              <motion.button
-                key={k}
-                whileTap={{ scale: 0.9 }}
-                disabled={past}
-                onClick={() => {
-                  if (mode === "free") toggleDay(doctor.id, k);
-                  else setEdit(k);
-                }}
-                aria-label={`${fmtDate(k, { weekday: "long", day: "numeric", month: "long" })}: ${shift ? "booked shift" : state ?? "not set"}`}
-                className={cn(
-                  "relative flex aspect-square cursor-pointer flex-col items-center justify-center rounded-2xl text-[15px] font-semibold transition-colors",
-                  past && "cursor-default text-slate-300",
-                  !past && !state && "bg-white text-night ring-1 ring-line hover:ring-violet/40",
-                  state === "free" && "bg-ok text-white",
-                  state === "busy" && !shift && "bg-slate-200 text-slate-500",
-                  shift && "bg-violet text-white",
-                  k === todayKey && "outline-2 outline-offset-2 outline-night",
-                )}
-              >
-                {d.getDate()}
-                {shift && <span className="text-[8px] leading-none font-bold tracking-wide uppercase">Shift</span>}
-                {!shift && hours && <Clock className="size-2.5" />}
-              </motion.button>
-            );
-          })}
-        </div>
-        <div className="mt-3 flex flex-wrap gap-3 px-1 text-[11px] font-semibold text-muted">
-          <span className="flex items-center gap-1.5"><span className="size-3 rounded bg-ok" /> Free</span>
-          <span className="flex items-center gap-1.5"><span className="size-3 rounded bg-slate-200" /> Busy</span>
-          <span className="flex items-center gap-1.5"><span className="size-3 rounded bg-violet" /> Booked shift</span>
-        </div>
-      </div>
-
-      <div className="lg mt-4 flex items-center gap-3 p-4">
-        <span className="flex size-10 items-center justify-center rounded-2xl bg-lavender-mist text-violet-ink"><Eye className="size-5" /></span>
-        <p className="text-sm"><span className="font-semibold">{freeCount} free days</span> showing to hospitals{doctor.available ? "" : ". You're hidden right now, switch on Available on your profile"}.</p>
-      </div>
-
-      {booked.length > 0 && (
-        <div className="mt-4 space-y-2">
-          <p className="px-1 text-[13px] font-semibold tracking-wide text-muted uppercase">Booked shifts</p>
-          {booked.map((s) => (
-            <div key={s.id} className="lg flex items-center justify-between p-4">
-              <div>
-                <p className="font-semibold">{hospitals.find((h) => h.id === s.hospitalId)?.name}</p>
-                <p className="text-sm text-muted">{fmtDate(s.date, { weekday: "short", day: "numeric", month: "short" })} · {s.start} to {s.end}</p>
-              </div>
-              <span className="rounded-full bg-lavender-mist px-2.5 py-1 text-xs font-bold text-violet-ink">${s.rate}/h</span>
+          <div className="lg mt-3 p-3 sm:p-5">
+            <h2 className="mb-4 px-1 text-base font-bold">{days[0].toLocaleDateString("en-AU", { day: "numeric", month: "short" })} – {days[days.length - 1].toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" })}</h2>
+            <div className="grid grid-cols-7 pb-2 text-center text-[11px] font-semibold text-muted">
+              {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => (
+                <span key={i}>{d}</span>
+              ))}
             </div>
-          ))}
+            <div className="grid grid-cols-7 gap-1.5">
+              {days.map((d) => {
+                const k = dayKey(d);
+                const past = k < todayKey;
+                const state = doctor.availability[k];
+                const shift = booked.find((s) => s.date === k);
+                const hours = doctor.busyHours[k];
+                return (
+                  <motion.button
+                    key={k}
+                    whileTap={{ scale: 0.9 }}
+                    disabled={past}
+                    onClick={() => {
+                      if (mode === "free") toggleDay(doctor.id, k);
+                      else setEdit(k);
+                    }}
+                    aria-label={`${fmtDate(k, { weekday: "long", day: "numeric", month: "long" })}: ${shift ? "booked shift" : state ?? "not set"}`}
+                    className={cn(
+                      "relative flex aspect-square max-h-16 cursor-pointer flex-col items-center justify-center rounded-2xl text-[15px] font-semibold transition-colors",
+                      past && "cursor-default text-slate-300",
+                      !past && !state && "bg-white text-night ring-1 ring-line hover:ring-violet/40",
+                      state === "free" && "bg-ok text-white",
+                      state === "busy" && !shift && "bg-slate-200 text-slate-500",
+                      shift && "bg-violet text-white",
+                      k === todayKey && "outline-2 outline-offset-2 outline-night",
+                    )}
+                  >
+                    {d.getDate()}
+                    {shift && <span className="text-[8px] leading-none font-bold tracking-wide uppercase">Shift</span>}
+                    {!shift && hours && <Clock className="size-2.5" />}
+                  </motion.button>
+                );
+              })}
+            </div>
+            <div className="mt-3 flex flex-wrap gap-3 px-1 text-[11px] font-semibold text-muted">
+              <span className="flex items-center gap-1.5"><span className="size-3 rounded bg-ok" /> Free</span>
+              <span className="flex items-center gap-1.5"><span className="size-3 rounded bg-slate-200" /> Busy</span>
+              <span className="flex items-center gap-1.5"><span className="size-3 rounded bg-violet" /> Booked shift</span>
+            </div>
+          </div>
         </div>
-      )}
+
+        <div className="min-w-0">
+          <div className="lg flex items-center gap-3 p-4">
+            <span className="flex size-10 items-center justify-center rounded-2xl bg-lavender-mist text-violet-ink"><Eye className="size-5" /></span>
+            <p className="text-sm"><span className="font-semibold">{freeCount} free days</span> showing to hospitals{doctor.available ? "" : ". You're hidden right now, switch on Available on your profile"}.</p>
+          </div>
+
+          {booked.length > 0 && (
+            <div className="mt-4 space-y-2">
+              <p className="px-1 text-[13px] font-semibold tracking-wide text-muted uppercase">Booked shifts</p>
+              {booked.map((s) => (
+                <div key={s.id} className="lg flex items-center justify-between p-4">
+                  <div>
+                    <p className="font-semibold">{hospitals.find((h) => h.id === s.hospitalId)?.name}</p>
+                    <p className="text-sm text-muted">{fmtDate(s.date, { weekday: "short", day: "numeric", month: "short" })} · {s.start} to {s.end}</p>
+                  </div>
+                  <span className="rounded-full bg-lavender-mist px-2.5 py-1 text-xs font-bold text-violet-ink">${s.rate}/h</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
 
       <Sheet open={!!edit} onClose={() => setEdit(null)} title={edit ? fmtDate(edit, { weekday: "long", day: "numeric", month: "long" }) : ""}>
         {edit && (

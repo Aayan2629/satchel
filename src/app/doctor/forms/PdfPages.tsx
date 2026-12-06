@@ -37,7 +37,7 @@ export function PdfPages({ values, animate = false }: {
       <div className="p-2">
         <div
           key={page}
-          className="mx-auto aspect-[595.2/841.92] w-full max-w-[280px] overflow-auto bg-white shadow-sm"
+          className="mx-auto aspect-[595.2/841.92] w-full max-w-[min(100%,440px)] lg:max-w-[min(100%,calc((100dvh-8rem)*0.707))] overflow-auto bg-white shadow-sm"
           tabIndex={zoomed ? 0 : undefined}
           role="region"
           aria-label={`Form preview, page ${page}`}
