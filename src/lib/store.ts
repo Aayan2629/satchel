@@ -418,7 +418,7 @@ export const useStore = create<State>()(
     },
     {
       name: "satchel-demo-v8",
-      version: 13,
+      version: 14,
       // v2: Dr Ben Carter became a medical oncologist, and Orange Hospital lists oncology
       // v3: Bourke's request to Sam for its weekend ED shift
       // v4: Sam lives in North Bourke, close to Bourke District Hospital
@@ -499,7 +499,7 @@ export const useStore = create<State>()(
           s.tickets = [...transfers.tickets, ...s.tickets];
           s.notifications = [...transfers.notifications, ...s.notifications];
         }
-        if (version < 13) {
+        if (version < 14) {
           // Upgrade original demo fixtures only, never later uploads or edits.
           const samples = new Map(seedDocuments(seedDoctors()).map(doc => [doc.id, doc]));
           s.documents = s.documents.map(doc => {
@@ -510,7 +510,7 @@ export const useStore = create<State>()(
                 key === "Last updated" ? Date.parse(value) - Date.parse(doc.uploadedAt) === 90 * 86400000 : value === sample.fields[key])) return doc;
             const extra = Object.fromEntries(Object.entries(sample.fields).filter(([key]) =>
               ["Prescriber number", "Professional address", "Residential address", "Initial NSW registration date",
-                "Postal address", "Practice telephone", "Home telephone", "Mobile", "Email"].includes(key)));
+                "Postal address", "Practice telephone", "Home telephone", "Mobile", "Email", "Date of birth", "Provider number"].includes(key)));
             return { ...doc, fields: { ...extra, ...doc.fields } };
           });
         }

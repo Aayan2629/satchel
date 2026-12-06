@@ -41,6 +41,8 @@ for (const key of ["Name", "Position", "Address", "Phone", "Fax"]) {
   labels[key + "_2"] = `Referee 2 · ${key}`;
 }
 
+const personalFields = new Set(["DATE OF APPLICATION", "DATE OF BIRTH", "7 PROVIDER NO"]);
+
 type Match = { answer: string; sources: Source[]; note?: string };
 function matchFields(doctor: Doctor, documents: DoctorDocument[]): Record<string, Match> {
   function fromDocument(type: string, label: string): Source[] {
@@ -61,6 +63,16 @@ function matchFields(doctor: Doctor, documents: DoctorDocument[]): Record<string
       note: expiry ? `${docStatus(coverage[0].doc) === "expiring" ? "Cover expires soon. " : ""}Only the end date is saved. Check the full coverage period.` : undefined,
     },
     "PRESCRIBER NO": suggest(fromDocument("cv", "Prescriber number")),
+    "DATE OF APPLICATION": {
+      answer: new Date().toLocaleDateString("en-AU", { day: "2-digit", month: "2-digit", year: "numeric" }),
+      sources: [],
+      note: "Today’s date on your device. Change it if you apply on another day.",
+    },
+    "DATE OF BIRTH": suggest(fromDocument("id", "Date of birth")),
+    "7 PROVIDER NO": suggest(
+      fromDocument(findDoc(documents, doctor.id, "medicare") ? "medicare" : "cv", "Provider number"),
+      "Confirm this provider number applies to this practice location.",
+    ),
     POSTAL: suggest(fromDocument("cv", labels.POSTAL)),
     TELEPHONE: suggest(fromDocument("cv", labels.TELEPHONE)),
     TELEPHONE_2: suggest(fromDocument("cv", labels.TELEPHONE_2)),
@@ -138,7 +150,7 @@ function FormDemo({ doctor, documents }: { doctor: Doctor; documents: DoctorDocu
               setError("");
             }} />
         </label>
-        {edited && <p className="mt-2 text-xs text-muted">Edited · Original sources below</p>}
+        {edited && match.sources.length > 0 && <p className="mt-2 text-xs text-muted">Edited · Original sources below</p>}
         {match?.sources.map(s => (
           <button key={s.label} type="button" onClick={() => setSource(s)}
             aria-label={`View source for ${label}${match.sources.length > 1 ? " · " + s.label : ""}`}
@@ -176,7 +188,7 @@ function FormDemo({ doctor, documents }: { doctor: Doctor; documents: DoctorDocu
       {step === "blank" && <button className={action} onClick={fill}><Sparkles size={18} /> Fill from my Satchel</button>}
       {step === "matched" && <button className={action} onClick={() => setStep("review")}>Review answers <ArrowRight size={18} /></button>}
       {step === "review" && <>
-        {Object.keys(matches).map(renderField)}
+        {Object.keys(matches).filter(k => !personalFields.has(k)).map(renderField)}
         <section className="space-y-2 rounded-2xl bg-white/90 p-4 text-sm">
           <h2 className="font-bold">Working With Children Check</h2>
           {wwcc && checkNumber ? <>
@@ -193,12 +205,12 @@ function FormDemo({ doctor, documents }: { doctor: Doctor; documents: DoctorDocu
         <p className="text-sm text-muted">Which procedures and scope of practice are you requesting at this hospital?</p>
         {renderField("REQUIRED 2")}
         {[1, 2].map(page => (
-          <details key={page} className="rounded-2xl bg-white/70">
+          <details key={page} open={page === 1} className="rounded-2xl bg-white/70">
             <summary className="cursor-pointer px-4 py-3 text-sm font-bold">
               {page === 1 ? "Appointments and personal details" : "Registration date and referees"}
             </summary>
             <div className="space-y-2 p-2">
-              {Object.keys(widgets).filter(k => widgets[k].page === page && !matches[k] && k !== "REQUIRED 2").map(renderField)}
+              {Object.keys(widgets).filter(k => widgets[k].page === page && (!matches[k] || personalFields.has(k)) && k !== "REQUIRED 2").map(renderField)}
             </div>
           </details>
         ))}
