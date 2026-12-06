@@ -30,13 +30,13 @@ export function addDays(n: number, from = new Date()) {
 }
 
 export const DOC_TYPES: DocType[] = [
-  { id: "ahpra", name: "Ahpra registration", short: "Ahpra", category: "Core credentials", required: true, hasExpiry: true, fields: ["Registration number", "Registration type", "Conditions"] },
+  { id: "ahpra", name: "Ahpra registration", short: "Ahpra", category: "Core credentials", required: true, hasExpiry: true, fields: ["Registration number", "Registration type", "Conditions", "Initial NSW registration date"] },
   { id: "degree", name: "Primary medical degree", short: "Medical degree", category: "Core credentials", required: true, hasExpiry: false, fields: ["Degree", "University", "Year"] },
   { id: "fellowship", name: "Specialist fellowship", short: "Fellowship", category: "Core credentials", required: false, hasExpiry: false, fields: ["College", "Fellowship", "Year"] },
   { id: "indemnity", name: "Medical indemnity insurance", short: "Indemnity", category: "Core credentials", required: true, hasExpiry: true, fields: ["Insurer", "Policy number", "Cover"] },
-  { id: "cv", name: "Curriculum vitae", short: "CV", category: "Core credentials", required: true, hasExpiry: false, fields: ["Last updated", "Pages"] },
+  { id: "cv", name: "Curriculum vitae", short: "CV", category: "Core credentials", required: true, hasExpiry: false, fields: ["Last updated", "Pages", "Professional address", "Prescriber number", "Postal address", "Practice telephone", "Home telephone", "Mobile", "Email", "Provider number"] },
   { id: "referees", name: "Referees (2 to 3)", short: "Referees", category: "Core credentials", required: false, hasExpiry: false, fields: ["Referee 1", "Referee 2"] },
-  { id: "id", name: "Passport or driver's licence", short: "Photo ID", category: "Identity and right to work", required: true, hasExpiry: true, fields: ["Document", "Number"] },
+  { id: "id", name: "Passport or driver's licence", short: "Photo ID", category: "Identity and right to work", required: true, hasExpiry: true, fields: ["Document", "Number", "Residential address", "Date of birth"] },
   { id: "workrights", name: "Citizenship or visa", short: "Work rights", category: "Identity and right to work", required: false, hasExpiry: false, fields: ["Status"] },
   { id: "photo", name: "ID badge photo", short: "Badge photo", category: "Identity and right to work", required: false, hasExpiry: false, fields: ["Format"] },
   { id: "police", name: "National Police Check", short: "Police check", category: "Checks", required: true, hasExpiry: true, fields: ["Reference", "Result"] },
@@ -328,6 +328,19 @@ export function seedDocuments(doctors: Doctor[]): DoctorDocument[] {
       }
       const fields: Record<string, string> = {};
       t.fields.forEach((f) => (fields[f] = sampleField(t.id, f, d)));
+      if (t.id === "cv") {
+        fields["Postal address"] = `PO Box 42, ${d.town}`;
+        fields["Practice telephone"] = "02 5550 0123";
+        fields["Home telephone"] = "02 5550 0456";
+        fields.Mobile = "0491 570 006";
+        fields.Email = `${d.id}@example.com`;
+        fields["Prescriber number"] = "DEMO" + d.ahpra.slice(-4);
+        fields["Professional address"] = `12 Sample Street, ${d.town}`;
+      }
+      if (t.id === "cv" && d.id === "sam") fields["Provider number"] = "DEMO678A";
+      if (t.id === "id") fields["Date of birth"] = "17/04/1984";
+      if (t.id === "id") fields["Residential address"] = `8 Example Road, ${d.town}`;
+      if (t.id === "ahpra") fields["Initial NSW registration date"] = "15/03/2018";
       docs.push({ id: `${d.id}-${t.id}`, doctorId: d.id, typeId: t.id, fields, issuer: t.id === "degree" ? d.education.find((e) => !/^(ACEM|RACP|ANZCA|RANZCR|ACRRM|Australasian)/.test(e.school))?.school ?? "Australian Medical Council" : t.id === "fellowship" ? d.education.find((e) => /^(ACEM|RACP|ANZCA|RANZCR|ACRRM|Australasian)/.test(e.school))?.school ?? "Specialist college" : issuers[t.id], expiry, uploadedAt: uploaded, fileName: `${t.short.toLowerCase().replace(/\s+/g, "-")}.pdf` });
     }
   }
@@ -338,6 +351,15 @@ export function sampleField(typeId: string, field: string, d: Pick<Doctor, "ahpr
   const map: Record<string, string> = {
     "Registration number": d.ahpra,
     "Registration type": "General and specialist",
+    "Initial NSW registration date": "",
+    "Prescriber number": "",
+    "Professional address": "",
+    "Postal address": "",
+    "Practice telephone": "",
+    "Home telephone": "",
+    Mobile: "",
+    Email: "",
+    "Residential address": "",
     Conditions: "None",
     Degree: "MBBS",
     University: "University of Sydney (demo)",
@@ -367,7 +389,8 @@ export function sampleField(typeId: string, field: string, d: Pick<Doctor, "ahpr
     "Certificate number": "ALS-88231",
     Procedures: "Airway, central lines, chest drains",
     "Hours this year": "52",
-    "Provider number": "2481736A",
+    "Date of birth": "",
+    "Provider number": typeId === "medicare" ? "2481736A" : "",
     Declared: "Nothing to declare",
     Completed: "Yes",
   };
