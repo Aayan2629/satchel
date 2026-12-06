@@ -34,7 +34,7 @@ export const DOC_TYPES: DocType[] = [
   { id: "degree", name: "Primary medical degree", short: "Medical degree", category: "Core credentials", required: true, hasExpiry: false, fields: ["Degree", "University", "Year"] },
   { id: "fellowship", name: "Specialist fellowship", short: "Fellowship", category: "Core credentials", required: false, hasExpiry: false, fields: ["College", "Fellowship", "Year"] },
   { id: "indemnity", name: "Medical indemnity insurance", short: "Indemnity", category: "Core credentials", required: true, hasExpiry: true, fields: ["Insurer", "Policy number", "Cover"] },
-  { id: "cv", name: "Curriculum vitae", short: "CV", category: "Core credentials", required: true, hasExpiry: false, fields: ["Last updated", "Pages", "Professional address", "Prescriber number"] },
+  { id: "cv", name: "Curriculum vitae", short: "CV", category: "Core credentials", required: true, hasExpiry: false, fields: ["Last updated", "Pages", "Professional address", "Prescriber number", "Postal address", "Practice telephone", "Home telephone", "Mobile", "Email"] },
   { id: "referees", name: "Referees (2 to 3)", short: "Referees", category: "Core credentials", required: false, hasExpiry: false, fields: ["Referee 1", "Referee 2"] },
   { id: "id", name: "Passport or driver's licence", short: "Photo ID", category: "Identity and right to work", required: true, hasExpiry: true, fields: ["Document", "Number", "Residential address"] },
   { id: "workrights", name: "Citizenship or visa", short: "Work rights", category: "Identity and right to work", required: false, hasExpiry: false, fields: ["Status"] },
@@ -329,6 +329,11 @@ export function seedDocuments(doctors: Doctor[]): DoctorDocument[] {
       const fields: Record<string, string> = {};
       t.fields.forEach((f) => (fields[f] = sampleField(t.id, f, d)));
       if (t.id === "cv") {
+        fields["Postal address"] = `PO Box 42, ${d.town}`;
+        fields["Practice telephone"] = "02 5550 0123";
+        fields["Home telephone"] = "02 5550 0456";
+        fields.Mobile = "0491 570 006";
+        fields.Email = `${d.id}@example.com`;
         fields["Prescriber number"] = "DEMO" + d.ahpra.slice(-4);
         fields["Professional address"] = `12 Sample Street, ${d.town}`;
       }
@@ -347,6 +352,11 @@ export function sampleField(typeId: string, field: string, d: Pick<Doctor, "ahpr
     "Initial NSW registration date": "",
     "Prescriber number": "",
     "Professional address": "",
+    "Postal address": "",
+    "Practice telephone": "",
+    "Home telephone": "",
+    Mobile: "",
+    Email: "",
     "Residential address": "",
     Conditions: "None",
     Degree: "MBBS",
