@@ -283,7 +283,7 @@ function DoctorProfile() {
           </Card>
 
           {/* credentials */}
-          <Card title="Licences and certifications" sub="Checked once, shared with the hospitals you choose." collapsible summary={`${verifiedCount} of ${creds.length} verified`} onAdd={() => setAddOpen(true)} delay={0.16}>
+          <Card title="Documents" sub="Manage your licences, insurance, CV and other records." collapsible summary={`${verifiedCount} of ${creds.length} verified`} onAdd={() => setAddOpen(true)} delay={0.16}>
             <ul className="divide-y divide-night/[.06]">
               <AnimatePresence initial={false}>
                 {shownCreds.map(({ t, doc }) => {
@@ -299,7 +299,7 @@ function DoctorProfile() {
                           {doc!.expiry ? ` · ${s === "expired" ? "Expired" : "Expires"} ${fmtDate(doc!.expiry, { month: "short", year: "numeric" })}` : ""}
                         </p>
                         <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                          <button onClick={() => setPreview(t.id)} className="lg-chip cursor-pointer rounded-full px-3 py-1 text-[12.5px] font-semibold text-night/80 hover:text-violet-ink">Show credential</button>
+                          <button onClick={() => setPreview(t.id)} className="lg-chip cursor-pointer rounded-full px-3 py-1 text-[12.5px] font-semibold text-night/80 hover:text-violet-ink">View document</button>
                           {s !== "verified" && <StatusBadge status={s} small label={s === "expiring" && doc!.expiry ? `${daysUntil(doc!.expiry)} days left` : undefined} />}
                           {t.required && s === "verified" && <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-ok"><ShieldCheck className="size-3.5" /> Verified</span>}
                         </div>
