@@ -30,7 +30,7 @@ export default function DoctorLayout({ children }: { children: React.ReactNode }
   const hydrated = useHydrated();
   const { me, requests, reset } = useStore();
   const pending = requests.filter((r) => r.doctorId === me.doctorId && r.status === "pending").length;
-  const hideTabs = path.startsWith("/doctor/onboarding");
+  const hideTabs = path.startsWith("/doctor/onboarding") || path === "/doctor/forms";
 
   return (
     <div className="min-h-dvh bg-lavender-mist lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-10 lg:px-8">

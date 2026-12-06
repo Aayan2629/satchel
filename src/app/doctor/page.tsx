@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  ArrowRight, CalendarDays, CheckCircle2, ChevronRight, Clock, MapPin, ShieldCheck, Zap,
+  ArrowRight, CalendarDays, CheckCircle2, ChevronRight, Clock, FilePenLine, MapPin, ShieldCheck, Zap,
 } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -175,6 +175,17 @@ export default function DoctorHome() {
           </div>
         </section>
       )}
+
+      <Link href="/doctor/forms" className="lg flex items-center gap-3 p-4">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-violet/10 text-violet-ink">
+          <FilePenLine className="size-5" />
+        </span>
+        <span className="flex-1">
+          <span className="block font-bold">Fill a new form</span>
+          <span className="block text-[13px] text-muted">Reuse your saved credentials</span>
+        </span>
+        <ChevronRight className="size-5 text-muted" />
+      </Link>
 
       {/* everything else that needs the doctor */}
       {rest.length > 0 && (
