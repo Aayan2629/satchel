@@ -60,6 +60,10 @@ function matchFields(doctor: Doctor, documents: DoctorDocument[]): Record<string
       answer: expiry ? "Until " + fmtDate(expiry, { day: "numeric", month: "short", year: "numeric" }) : "",
       note: expiry ? `${docStatus(coverage[0].doc) === "expiring" ? "Cover expires soon. " : ""}Only the end date is saved. Check the full coverage period.` : undefined,
     },
+    "PRESCRIBER NO": suggest(fromDocument("cv", "Prescriber number")),
+    PROFESSIONAL: suggest(fromDocument("cv", "Professional address"), "Check this is your current practice address."),
+    "RESIDENTIAL 1": suggest(fromDocument("id", "Residential address"), "Confirm your home address before sharing."),
+    Date16_af_date: suggest(fromDocument("ahpra", "Initial NSW registration date")),
     "Registration No": suggest(fromDocument("ahpra", "Registration number")),
     "QUALIFICATIONS 2": suggest([...fromDocument("degree", "Degree"), ...fromDocument("fellowship", "Fellowship")]),
     "FULL NAME": suggest([{ label: "Name", value: doctor.name }]),
@@ -144,6 +148,8 @@ function FormDemo({ doctor, documents }: { doctor: Doctor; documents: DoctorDocu
     );
   }
 
+  const wwcc = findDoc(documents, doctor.id, "wwcc");
+  const checkNumber = wwcc?.fields["WWC number"]?.trim();
   const filled = Object.values(values).filter(v => v.trim()).length;
   return (
     <main className="space-y-3 px-4 pt-12 lg:pt-14">
@@ -166,6 +172,18 @@ function FormDemo({ doctor, documents }: { doctor: Doctor; documents: DoctorDocu
       {step === "matched" && <button className={action} onClick={() => setStep("review")}>Review answers <ArrowRight size={18} /></button>}
       {step === "review" && <>
         {Object.keys(matches).map(renderField)}
+        <section className="space-y-2 rounded-2xl bg-white/90 p-4 text-sm">
+          <h2 className="font-bold">Working With Children Check</h2>
+          {wwcc && checkNumber ? <>
+            <button className="flex items-center gap-2 font-semibold text-violet-ink"
+              onClick={() => setSource({ doc: wwcc, label: "WWC number", value: checkNumber })}>
+              <FileSearch size={16} /> {checkNumber}
+            </button>
+            <p>{wwcc.expiry ? (docStatus(wwcc) === "expired" ? "Expired " : "Expires ") +
+              fmtDate(wwcc.expiry, { day: "numeric", month: "short", year: "numeric" }) : "Expiry date unavailable"}</p>
+          </> : <p>No WWCC number saved.</p>}
+          <p className="text-muted">Online verification pending. Hospital staff complete section 21.12 on page 3.</p>
+        </section>
         <h2 className="pt-2 font-bold">Your application</h2>
         <p className="text-sm text-muted">Which procedures and scope of practice are you requesting at this hospital?</p>
         {renderField("REQUIRED 2")}

@@ -418,7 +418,7 @@ export const useStore = create<State>()(
     },
     {
       name: "satchel-demo-v8",
-      version: 10,
+      version: 12,
       // v2: Dr Ben Carter became a medical oncologist, and Orange Hospital lists oncology
       // v3: Bourke's request to Sam for its weekend ED shift
       // v4: Sam lives in North Bourke, close to Bourke District Hospital
@@ -498,6 +498,20 @@ export const useStore = create<State>()(
           const transfers = seedTransfers();
           s.tickets = [...transfers.tickets, ...s.tickets];
           s.notifications = [...transfers.notifications, ...s.notifications];
+        }
+        if (version < 12) {
+          // Upgrade original demo fixtures only, never later uploads or edits.
+          const samples = new Map(seedDocuments(seedDoctors()).map(doc => [doc.id, doc]));
+          s.documents = s.documents.map(doc => {
+            const sample = samples.get(doc.id);
+            if (!sample || !["cv", "id", "ahpra"].includes(doc.typeId) ||
+              doc.uploadedAt > sample.uploadedAt || doc.fileName !== sample.fileName ||
+              doc.issuer !== sample.issuer || !Object.entries(doc.fields).every(([key, value]) =>
+                key === "Last updated" ? Date.parse(value) - Date.parse(doc.uploadedAt) === 90 * 86400000 : value === sample.fields[key])) return doc;
+            const extra = Object.fromEntries(Object.entries(sample.fields).filter(([key]) =>
+              ["Prescriber number", "Professional address", "Residential address", "Initial NSW registration date"].includes(key)));
+            return { ...doc, fields: { ...extra, ...doc.fields } };
+          });
         }
         return s;
       },
